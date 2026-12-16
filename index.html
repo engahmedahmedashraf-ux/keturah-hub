@@ -1104,8 +1104,8 @@
       const state = {
         activeView: 'baseline',
         portfolioSubTab: 'Summary',
-        baselineSubTab: NARRATIVE_TAB_LABEL,
-        resourceLoadingTab: 'manpower',
+        baselineSubTab: 'Resource Loading',
+        resourceLoadingTab: 'cost',
         narrative: {
           activeSubTab: 'overview',
           seqTab: 'tab-2a',
@@ -2400,92 +2400,205 @@
         `;
       }
 
-      function renderCostScurveSvg() {
+
+      const COST_SCURVE_DATA = [{"index": 0, "month_iso": "2026-03-01", "month_label": "Mar-2026", "month_short": "Mar 26", "year": "2026", "monthly_cost": 10631907.4, "cum_cost": 10631907.4, "monthly_pct": 0.3767, "cum_pct": 0.3767}, {"index": 1, "month_iso": "2026-04-01", "month_label": "Apr-2026", "month_short": "Apr 26", "year": "2026", "monthly_cost": 25368891.72, "cum_cost": 36000799.12, "monthly_pct": 0.8989, "cum_pct": 1.2757}, {"index": 2, "month_iso": "2026-05-01", "month_label": "May-2026", "month_short": "May 26", "year": "2026", "monthly_cost": 16099083.69, "cum_cost": 52099882.81, "monthly_pct": 0.5705, "cum_pct": 1.8461}, {"index": 3, "month_iso": "2026-06-01", "month_label": "Jun-2026", "month_short": "Jun 26", "year": "2026", "monthly_cost": 10770978.47, "cum_cost": 62870861.29, "monthly_pct": 0.3817, "cum_pct": 2.2278}, {"index": 4, "month_iso": "2026-07-01", "month_label": "Jul-2026", "month_short": "Jul 26", "year": "2026", "monthly_cost": 17088507.18, "cum_cost": 79959368.46, "monthly_pct": 0.6055, "cum_pct": 2.8333}, {"index": 5, "month_iso": "2026-08-01", "month_label": "Aug-2026", "month_short": "Aug 26", "year": "2026", "monthly_cost": 17794161.07, "cum_cost": 97753529.54, "monthly_pct": 0.6305, "cum_pct": 3.4639}, {"index": 6, "month_iso": "2026-09-01", "month_label": "Sep-2026", "month_short": "Sep 26", "year": "2026", "monthly_cost": 21392978.13, "cum_cost": 119146507.66, "monthly_pct": 0.7581, "cum_pct": 4.2219}, {"index": 7, "month_iso": "2026-10-01", "month_label": "Oct-2026", "month_short": "Oct 26", "year": "2026", "monthly_cost": 32175803.5, "cum_cost": 151322311.16, "monthly_pct": 1.1401, "cum_pct": 5.3621}, {"index": 8, "month_iso": "2026-11-01", "month_label": "Nov-2026", "month_short": "Nov 26", "year": "2026", "monthly_cost": 38864629.34, "cum_cost": 190186940.5, "monthly_pct": 1.3772, "cum_pct": 6.7392}, {"index": 9, "month_iso": "2026-12-01", "month_label": "Dec-2026", "month_short": "Dec 26", "year": "2026", "monthly_cost": 42329459.91, "cum_cost": 232516400.41, "monthly_pct": 1.4999, "cum_pct": 8.2392}, {"index": 10, "month_iso": "2027-01-01", "month_label": "Jan-2027", "month_short": "Jan 27", "year": "2027", "monthly_cost": 58072344.15, "cum_cost": 290588744.55, "monthly_pct": 2.0578, "cum_pct": 10.2969}, {"index": 11, "month_iso": "2027-02-01", "month_label": "Feb-2027", "month_short": "Feb 27", "year": "2027", "monthly_cost": 65127964.43, "cum_cost": 355716708.98, "monthly_pct": 2.3078, "cum_pct": 12.6047}, {"index": 12, "month_iso": "2027-03-01", "month_label": "Mar-2027", "month_short": "Mar 27", "year": "2027", "monthly_cost": 73787030.08, "cum_cost": 429503739.06, "monthly_pct": 2.6146, "cum_pct": 15.2194}, {"index": 13, "month_iso": "2027-04-01", "month_label": "Apr-2027", "month_short": "Apr 27", "year": "2027", "monthly_cost": 81919019.12, "cum_cost": 511422758.18, "monthly_pct": 2.9028, "cum_pct": 18.1221}, {"index": 14, "month_iso": "2027-05-01", "month_label": "May-2027", "month_short": "May 27", "year": "2027", "monthly_cost": 82099095.66, "cum_cost": 593521853.84, "monthly_pct": 2.9092, "cum_pct": 21.0313}, {"index": 15, "month_iso": "2027-06-01", "month_label": "Jun-2027", "month_short": "Jun 27", "year": "2027", "monthly_cost": 92473389.35, "cum_cost": 685995243.19, "monthly_pct": 3.2768, "cum_pct": 24.3081}, {"index": 16, "month_iso": "2027-07-01", "month_label": "Jul-2027", "month_short": "Jul 27", "year": "2027", "monthly_cost": 98979363.5, "cum_cost": 784974606.69, "monthly_pct": 3.5073, "cum_pct": 27.8154}, {"index": 17, "month_iso": "2027-08-01", "month_label": "Aug-2027", "month_short": "Aug 27", "year": "2027", "monthly_cost": 101049439.61, "cum_cost": 886024046.31, "monthly_pct": 3.5807, "cum_pct": 31.396}, {"index": 18, "month_iso": "2027-09-01", "month_label": "Sep-2027", "month_short": "Sep 27", "year": "2027", "monthly_cost": 105652155.27, "cum_cost": 991676201.57, "monthly_pct": 3.7438, "cum_pct": 35.1398}, {"index": 19, "month_iso": "2027-10-01", "month_label": "Oct-2027", "month_short": "Oct 27", "year": "2027", "monthly_cost": 122853426.32, "cum_cost": 1114529627.89, "monthly_pct": 4.3533, "cum_pct": 39.4931}, {"index": 20, "month_iso": "2027-11-01", "month_label": "Nov-2027", "month_short": "Nov 27", "year": "2027", "monthly_cost": 130628328.73, "cum_cost": 1245157956.62, "monthly_pct": 4.6288, "cum_pct": 44.1219}, {"index": 21, "month_iso": "2027-12-01", "month_label": "Dec-2027", "month_short": "Dec 27", "year": "2027", "monthly_cost": 141605178.38, "cum_cost": 1386763135.0, "monthly_pct": 5.0177, "cum_pct": 49.1396}, {"index": 22, "month_iso": "2028-01-01", "month_label": "Jan-2028", "month_short": "Jan 28", "year": "2028", "monthly_cost": 167184633.92, "cum_cost": 1553947768.92, "monthly_pct": 5.9241, "cum_pct": 55.0637}, {"index": 23, "month_iso": "2028-02-01", "month_label": "Feb-2028", "month_short": "Feb 28", "year": "2028", "monthly_cost": 169208368.27, "cum_cost": 1723156137.19, "monthly_pct": 5.9959, "cum_pct": 61.0596}, {"index": 24, "month_iso": "2028-03-01", "month_label": "Mar-2028", "month_short": "Mar 28", "year": "2028", "monthly_cost": 215973051.61, "cum_cost": 1939129188.81, "monthly_pct": 7.653, "cum_pct": 68.7125}, {"index": 25, "month_iso": "2028-04-01", "month_label": "Apr-2028", "month_short": "Apr 28", "year": "2028", "monthly_cost": 202759165.85, "cum_cost": 2141888354.66, "monthly_pct": 7.1847, "cum_pct": 75.8973}, {"index": 26, "month_iso": "2028-05-01", "month_label": "May-2028", "month_short": "May 28", "year": "2028", "monthly_cost": 179192760.84, "cum_cost": 2321081115.5, "monthly_pct": 6.3496, "cum_pct": 82.2469}, {"index": 27, "month_iso": "2028-06-01", "month_label": "Jun-2028", "month_short": "Jun 28", "year": "2028", "monthly_cost": 163085822.13, "cum_cost": 2484166937.62, "monthly_pct": 5.7789, "cum_pct": 88.0258}, {"index": 28, "month_iso": "2028-07-01", "month_label": "Jul-2028", "month_short": "Jul 28", "year": "2028", "monthly_cost": 139296486.26, "cum_cost": 2623463423.88, "monthly_pct": 4.9359, "cum_pct": 92.9618}, {"index": 29, "month_iso": "2028-08-01", "month_label": "Aug-2028", "month_short": "Aug 28", "year": "2028", "monthly_cost": 92307932.97, "cum_cost": 2715771356.85, "monthly_pct": 3.2709, "cum_pct": 96.2327}, {"index": 30, "month_iso": "2028-09-01", "month_label": "Sep-2028", "month_short": "Sep 28", "year": "2028", "monthly_cost": 44862078.94, "cum_cost": 2760633435.79, "monthly_pct": 1.5897, "cum_pct": 97.8223}, {"index": 31, "month_iso": "2028-10-01", "month_label": "Oct-2028", "month_short": "Oct 28", "year": "2028", "monthly_cost": 19293378.97, "cum_cost": 2779926814.76, "monthly_pct": 0.6837, "cum_pct": 98.506}, {"index": 32, "month_iso": "2028-11-01", "month_label": "Nov-2028", "month_short": "Nov 28", "year": "2028", "monthly_cost": 15368102.79, "cum_cost": 2795294917.55, "monthly_pct": 0.5446, "cum_pct": 99.0506}, {"index": 33, "month_iso": "2028-12-01", "month_label": "Dec-2028", "month_short": "Dec 28", "year": "2028", "monthly_cost": 7412862.13, "cum_cost": 2802707779.67, "monthly_pct": 0.2627, "cum_pct": 99.3132}, {"index": 34, "month_iso": "2029-01-01", "month_label": "Jan-2029", "month_short": "Jan 29", "year": "2029", "monthly_cost": 4755586.9, "cum_cost": 2807463366.57, "monthly_pct": 0.1685, "cum_pct": 99.4817}, {"index": 35, "month_iso": "2029-02-01", "month_label": "Feb-2029", "month_short": "Feb 29", "year": "2029", "monthly_cost": 8906719.27, "cum_cost": 2816370085.85, "monthly_pct": 0.3156, "cum_pct": 99.7974}, {"index": 36, "month_iso": "2029-03-01", "month_label": "Mar-2029", "month_short": "Mar 29", "year": "2029", "monthly_cost": 5718774.25, "cum_cost": 2822088860.09, "monthly_pct": 0.2026, "cum_pct": 100.0}];
+      const COST_SUMMARY = {
+        totalCost: 2822088860.09,
+        numMonths: 37,
+        startMonth: 'Mar-2026',
+        endMonth: 'Mar-2029',
+        peakMonth: 'Mar-2028',
+        peakCost: 215973051.61,
+        peakPct: 7.653,
+        avgCost: 76272671.89
+      };
+
+      function fmtAed(val) {
+        return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtAedShort(val) {
+        const n = Number(val || 0);
+        if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+        if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+        if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+        return n.toFixed(0);
+      }
+
+      function renderCostScurveSvg(rows) {
+        const dataRows = Array.isArray(rows) && rows.length ? rows : COST_SCURVE_DATA;
+        const W = 880;
+        const H = 310;
+        const padL = 68;
+        const padR = 62;
+        const padT = 26;
+        const padB = 46;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxMonthly = Math.max(...dataRows.map(d => d.monthly_cost), 1);
+        const yMaxBar = Math.ceil((maxMonthly * 1.18) / 25000000) * 25000000;
+        const count = dataRows.length;
+        const stepX = plotW / Math.max(count, 1);
+        const barW = Math.max(Math.min(stepX * 0.62, 22), 6);
+
+        let gridSvg = '';
+        for (let i = 0; i <= 4; i++) {
+          const frac = i / 4;
+          const y = padT + plotH * (1 - frac);
+          const barVal = (yMaxBar * frac) / 1e6;
+          const pctVal = (frac * 100).toFixed(0) + '%';
+          gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />`;
+          gridSvg += `<text x="${padL - 8}" y="${(y + 3).toFixed(1)}" fill="#eab308" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="end">${barVal.toFixed(0)}M</text>`;
+          gridSvg += `<text x="${W - padR + 8}" y="${(y + 3).toFixed(1)}" fill="#10b981" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="start">${pctVal}</text>`;
+        }
+
+        let barsSvg = '';
+        let pts = [];
+        let areaPts = [];
+
+        dataRows.forEach((d, idx) => {
+          const cx = padL + stepX * (idx + 0.5);
+          const bh = (d.monthly_cost / yMaxBar) * plotH;
+          const by = padT + plotH - bh;
+          const isPeak = d.month_label === COST_SUMMARY.peakMonth;
+          const fillCol = isPeak ? '#eab308' : 'rgba(56, 189, 248, 0.34)';
+          const strokeCol = isPeak ? '#fef08a' : '#38bdf8';
+
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, 1).toFixed(1)}" rx="2" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.8"><title>${d.month_label}: Monthly AED ${fmtAed(d.monthly_cost)} (${d.monthly_pct.toFixed(2)}%) | Cum: ${d.cum_pct.toFixed(2)}%</title></rect>`;
+
+          if (idx === 0 || idx === dataRows.length - 1 || idx % Math.max(Math.floor(count / 10), 1) === 0) {
+            barsSvg += `<text x="${cx.toFixed(1)}" y="${(H - padB + 16).toFixed(1)}" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" transform="rotate(-25 ${cx.toFixed(1)} ${(H - padB + 16).toFixed(1)})">${d.month_short}</text>`;
+          }
+
+          const sy = padT + plotH - (d.cum_pct / 100) * plotH;
+          pts.push(`${cx.toFixed(1)},${sy.toFixed(1)}`);
+          areaPts.push(`${cx.toFixed(1)},${sy.toFixed(1)}`);
+        });
+
+        const firstX = (padL + stepX * 0.5).toFixed(1);
+        const lastX = (padL + stepX * (count - 0.5)).toFixed(1);
+        const baseY = (padT + plotH).toFixed(1);
+        const areaD = `M ${firstX},${baseY} L ${areaPts.join(' L ')} L ${lastX},${baseY} Z`;
+        const lineD = `M ${pts.join(' L ')}`;
+
+        let dotsSvg = '';
+        dataRows.forEach((d, idx) => {
+          const cx = padL + stepX * (idx + 0.5);
+          const sy = padT + plotH - (d.cum_pct / 100) * plotH;
+          dotsSvg += `<circle cx="${cx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.6" fill="#10b981" stroke="#064e3b" stroke-width="0.9"><title>${d.month_label}: Cum Cost AED ${fmtAed(d.cum_cost)} (${d.cum_pct.toFixed(2)}%)</title></circle>`;
+        });
+
         return `
-          <svg class="scurve-svg" viewBox="0 0 760 260" role="img" aria-label="Cost S-Curve Container">
-            <rect x="64" y="20" width="666" height="192" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="8" />
-            <line x1="64" y1="68" x2="730" y2="68" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4" />
-            <line x1="64" y1="116" x2="730" y2="116" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4" />
-            <line x1="64" y1="164" x2="730" y2="164" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4" />
-            <text x="54" y="25" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">100%</text>
-            <text x="54" y="72" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">75%</text>
-            <text x="54" y="120" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">50%</text>
-            <text x="54" y="168" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">25%</text>
-            <text x="54" y="212" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">0%</text>
-            <text x="397" y="108" fill="#eab308" font-size="13" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">COST S-CURVE &amp; CASH FLOW CONTAINER</text>
-            <text x="397" y="128" fill="#94a3b8" font-size="11" font-family="ui-monospace, monospace" text-anchor="middle">[ Awaiting Cost Loading &amp; Cash Flow / S-Curve figures ]</text>
-            <text x="64" y="232" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">16-Mar-2026</text>
-            <text x="397" y="232" fill="#64748b" font-size="10" font-family="ui-monospace, monospace" text-anchor="middle">Project Timeline (Rev-09)</text>
-            <text x="730" y="232" fill="#64748b" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">15-Mar-2029</text>
+          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:720px;height:310px;" role="img" aria-label="Keturah Resort Cost S-Curve & Monthly Cash Flow">
+            <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
+            ${gridSvg}
+            ${barsSvg}
+            <path d="${areaD}" fill="rgba(16, 185, 129, 0.10)" />
+            <path d="${lineD}" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+            ${dotsSvg}
+            <text x="${padL}" y="14" fill="#eab308" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">Monthly Cost (AED M)</text>
+            <text x="${W - padR}" y="14" fill="#10b981" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="end">Cumulative S-Curve (%)</text>
+            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Keturah Resort Rev-09 Timeline (${dataRows[0].month_label} → ${dataRows[dataRows.length - 1].month_label})</text>
           </svg>
         `;
       }
 
       function renderCostSubTab() {
+        const yearFilter = state.costYearFilter || 'ALL';
+        const filteredRows = yearFilter === 'ALL'
+          ? COST_SCURVE_DATA
+          : COST_SCURVE_DATA.filter(r => r.year === yearFilter);
+
         return `
           <div class="section-stack" id="resCostPanel">
             <div class="entity-header" style="align-items:center;">
               <div>
-                <div class="sub-card-tag gold">COST LOADING &amp; COST S-CURVE</div>
-                <h3 class="sub-card-title" style="margin-bottom:2px;">Cost S-Curve &amp; Cash Flow Breakdown</h3>
-                <p class="sub-card-body">Dedicated container for Cost Loading and Cost S-Curve / Cash Flow data (no placeholder/fabricated numbers inserted).</p>
+                <div class="sub-card-tag gold">COST LOADING · CASH FLOW &amp; S-CURVE (REV-09)</div>
+                <h3 class="sub-card-title" style="margin-bottom:2px;">Keturah Resort Cost S-Curve &amp; Monthly Cash Flow</h3>
+                <p class="sub-card-body">Integrated budgeted cost loading across 37 months (Mar-2026 to Mar-2029) linked to the approved Rev-09 baseline.</p>
               </div>
-              <span class="shell-slot-badge">AWAITING COST &amp; S-CURVE DATA</span>
+              <div class="meta-chips-row" style="margin-top:0;">
+                ${['ALL', '2026', '2027', '2028', '2029'].map(yr => `
+                  <button type="button" class="pill-btn ${yearFilter === yr ? 'active' : ''}" data-cost-year="${yr}">${yr === 'ALL' ? 'All (37M)' : yr}</button>
+                `).join('')}
+              </div>
             </div>
 
             <div class="grid-4">
               <div class="kpi-card gold-border">
-                <div class="kpi-label">Baseline Cost Total</div>
-                <div class="kpi-value" style="color:#eab308;">—</div>
-                <div class="kpi-sub">Awaiting Cost Loading data</div>
+                <div class="kpi-label">Total Budgeted Cost</div>
+                <div class="kpi-value" style="color:#eab308;">${fmtAedShort(COST_SUMMARY.totalCost)} <span style="font-size:11px;color:#cbd5e1;">AED</span></div>
+                <div class="kpi-sub">Exact: ${fmtAed(COST_SUMMARY.totalCost)}</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Peak Monthly Cost</div>
-                <div class="kpi-value" style="color:#38bdf8;">—</div>
-                <div class="kpi-sub">Awaiting S-Curve data</div>
+                <div class="kpi-label">Peak Monthly Cash Flow</div>
+                <div class="kpi-value" style="color:#38bdf8;">${fmtAedShort(COST_SUMMARY.peakCost)} <span style="font-size:11px;color:#cbd5e1;">AED</span></div>
+                <div class="kpi-sub">${COST_SUMMARY.peakMonth} (${COST_SUMMARY.peakPct.toFixed(2)}% of budget)</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Cumulative S-Curve</div>
-                <div class="kpi-value" style="color:#10b981;">—</div>
-                <div class="kpi-sub">Awaiting S-Curve data</div>
+                <div class="kpi-label">Avg Monthly Burn</div>
+                <div class="kpi-value" style="color:#10b981;">${fmtAedShort(COST_SUMMARY.avgCost)} <span style="font-size:11px;color:#cbd5e1;">AED/mo</span></div>
+                <div class="kpi-sub">Across ${COST_SUMMARY.numMonths} months (${COST_SUMMARY.startMonth} – ${COST_SUMMARY.endMonth})</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Cash Flow Net</div>
-                <div class="kpi-value">—</div>
-                <div class="kpi-sub">Awaiting Cash Flow data</div>
+                <div class="kpi-label">Cumulative Completion</div>
+                <div class="kpi-value" style="color:#fef08a;">100.00%</div>
+                <div class="kpi-sub">Reached at ${COST_SUMMARY.endMonth} (TOC)</div>
               </div>
             </div>
 
             <div class="sub-card" style="border-color:var(--accent-gold-border);">
               <div class="entity-header" style="align-items:center;">
                 <div>
-                  <div class="sub-card-tag gold">COST S-CURVE</div>
-                  <h4 class="sub-card-title" style="margin-bottom:0;">Cost S-Curve Preview Container</h4>
+                  <div class="sub-card-tag gold">S-CURVE &amp; MONTHLY HISTOGRAM</div>
+                  <h4 class="sub-card-title" style="margin-bottom:0;">Budgeted Monthly Cost vs. Cumulative S-Curve (%)</h4>
                 </div>
-                <span class="meta-chip gold">S-CURVE READY</span>
+                <div class="meta-chips-row" style="margin-top:0;">
+                  <span class="meta-chip" style="background:rgba(56,189,248,0.14);color:#7dd3fc;">■ Monthly Cost</span>
+                  <span class="meta-chip gold">■ Peak (${COST_SUMMARY.peakMonth})</span>
+                  <span class="meta-chip emerald">― Cumulative %</span>
+                </div>
               </div>
               <div class="chart-stage-box">
-                ${renderCostScurveSvg()}
+                ${renderCostScurveSvg(filteredRows)}
               </div>
             </div>
 
             <div class="sub-card">
-              <div class="sub-card-tag">COST &amp; S-CURVE SCHEDULE</div>
-              <h4 class="sub-card-title">Monthly / WBS Cost &amp; Cumulative S-Curve Table</h4>
-              <div class="baseline-table-wrap">
+              <div class="entity-header" style="align-items:center;">
+                <div>
+                  <div class="sub-card-tag">MONTHLY CASH FLOW &amp; S-CURVE SCHEDULE</div>
+                  <h4 class="sub-card-title" style="margin-bottom:0;">Period Breakdown (${filteredRows.length} Periods Shown)</h4>
+                </div>
+                <span class="meta-chip">Currency: AED</span>
+              </div>
+              <div class="baseline-table-wrap" style="max-height:420px;overflow-y:auto;">
                 <table class="baseline-table">
                   <thead>
                     <tr>
-                      <th>Period / WBS</th>
-                      <th>Periodic Cost</th>
-                      <th>Cumulative Cost</th>
-                      <th>Cumulative % (S-Curve)</th>
-                      <th>Remarks</th>
+                      <th>#</th>
+                      <th>Period</th>
+                      <th style="text-align:right;">Monthly Cost (AED)</th>
+                      <th style="text-align:right;">Monthly %</th>
+                      <th style="text-align:right;">Cumulative Cost (AED)</th>
+                      <th style="text-align:right;">Cum. S-Curve %</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Cost &amp; S-Curve figures</td></tr>
-                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Cost &amp; S-Curve figures</td></tr>
+                    ${filteredRows.map((r, idx) => {
+                      const isPeak = r.month_label === COST_SUMMARY.peakMonth;
+                      return `
+                        <tr style="${isPeak ? 'background:rgba(234,179,8,0.08);' : ''}">
+                          <td>${String(idx + 1).padStart(2, '0')}</td>
+                          <td style="color:${isPeak ? '#fef08a' : '#f8fafc'};font-weight:700;">${r.month_label}${isPeak ? ' ★ PEAK' : ''}</td>
+                          <td style="text-align:right;color:#38bdf8;font-weight:700;">${fmtAed(r.monthly_cost)}</td>
+                          <td style="text-align:right;color:#cbd5e1;">${r.monthly_pct.toFixed(2)}%</td>
+                          <td style="text-align:right;color:#eab308;font-weight:700;">${fmtAed(r.cum_cost)}</td>
+                          <td style="text-align:right;color:#10b981;font-weight:800;">${r.cum_pct.toFixed(2)}%</td>
+                        </tr>
+                      `;
+                    }).join('')}
                   </tbody>
                 </table>
               </div>
@@ -2653,6 +2766,14 @@
       function attachResourceLoadingListeners() {
         const root = document.getElementById('resourceLoadingRoot');
         if (!root) return;
+        root.querySelectorAll('[data-cost-year]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const yr = btn.getAttribute('data-cost-year');
+            if (!yr) return;
+            state.costYearFilter = yr;
+            renderApprovedBaselineView();
+          });
+        });
         root.querySelectorAll('[data-res-tab]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const tabId = btn.getAttribute('data-res-tab');
