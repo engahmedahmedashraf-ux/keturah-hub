@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Project Controls Hub — Keturah Resort (Rev-09)</title>
   <style>
-    /* =====================================================================
-       DESIGN TOKENS & EXECUTIVE DARK THEME
-       Zero external network dependencies, self-contained single-file CSS
-       ===================================================================== */
     :root {
       --bg-canvas: #060a13;
       --bg-sidebar: #0b1120;
@@ -44,9 +40,7 @@
       --shadow-card: 0 12px 28px -12px rgba(0, 0, 0, 0.72);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -61,42 +55,17 @@
       overflow-x: hidden;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    a { color: inherit; text-decoration: none; }
+    button, select, input { font-family: inherit; }
+    button { cursor: pointer; }
 
-    button, select, input {
-      font-family: inherit;
-    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
 
-    button {
-      cursor: pointer;
-    }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
 
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-canvas);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
-    }
-
-    /* App Shell Layout */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-      width: 100%;
-    }
-
-    /* Mobile Top Bar */
     .mobile-header {
       display: none;
       position: sticky;
@@ -110,11 +79,7 @@
       backdrop-filter: blur(8px);
     }
 
-    .mobile-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .mobile-brand { display: flex; align-items: center; gap: 10px; }
 
     .mobile-menu-btn {
       display: inline-flex;
@@ -135,11 +100,8 @@
       z-index: 45;
       background: rgba(2, 6, 23, 0.72);
     }
-    .sidebar-backdrop.open {
-      display: block;
-    }
+    .sidebar-backdrop.open { display: block; }
 
-    /* Left Sidebar */
     .sidebar {
       width: 272px;
       flex-shrink: 0;
@@ -155,14 +117,8 @@
       z-index: 50;
     }
 
-    .sidebar-top {
-      padding: 20px 16px 16px;
-    }
-
-    .brand-box {
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
+    .sidebar-top { padding: 20px 16px 16px; }
+    .brand-box { padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
 
     .brand-kicker {
       font-family: var(--font-mono);
@@ -196,9 +152,7 @@
       white-space: nowrap;
     }
 
-    .nav-section {
-      margin-top: 20px;
-    }
+    .nav-section { margin-top: 20px; }
 
     .nav-label {
       padding: 0 10px 8px;
@@ -210,11 +164,7 @@
       color: var(--text-dim);
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
 
     .nav-btn {
       width: 100%;
@@ -233,37 +183,12 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: rgba(30, 41, 59, 0.55);
-      color: var(--text-primary);
-    }
+    .nav-btn:hover { background: rgba(30, 41, 59, 0.55); color: var(--text-primary); }
+    .nav-btn.active { background: var(--accent-sky-soft); border-color: var(--accent-sky-border); color: #e0f2fe; }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent-sky); flex-shrink: 0; }
 
-    .nav-btn.active {
-      background: var(--accent-sky-soft);
-      border-color: var(--accent-sky-border);
-      color: #e0f2fe;
-    }
-
-    .nav-btn-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .nav-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--accent-sky);
-      flex-shrink: 0;
-    }
-
-    /* Sidebar Bottom Card */
-    .sidebar-footer {
-      padding: 12px;
-      border-top: 1px solid var(--border-subtle);
-    }
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border-subtle); }
 
     .creator-card {
       background: var(--bg-surface);
@@ -278,12 +203,7 @@
       border-color: var(--accent-sky-border);
     }
 
-    .creator-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .creator-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     .creator-trigger {
       display: flex;
@@ -314,12 +234,7 @@
       flex-shrink: 0;
     }
 
-    .ad-avatar.lg {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      font-size: 18px;
-    }
+    .ad-avatar.lg { width: 58px; height: 58px; border-radius: 14px; font-size: 18px; }
 
     .creator-name {
       font-size: 12px;
@@ -356,19 +271,10 @@
       transition: background-color 0.15s ease;
     }
 
-    .li-badge-link:hover {
-      background: rgba(56, 189, 248, 0.24);
-    }
+    .li-badge-link:hover { background: rgba(56, 189, 248, 0.24); }
 
-    /* Main Content Container */
-    .main-area {
-      flex: 1;
-      min-width: 0;
-      padding: 28px 32px 48px;
-      max-width: 1280px;
-    }
+    .main-area { flex: 1; min-width: 0; padding: 28px 32px 48px; max-width: 1280px; }
 
-    /* Surface Cards */
     .card {
       background: linear-gradient(180deg, rgba(17, 26, 46, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
       border: 1px solid var(--border-subtle);
@@ -376,26 +282,10 @@
       box-shadow: var(--shadow-card);
     }
 
-    .card-pad {
-      padding: 22px 24px;
-    }
+    .card-pad { padding: 22px 24px; }
 
-    /* Profile Header Card */
-    .profile-header-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .profile-identity {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      min-width: 0;
-      flex: 1 1 540px;
-    }
+    .profile-header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .profile-identity { display: flex; align-items: flex-start; gap: 16px; min-width: 0; flex: 1 1 540px; }
 
     .profile-kicker {
       font-family: var(--font-mono);
@@ -415,13 +305,7 @@
       line-height: 1.3;
     }
 
-    .profile-headline {
-      margin: 6px 0 0;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
+    .profile-headline { margin: 6px 0 0; font-size: 13px; font-weight: 500; color: var(--text-secondary); line-height: 1.5; }
 
     .profile-meta-row {
       margin-top: 8px;
@@ -449,11 +333,8 @@
       transition: background-color 0.15s ease;
     }
 
-    .linkedin-btn:hover {
-      background: rgba(56, 189, 248, 0.24);
-    }
+    .linkedin-btn:hover { background: rgba(56, 189, 248, 0.24); }
 
-    /* Sub-Tabs Bar */
     .subtabs-bar {
       margin-top: 20px;
       display: flex;
@@ -474,55 +355,58 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .subtab-btn:hover {
-      background: rgba(30, 41, 59, 0.5);
-      color: var(--text-primary);
-    }
+    .subtab-btn:hover { background: rgba(30, 41, 59, 0.5); color: var(--text-primary); }
+    .subtab-btn.active { background: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary); }
 
-    .subtab-btn.active {
-      background: var(--bg-surface-elevated);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    /* Content Grids & Typography */
-    .section-stack {
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .section-heading {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-    }
-
-    .section-subtitle {
-      margin: 4px 0 0;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .about-para {
-      margin: 0 0 12px;
-      font-size: 13.5px;
-      line-height: 1.7;
-      color: var(--text-secondary);
-    }
-    .about-para:last-child {
-      margin-bottom: 0;
-    }
-
-    .skills-wrap {
+    .res-split-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
     }
+
+    .res-split-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .res-split-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .res-split-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(234, 179, 8, 0.14));
+      border-color: var(--accent-sky-border);
+      color: #f8fafc;
+    }
+
+    .res-split-btn.active.cost-tab {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(16, 185, 129, 0.14));
+      border-color: var(--accent-gold-border);
+      color: #fef08a;
+    }
+
+    .section-stack { margin-top: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .section-heading { margin: 0; font-size: 16px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.01em; }
+    .section-subtitle { margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted); }
+
+    .about-para { margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-secondary); }
+    .about-para:last-child { margin-bottom: 0; }
+
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
     .skill-pill {
       padding: 6px 12px;
@@ -534,29 +418,10 @@
       font-weight: 600;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 
     .sub-card {
       background: var(--bg-inset);
@@ -579,36 +444,11 @@
     .sub-card-tag.amber { color: var(--accent-amber); }
     .sub-card-tag.rose { color: var(--accent-rose); }
 
-    .sub-card-title {
-      margin: 5px 0 6px;
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
+    .sub-card-title { margin: 5px 0 6px; font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+    .sub-card-body { margin: 0; font-size: 12.5px; line-height: 1.62; color: var(--text-secondary); }
 
-    .sub-card-body {
-      margin: 0;
-      font-size: 12.5px;
-      line-height: 1.62;
-      color: var(--text-secondary);
-    }
-
-    /* Experience & Projects Headers with SVG Emblems */
-    .entity-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .entity-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      min-width: 0;
-      flex: 1 1 380px;
-    }
+    .entity-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .entity-left { display: flex; align-items: flex-start; gap: 14px; min-width: 0; flex: 1 1 380px; }
 
     .emblem-box {
       width: 46px;
@@ -622,38 +462,13 @@
       flex-shrink: 0;
     }
 
-    .entity-meta-right {
-      text-align: right;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
+    .entity-meta-right { text-align: right; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
 
-    .bullet-list {
-      margin: 12px 0 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .bullet-list { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .bullet-list li { font-size: 13px; line-height: 1.62; color: var(--text-secondary); }
+    .bullet-list strong { color: var(--text-primary); font-weight: 700; }
 
-    .bullet-list li {
-      font-size: 13px;
-      line-height: 1.62;
-      color: var(--text-secondary);
-    }
-
-    .bullet-list strong {
-      color: var(--text-primary);
-      font-weight: 700;
-    }
-
-    .meta-chips-row {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .meta-chips-row { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 
     .meta-chip {
       font-family: var(--font-mono);
@@ -665,38 +480,12 @@
       color: #bae6fd;
     }
 
-    .meta-chip.amber {
-      background: var(--accent-amber-soft);
-      border-color: var(--accent-amber-border);
-      color: #fde68a;
-    }
+    .meta-chip.amber { background: var(--accent-amber-soft); border-color: var(--accent-amber-border); color: #fde68a; }
+    .meta-chip.emerald { background: var(--accent-emerald-soft); border-color: var(--accent-emerald-border); color: #a7f3d0; }
+    .meta-chip.gold { background: var(--accent-gold-soft); border-color: var(--accent-gold-border); color: #fef08a; }
+    .meta-chip.rose { background: var(--accent-rose-soft); border-color: var(--accent-rose-border); color: #fecdd3; }
 
-    .meta-chip.emerald {
-      background: var(--accent-emerald-soft);
-      border-color: var(--accent-emerald-border);
-      color: #a7f3d0;
-    }
-
-    .meta-chip.gold {
-      background: var(--accent-gold-soft);
-      border-color: var(--accent-gold-border);
-      color: #fef08a;
-    }
-
-    .meta-chip.rose {
-      background: var(--accent-rose-soft);
-      border-color: var(--accent-rose-border);
-      color: #fecdd3;
-    }
-
-    /* Clean Empty Section Shell */
-    .empty-shell-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .empty-shell-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 
     .page-kicker {
       font-family: var(--font-mono);
@@ -707,13 +496,7 @@
       color: var(--accent-sky);
     }
 
-    .page-title {
-      margin: 4px 0 0;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
+    .page-title { margin: 4px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
 
     .status-chip {
       font-family: var(--font-mono);
@@ -739,25 +522,8 @@
       border: 1px dashed var(--border-strong);
     }
 
-    .empty-canvas-title {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .empty-canvas-sub {
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Approved Baseline Sub-Tabs & Ready-to-Populate Shells */
-    .baseline-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .empty-canvas-title { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
+    .empty-canvas-sub { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
 
     .shell-slot-card {
       background: var(--bg-inset);
@@ -766,12 +532,7 @@
       padding: 16px 18px;
     }
 
-    .shell-slot-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .shell-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     .shell-slot-badge {
       font-family: var(--font-mono);
@@ -784,11 +545,22 @@
       color: #bae6fd;
     }
 
-    .shell-slot-placeholder {
-      margin-top: 10px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-dim);
+    .shell-slot-placeholder { margin-top: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); }
+
+    .chart-stage-box {
+      margin-top: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .scurve-svg {
+      width: 100%;
+      min-width: 640px;
+      height: 260px;
+      display: block;
     }
 
     .baseline-table-wrap {
@@ -799,12 +571,7 @@
       background: var(--bg-inset);
     }
 
-    .baseline-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 12px;
-    }
+    .baseline-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
 
     .baseline-table th {
       padding: 10px 14px;
@@ -827,21 +594,10 @@
       border-bottom: 1px solid rgba(148, 163, 184, 0.08);
     }
 
-    .baseline-table td.text-col {
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      color: var(--text-primary);
-    }
+    .baseline-table td.text-col { font-family: var(--font-sans); font-size: 12.5px; color: var(--text-primary); }
+    .baseline-table tr:last-child td { border-bottom: none; }
+    .baseline-table tr:hover td { background: rgba(22, 34, 59, 0.55); }
 
-    .baseline-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .baseline-table tr:hover td {
-      background: rgba(22, 34, 59, 0.55);
-    }
-
-    /* Narrative Report Styles */
     .narrative-hero {
       background: linear-gradient(135deg, rgba(22, 34, 59, 0.95) 0%, rgba(11, 17, 32, 0.98) 100%);
       border: 1px solid var(--accent-gold-border);
@@ -849,46 +605,13 @@
       padding: 20px 22px;
     }
 
-    .narrative-hero-title {
-      margin: 6px 0 4px;
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.3;
-    }
+    .narrative-hero-title { margin: 6px 0 4px; font-size: 19px; font-weight: 800; color: var(--text-primary); line-height: 1.3; }
 
-    .kpi-card {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-    }
-
-    .kpi-card.gold-border {
-      border-color: var(--accent-gold-border);
-    }
-
-    .kpi-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .kpi-value {
-      margin-top: 4px;
-      font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .kpi-sub {
-      margin-top: 2px;
-      font-size: 11px;
-      color: var(--text-dim);
-    }
+    .kpi-card { background: var(--bg-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; }
+    .kpi-card.gold-border { border-color: var(--accent-gold-border); }
+    .kpi-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .kpi-value { margin-top: 4px; font-family: var(--font-mono); font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .kpi-sub { margin-top: 2px; font-size: 11px; color: var(--text-dim); }
 
     .narrative-toolbar {
       display: flex;
@@ -913,10 +636,7 @@
       color: var(--text-primary);
     }
 
-    .narrative-search-input:focus {
-      outline: none;
-      border-color: var(--accent-gold);
-    }
+    .narrative-search-input:focus { outline: none; border-color: var(--accent-gold); }
 
     .narrative-select {
       background: var(--bg-surface);
@@ -938,17 +658,8 @@
       transition: all 0.15s ease;
     }
 
-    .pill-btn:hover {
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-
-    .pill-btn.active {
-      background: var(--accent-gold);
-      border-color: var(--accent-gold);
-      color: #060a13;
-      font-weight: 700;
-    }
+    .pill-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .pill-btn.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #060a13; font-weight: 700; }
 
     .code-digit-box {
       width: 36px;
@@ -975,14 +686,8 @@
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .tc-card:hover {
-      border-color: var(--accent-gold-border);
-    }
-
-    .tc-card.verified {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: var(--accent-emerald-border);
-    }
+    .tc-card:hover { border-color: var(--accent-gold-border); }
+    .tc-card.verified { background: rgba(16, 185, 129, 0.08); border-color: var(--accent-emerald-border); }
 
     .narrative-sec-block {
       background: var(--bg-surface);
@@ -1004,21 +709,13 @@
       gap: 8px;
     }
 
-    /* Responsive Breakpoints */
     @media (max-width: 1120px) {
-      .grid-5 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .grid-4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 960px) {
-      .mobile-header {
-        display: flex;
-      }
-
+      .mobile-header { display: flex; }
       .sidebar {
         position: fixed;
         top: 0;
@@ -1027,27 +724,10 @@
         transform: translateX(-100%);
         transition: transform 0.2s ease;
       }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .main-area {
-        padding: 20px 16px 40px;
-      }
-
-      .grid-2, .grid-3, .grid-4, .grid-5 {
-        grid-template-columns: 1fr;
-      }
-
-      .baseline-grid-3 {
-        grid-template-columns: 1fr;
-      }
-
-      .entity-meta-right {
-        text-align: left;
-        width: 100%;
-      }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { padding: 20px 16px 40px; }
+      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .entity-meta-right { text-align: left; width: 100%; }
     }
 
     .narrative-subtabs-nav {
@@ -1071,11 +751,7 @@
       transition: all 0.15s ease;
     }
 
-    .nar-subtab-btn:hover {
-      background: rgba(30, 41, 59, 0.6);
-      color: var(--text-primary);
-    }
-
+    .nar-subtab-btn:hover { background: rgba(30, 41, 59, 0.6); color: var(--text-primary); }
     .nar-subtab-btn.active {
       background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(56, 189, 248, 0.14));
       border-color: var(--accent-gold-border);
@@ -1085,7 +761,6 @@
   </style>
 </head>
 <body>
-  <!-- Mobile Top Header -->
   <header class="mobile-header">
     <div class="mobile-brand">
       <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation Menu">
@@ -1106,7 +781,6 @@
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <div class="app-shell">
-    <!-- Left Navigation Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Primary Workspace Navigation">
       <div class="sidebar-top">
         <div class="brand-box">
@@ -1166,7 +840,6 @@
         </nav>
       </div>
 
-      <!-- Bottom-Left Creator Profile Card -->
       <div class="sidebar-footer">
         <div class="creator-card active" id="creatorProfileCard">
           <div class="creator-top">
@@ -1189,7 +862,6 @@
       </div>
     </aside>
 
-    <!-- Main Dynamic Workspace -->
     <main class="main-area" id="workspaceMain" aria-live="polite"></main>
   </div>
 
@@ -1199,9 +871,6 @@
 
       const LINKEDIN_URL = 'https://www.linkedin.com/in/ahmed-danaf-pmp-cma-ccp-pmi-sp-pmi-rmp-prmg-2854b767/';
 
-      /* =====================================================================
-         INLINE VECTOR EMBLEMS (ZERO EXTERNAL IMAGE OR ICON DEPENDENCIES)
-         ===================================================================== */
       const SVG_EMBLEMS = {
         crc: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="3" y="4" width="22" height="20" rx="4" stroke="#38bdf8" stroke-width="1.8"/><path d="M8 10h12M8 14h8M8 18h10" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/></svg>`,
         mag: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 22V9l9-5 9 5v13" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 22v-7h8v7" stroke="#6ee7b7" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
@@ -1215,9 +884,6 @@
         credential: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="9" r="5" stroke="#f59e0b" stroke-width="1.8"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5" stroke="#fcd34d" stroke-width="1.8" stroke-linejoin="round"/></svg>`
       };
 
-      /* =====================================================================
-         VERIFIED CREATOR PORTFOLIO DATA
-         ===================================================================== */
       const PORTFOLIO_DATA = {
         name: 'Ahmed Danaf, BSc, PMP, CMA, CCP, PMI-SP, PMI-RMP, PRMG',
         headline: 'Planning & Cost Control Engineer | High-Rise, Villas & Industrial Projects | Primavera P6 | Strategic Budgeting, Forecasting & Claims',
@@ -1355,9 +1021,6 @@
         }
       };
 
-      /* =====================================================================
-         NARRATIVE REPORT DATA (FROM index.html)
-         ===================================================================== */
       const NARRATIVE_HOLIDAYS = [
         { year: '2026', name: 'Eid Al Fitr (Est.)', dates: '19-Mar-2026 to 22-Mar-2026', days: 4 },
         { year: '2026', name: 'Arafat Day & Eid Al Adha (Est.)', dates: '26-May-2026 to 29-May-2026', days: 4 },
@@ -1424,9 +1087,6 @@
         { id: 'TC-07', zone: 'Mansions Spine / Utility & Amenity Zone', jib: '65m Jib', start: 'Jun-2026', finish: 'Oct-2027', scope: 'Heavy Mansion Transfer Beams & Amenities' }
       ];
 
-      /* =====================================================================
-         APPLICATION STATE & NAVIGATION WIRING
-         ===================================================================== */
       const NARRATIVE_TAB_LABEL = 'Narrative Report For The Baseline';
 
       const BASELINE_SUBTABS = [
@@ -1436,10 +1096,16 @@
         'Basis of Schedule & Assumptions'
       ];
 
+      const RESOURCE_LOADING_TABS = [
+        { id: 'manpower', label: 'Manpower' },
+        { id: 'cost', label: 'Cost' }
+      ];
+
       const state = {
         activeView: 'baseline',
         portfolioSubTab: 'Summary',
         baselineSubTab: NARRATIVE_TAB_LABEL,
+        resourceLoadingTab: 'manpower',
         narrative: {
           activeSubTab: 'overview',
           seqTab: 'tab-2a',
@@ -1521,9 +1187,6 @@
         }
       }
 
-      /* =====================================================================
-         CREATOR PORTFOLIO RENDERERS
-         ===================================================================== */
       function renderPortfolioHeader() {
         return `
           <section class="card card-pad">
@@ -1765,9 +1428,6 @@
         });
       }
 
-      /* =====================================================================
-         NARRATIVE REPORT FOR THE BASELINE RENDERER (FULL index.html CONTENT)
-         ===================================================================== */
       function renderSeqTabContent(activeSeq) {
         if (activeSeq === 'tab-2b') {
           return `
@@ -1935,7 +1595,6 @@
           `;
         }
 
-        // Default: tab-2a
         return `
           <div class="section-stack" style="margin-top:12px;">
             <div class="grid-2">
@@ -2673,67 +2332,199 @@
         `;
       }
 
-      function renderBaselineResourceLoadingSubTab() {
+      function renderManpowerSubTab() {
         return `
-          <div class="section-stack">
-            <div>
-              <h2 class="section-heading">Resource Loading</h2>
-              <p class="section-subtitle">Structured ready-to-populate shells for resource-loaded baseline data across manpower, equipment, and cost/value profiles.</p>
+          <div class="section-stack" id="resManpowerPanel">
+            <div class="entity-header" style="align-items:center;">
+              <div>
+                <div class="sub-card-tag">MANPOWER LOADING</div>
+                <h3 class="sub-card-title" style="margin-bottom:2px;">Manpower Histogram &amp; Trade Allocation</h3>
+                <p class="sub-card-body">Dedicated container for Manpower sheet data and charts (no placeholder/fabricated numbers inserted).</p>
+              </div>
+              <span class="shell-slot-badge">AWAITING EXCEL DATA</span>
             </div>
 
-            <div class="baseline-grid-3">
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">MANPOWER LOADING</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
-                </div>
-                <h3 class="sub-card-title">Trade &amp; Craft Histogram</h3>
-                <p class="sub-card-body">Peak and cumulative planned man-hours / headcount across construction phases.</p>
-                <div class="shell-slot-placeholder">[ Awaiting manpower figures ]</div>
-              </article>
+            <div class="grid-3">
+              <div class="kpi-card">
+                <div class="kpi-label">Peak Manpower</div>
+                <div class="kpi-value" style="color:#38bdf8;">—</div>
+                <div class="kpi-sub">Awaiting source sheet figures</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Total Man-Hours</div>
+                <div class="kpi-value">—</div>
+                <div class="kpi-sub">Awaiting source sheet figures</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Peak Period</div>
+                <div class="kpi-value" style="color:#eab308;">—</div>
+                <div class="kpi-sub">Awaiting source sheet figures</div>
+              </div>
+            </div>
 
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">EQUIPMENT LOADING</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+            <div class="shell-slot-card">
+              <div class="shell-slot-top">
+                <div class="sub-card-tag">MANPOWER HISTOGRAM CHART</div>
+                <span class="shell-slot-badge">READY FOR DATA</span>
+              </div>
+              <div class="chart-stage-box">
+                <div class="empty-canvas" style="min-height:170px;">
+                  <div class="empty-canvas-title">Manpower Histogram Chart Container</div>
+                  <div class="empty-canvas-sub">Ready to render monthly/trade manpower bars &amp; cumulative curve once source data is supplied.</div>
                 </div>
-                <h3 class="sub-card-title">Plant &amp; Machinery Profile</h3>
-                <p class="sub-card-body">Cranes, earthworks/heavy plant, and specialized equipment allocation over time.</p>
-                <div class="shell-slot-placeholder">[ Awaiting equipment figures ]</div>
-              </article>
-
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">COST &amp; VALUE S-CURVE</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
-                </div>
-                <h3 class="sub-card-title">Planned Budget &amp; Cash Flow</h3>
-                <p class="sub-card-body">Monthly and cumulative baseline cost/value curve and commercial distribution.</p>
-                <div class="shell-slot-placeholder">[ Awaiting cost / S-curve figures ]</div>
-              </article>
+              </div>
             </div>
 
             <div class="sub-card">
-              <div class="sub-card-tag">RESOURCE BREAKDOWN SHELL</div>
-              <h3 class="sub-card-title">WBS / Trade Resource Allocation</h3>
+              <div class="sub-card-tag">MANPOWER SCHEDULE / BREAKDOWN</div>
+              <h4 class="sub-card-title">Trade &amp; Period Manpower Table</h4>
               <div class="baseline-table-wrap">
                 <table class="baseline-table">
                   <thead>
                     <tr>
-                      <th>WBS / Trade</th>
-                      <th>Resource Type</th>
-                      <th>Baseline Units / Cost</th>
-                      <th>Peak Period</th>
+                      <th>Category / Trade</th>
+                      <th>Period / Window</th>
+                      <th>Planned Headcount</th>
+                      <th>Planned Man-Hours</th>
                       <th>Remarks</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>—</td><td>Manpower</td><td>—</td><td>—</td><td>Ready for manual entry</td></tr>
-                    <tr><td>—</td><td>Equipment</td><td>—</td><td>—</td><td>Ready for manual entry</td></tr>
-                    <tr><td>—</td><td>Cost / Value</td><td>—</td><td>—</td><td>Ready for manual entry</td></tr>
+                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Manpower sheet data</td></tr>
+                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Manpower sheet data</td></tr>
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCostScurveSvg() {
+        return `
+          <svg class="scurve-svg" viewBox="0 0 760 260" role="img" aria-label="Cost S-Curve Container">
+            <rect x="64" y="20" width="666" height="192" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="8" />
+            <line x1="64" y1="68" x2="730" y2="68" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4" />
+            <line x1="64" y1="116" x2="730" y2="116" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4" />
+            <line x1="64" y1="164" x2="730" y2="164" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4" />
+            <text x="54" y="25" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">100%</text>
+            <text x="54" y="72" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">75%</text>
+            <text x="54" y="120" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">50%</text>
+            <text x="54" y="168" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">25%</text>
+            <text x="54" y="212" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">0%</text>
+            <text x="397" y="108" fill="#eab308" font-size="13" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">COST S-CURVE &amp; CASH FLOW CONTAINER</text>
+            <text x="397" y="128" fill="#94a3b8" font-size="11" font-family="ui-monospace, monospace" text-anchor="middle">[ Awaiting Cost Loading &amp; Cash Flow / S-Curve figures ]</text>
+            <text x="64" y="232" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">16-Mar-2026</text>
+            <text x="397" y="232" fill="#64748b" font-size="10" font-family="ui-monospace, monospace" text-anchor="middle">Project Timeline (Rev-09)</text>
+            <text x="730" y="232" fill="#64748b" font-size="10" font-family="ui-monospace, monospace" text-anchor="end">15-Mar-2029</text>
+          </svg>
+        `;
+      }
+
+      function renderCostSubTab() {
+        return `
+          <div class="section-stack" id="resCostPanel">
+            <div class="entity-header" style="align-items:center;">
+              <div>
+                <div class="sub-card-tag gold">COST LOADING &amp; COST S-CURVE</div>
+                <h3 class="sub-card-title" style="margin-bottom:2px;">Cost S-Curve &amp; Cash Flow Breakdown</h3>
+                <p class="sub-card-body">Dedicated container for Cost Loading and Cost S-Curve / Cash Flow data (no placeholder/fabricated numbers inserted).</p>
+              </div>
+              <span class="shell-slot-badge">AWAITING COST &amp; S-CURVE DATA</span>
+            </div>
+
+            <div class="grid-4">
+              <div class="kpi-card gold-border">
+                <div class="kpi-label">Baseline Cost Total</div>
+                <div class="kpi-value" style="color:#eab308;">—</div>
+                <div class="kpi-sub">Awaiting Cost Loading data</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Peak Monthly Cost</div>
+                <div class="kpi-value" style="color:#38bdf8;">—</div>
+                <div class="kpi-sub">Awaiting S-Curve data</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Cumulative S-Curve</div>
+                <div class="kpi-value" style="color:#10b981;">—</div>
+                <div class="kpi-sub">Awaiting S-Curve data</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Cash Flow Net</div>
+                <div class="kpi-value">—</div>
+                <div class="kpi-sub">Awaiting Cash Flow data</div>
+              </div>
+            </div>
+
+            <div class="sub-card" style="border-color:var(--accent-gold-border);">
+              <div class="entity-header" style="align-items:center;">
+                <div>
+                  <div class="sub-card-tag gold">COST S-CURVE</div>
+                  <h4 class="sub-card-title" style="margin-bottom:0;">Cost S-Curve Preview Container</h4>
+                </div>
+                <span class="meta-chip gold">S-CURVE READY</span>
+              </div>
+              <div class="chart-stage-box">
+                ${renderCostScurveSvg()}
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag">COST &amp; S-CURVE SCHEDULE</div>
+              <h4 class="sub-card-title">Monthly / WBS Cost &amp; Cumulative S-Curve Table</h4>
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead>
+                    <tr>
+                      <th>Period / WBS</th>
+                      <th>Periodic Cost</th>
+                      <th>Cumulative Cost</th>
+                      <th>Cumulative % (S-Curve)</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Cost &amp; S-Curve figures</td></tr>
+                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Cost &amp; S-Curve figures</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBaselineResourceLoadingSubTab() {
+        const activeRes = state.resourceLoadingTab;
+        const panelHtml = activeRes === 'cost' ? renderCostSubTab() : renderManpowerSubTab();
+
+        return `
+          <div class="section-stack" id="resourceLoadingRoot">
+            <div>
+              <h2 class="section-heading">Resource Loading</h2>
+              <p class="section-subtitle">Split into two tabs: <strong>Manpower</strong> and <strong>Cost</strong> (including the <strong>Cost S-Curve</strong> view).</p>
+            </div>
+
+            <div class="res-split-tabs" role="tablist" aria-label="Resource Loading Tabs">
+              ${RESOURCE_LOADING_TABS.map((t) => {
+                const isActive = activeRes === t.id;
+                const extraCls = t.id === 'cost' ? 'cost-tab' : '';
+                return `
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="${isActive}"
+                    class="res-split-btn ${extraCls} ${isActive ? 'active' : ''}"
+                    data-res-tab="${t.id}"
+                  >
+                    <span>${t.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div id="resourceLoadingActiveBody">
+              ${panelHtml}
             </div>
           </div>
         `;
@@ -2802,7 +2593,7 @@
               <p class="section-subtitle">Structured ready-to-populate shells for Primavera P6 scheduling rules, calendars, constraints, productivity norms, and exclusions.</p>
             </div>
 
-            <div class="baseline-grid-3">
+            <div class="grid-3">
               <article class="shell-slot-card">
                 <div class="shell-slot-top">
                   <div class="sub-card-tag">CALENDARS &amp; P6 RULES</div>
@@ -2859,6 +2650,19 @@
         `;
       }
 
+      function attachResourceLoadingListeners() {
+        const root = document.getElementById('resourceLoadingRoot');
+        if (!root) return;
+        root.querySelectorAll('[data-res-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-res-tab');
+            if (!tabId) return;
+            state.resourceLoadingTab = tabId;
+            renderApprovedBaselineView();
+          });
+        });
+      }
+
       function renderApprovedBaselineView() {
         workspaceMain.innerHTML = `
           <section class="card card-pad">
@@ -2887,6 +2691,7 @@
         switch (state.baselineSubTab) {
           case 'Resource Loading':
             bodyEl.innerHTML = renderBaselineResourceLoadingSubTab();
+            attachResourceLoadingListeners();
             break;
           case 'Critical Path & Milestones':
             bodyEl.innerHTML = renderBaselineCriticalPathSubTab();
