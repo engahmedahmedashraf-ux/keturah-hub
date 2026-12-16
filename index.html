@@ -2332,66 +2332,299 @@
         `;
       }
 
+      const MANPOWER_DATA = {"overall": [{"m": "May-26", "y": "2026", "v": 14}, {"m": "Jun-26", "y": "2026", "v": 130}, {"m": "Jul-26", "y": "2026", "v": 245}, {"m": "Aug-26", "y": "2026", "v": 312}, {"m": "Sep-26", "y": "2026", "v": 429}, {"m": "Oct-26", "y": "2026", "v": 526}, {"m": "Nov-26", "y": "2026", "v": 756}, {"m": "Dec-26", "y": "2026", "v": 959}, {"m": "Jan-27", "y": "2027", "v": 1175}, {"m": "Feb-27", "y": "2027", "v": 1331}, {"m": "Mar-27", "y": "2027", "v": 1617}, {"m": "Apr-27", "y": "2027", "v": 1786}, {"m": "May-27", "y": "2027", "v": 2047}, {"m": "Jun-27", "y": "2027", "v": 2395}, {"m": "Jul-27", "y": "2027", "v": 2754}, {"m": "Aug-27", "y": "2027", "v": 3097}, {"m": "Sep-27", "y": "2027", "v": 3295}, {"m": "Oct-27", "y": "2027", "v": 3371}, {"m": "Nov-27", "y": "2027", "v": 3410}, {"m": "Dec-27", "y": "2027", "v": 3458}, {"m": "Jan-28", "y": "2028", "v": 3327}, {"m": "Feb-28", "y": "2028", "v": 3168}, {"m": "Mar-28", "y": "2028", "v": 2982}, {"m": "Apr-28", "y": "2028", "v": 2740}, {"m": "May-28", "y": "2028", "v": 2199}, {"m": "Jun-28", "y": "2028", "v": 1886}, {"m": "Jul-28", "y": "2028", "v": 1469}, {"m": "Aug-28", "y": "2028", "v": 1289}, {"m": "Sep-28", "y": "2028", "v": 846}, {"m": "Oct-28", "y": "2028", "v": 469}, {"m": "Nov-28", "y": "2028", "v": 348}, {"m": "Dec-28", "y": "2028", "v": 242}, {"m": "Jan-29", "y": "2029", "v": 219}, {"m": "Feb-29", "y": "2029", "v": 110}, {"m": "Mar-29", "y": "2029", "v": 58}], "steel_fixer": [{"m": "Aug-26", "y": "2026", "v": 19}, {"m": "Sep-26", "y": "2026", "v": 103}, {"m": "Oct-26", "y": "2026", "v": 234}, {"m": "Nov-26", "y": "2026", "v": 433}, {"m": "Dec-26", "y": "2026", "v": 555}, {"m": "Jan-27", "y": "2027", "v": 624}, {"m": "Feb-27", "y": "2027", "v": 629}, {"m": "Mar-27", "y": "2027", "v": 676}, {"m": "Apr-27", "y": "2027", "v": 693}, {"m": "May-27", "y": "2027", "v": 651}, {"m": "Jun-27", "y": "2027", "v": 593}, {"m": "Jul-27", "y": "2027", "v": 521}, {"m": "Aug-27", "y": "2027", "v": 436}, {"m": "Sep-27", "y": "2027", "v": 355}, {"m": "Oct-27", "y": "2027", "v": 176}, {"m": "Nov-27", "y": "2027", "v": 78}, {"m": "Dec-27", "y": "2027", "v": 29}], "carpenter": [{"m": "Jul-26", "y": "2026", "v": 15}, {"m": "Aug-26", "y": "2026", "v": 17}, {"m": "Sep-26", "y": "2026", "v": 25}, {"m": "Oct-26", "y": "2026", "v": 53}, {"m": "Nov-26", "y": "2026", "v": 91}, {"m": "Dec-26", "y": "2026", "v": 139}, {"m": "Jan-27", "y": "2027", "v": 198}, {"m": "Feb-27", "y": "2027", "v": 256}, {"m": "Mar-27", "y": "2027", "v": 315}, {"m": "Apr-27", "y": "2027", "v": 310}, {"m": "May-27", "y": "2027", "v": 268}, {"m": "Jun-27", "y": "2027", "v": 251}, {"m": "Jul-27", "y": "2027", "v": 236}, {"m": "Aug-27", "y": "2027", "v": 201}, {"m": "Sep-27", "y": "2027", "v": 144}, {"m": "Oct-27", "y": "2027", "v": 109}, {"m": "Nov-27", "y": "2027", "v": 71}, {"m": "Dec-27", "y": "2027", "v": 22}], "mason": [{"m": "Aug-26", "y": "2026", "v": 21}, {"m": "Sep-26", "y": "2026", "v": 26}, {"m": "Oct-26", "y": "2026", "v": 31}, {"m": "Nov-26", "y": "2026", "v": 35}, {"m": "Dec-26", "y": "2026", "v": 67}, {"m": "Jan-27", "y": "2027", "v": 100}, {"m": "Feb-27", "y": "2027", "v": 117}, {"m": "Mar-27", "y": "2027", "v": 200}, {"m": "Apr-27", "y": "2027", "v": 265}, {"m": "May-27", "y": "2027", "v": 361}, {"m": "Jun-27", "y": "2027", "v": 384}, {"m": "Jul-27", "y": "2027", "v": 533}, {"m": "Aug-27", "y": "2027", "v": 637}, {"m": "Sep-27", "y": "2027", "v": 639}, {"m": "Oct-27", "y": "2027", "v": 602}, {"m": "Nov-27", "y": "2027", "v": 457}, {"m": "Dec-27", "y": "2027", "v": 429}, {"m": "Jan-28", "y": "2028", "v": 348}, {"m": "Feb-28", "y": "2028", "v": 300}, {"m": "Mar-28", "y": "2028", "v": 295}, {"m": "Apr-28", "y": "2028", "v": 239}, {"m": "May-28", "y": "2028", "v": 168}, {"m": "Jun-28", "y": "2028", "v": 109}]};
+
+      const MANPOWER_TRADES = [
+        { id: 'all', label: 'All (Overall + 3 Trades)', color: '#38bdf8' },
+        { id: 'overall', label: 'Overall Manpower', color: '#38bdf8' },
+        { id: 'steel_fixer', label: 'Steel Fixer', color: '#eab308' },
+        { id: 'carpenter', label: 'Carpenter', color: '#10b981' },
+        { id: 'mason', label: 'Mason', color: '#f59e0b' }
+      ];
+
+      function getSeriesById(id) {
+        if (id === 'steel_fixer') return MANPOWER_DATA.steel_fixer;
+        if (id === 'carpenter') return MANPOWER_DATA.carpenter;
+        if (id === 'mason') return MANPOWER_DATA.mason;
+        return MANPOWER_DATA.overall;
+      }
+
+      function getPeakInfo(series) {
+        if (!series || !series.length) return { peakVal: 0, peakMonth: '—', sumVal: 0, avgVal: 0, range: '—' };
+        let peakItem = series[0];
+        let sumVal = 0;
+        for (const item of series) {
+          sumVal += item.v;
+          if (item.v > peakItem.v) peakItem = item;
+        }
+        return {
+          peakVal: peakItem.v,
+          peakMonth: peakItem.m,
+          sumVal,
+          avgVal: sumVal / series.length,
+          range: `${series[0].m} → ${series[series.length - 1].m}`
+        };
+      }
+
+      function renderManpowerHistogramSvg(tradeView, yearFilter) {
+        const W = 900;
+        const H = 320;
+        const padL = 56;
+        const padR = 24;
+        const padT = 28;
+        const padB = 48;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const filterYear = (arr) => yearFilter === 'ALL' ? arr : arr.filter(d => d.y === yearFilter);
+
+        if (tradeView === 'all') {
+          const visibleMonths = yearFilter === 'ALL'
+            ? MANPOWER_DATA.overall.map(d => d.m)
+            : MANPOWER_DATA.overall.filter(d => d.y === yearFilter).map(d => d.m);
+
+          const mapVal = (arr, m) => {
+            const found = arr.find(x => x.m === m);
+            return found ? found.v : 0;
+          };
+
+          const rows = visibleMonths.map(m => ({
+            m,
+            overall: mapVal(MANPOWER_DATA.overall, m),
+            sf: mapVal(MANPOWER_DATA.steel_fixer, m),
+            cp: mapVal(MANPOWER_DATA.carpenter, m),
+            ms: mapVal(MANPOWER_DATA.mason, m)
+          }));
+
+          const maxY = Math.max(4000, ...rows.map(r => r.overall));
+          const yStep = Math.ceil((maxY * 1.1) / 4 / 100) * 100;
+          const yMax = yStep * 4;
+          const count = Math.max(rows.length, 1);
+          const groupW = plotW / count;
+          const barW = Math.max(Math.min(groupW * 0.21, 9), 3);
+
+          let gridSvg = '';
+          for (let i = 0; i <= 4; i++) {
+            const val = yStep * i;
+            const y = padT + plotH * (1 - val / yMax);
+            gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />`;
+            gridSvg += `<text x="${padL - 8}" y="${(y + 3).toFixed(1)}" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="end">${val.toLocaleString()}</text>`;
+          }
+
+          let barsSvg = '';
+          rows.forEach((r, idx) => {
+            const gx = padL + groupW * idx;
+            const cx = gx + groupW * 0.5;
+            const seriesBars = [
+              { val: r.overall, col: '#38bdf8', name: 'Overall' },
+              { val: r.sf, col: '#eab308', name: 'Steel Fixer' },
+              { val: r.cp, col: '#10b981', name: 'Carpenter' },
+              { val: r.ms, col: '#f59e0b', name: 'Mason' }
+            ];
+            const totalBarsW = barW * 4 + 3;
+            const startX = cx - totalBarsW / 2;
+
+            seriesBars.forEach((b, bIdx) => {
+              const bh = (b.val / yMax) * plotH;
+              const by = padT + plotH - bh;
+              barsSvg += `<rect x="${(startX + bIdx * (barW + 1)).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, b.val > 0 ? 1.5 : 0).toFixed(1)}" rx="1.5" fill="${b.col}" opacity="0.9"><title>${r.m} — ${b.name}: ${b.val.toLocaleString()}</title></rect>`;
+            });
+
+            if (idx === 0 || idx === rows.length - 1 || idx % Math.max(Math.floor(count / 12), 1) === 0) {
+              barsSvg += `<text x="${cx.toFixed(1)}" y="${(H - padB + 16).toFixed(1)}" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" transform="rotate(-25 ${cx.toFixed(1)} ${(H - padB + 16).toFixed(1)})">${r.m}</text>`;
+            }
+          });
+
+          return `
+            <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:740px;height:320px;" role="img" aria-label="Overall Manpower & Top 3 Trades Histogram">
+              <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
+              ${gridSvg}
+              ${barsSvg}
+              <text x="${padL}" y="14" fill="#cbd5e1" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">Monthly Headcount (Overall + Steel Fixer + Carpenter + Mason)</text>
+              <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Keturah Resort Rev-09 Manpower Histogram (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
+            </svg>
+          `;
+        }
+
+        const rows = filterYear(getSeriesById(tradeView));
+        const meta = MANPOWER_TRADES.find(t => t.id === tradeView) || MANPOWER_TRADES[1];
+        const peakVal = Math.max(10, ...rows.map(d => d.v));
+        const yStep = Math.ceil((peakVal * 1.15) / 4 / 25) * 25;
+        const yMax = Math.max(yStep * 4, 20);
+        const count = Math.max(rows.length, 1);
+        const stepX = plotW / count;
+        const barW = Math.max(Math.min(stepX * 0.56, 24), 8);
+
+        let gridSvg = '';
+        for (let i = 0; i <= 4; i++) {
+          const val = yStep * i;
+          const y = padT + plotH * (1 - val / yMax);
+          gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />`;
+          gridSvg += `<text x="${padL - 8}" y="${(y + 3).toFixed(1)}" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="end">${val.toLocaleString()}</text>`;
+        }
+
+        let barsSvg = '';
+        rows.forEach((d, idx) => {
+          const cx = padL + stepX * (idx + 0.5);
+          const bh = (d.v / yMax) * plotH;
+          const by = padT + plotH - bh;
+          const isPeak = d.v === Math.max(...rows.map(x => x.v));
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, 1.5).toFixed(1)}" rx="2.5" fill="${isPeak ? '#fef08a' : meta.color}" stroke="${meta.color}" stroke-width="0.9"><title>${d.m} — ${meta.label}: ${d.v.toLocaleString()}</title></rect>`;
+          barsSvg += `<text x="${cx.toFixed(1)}" y="${(by - 5).toFixed(1)}" fill="#f8fafc" font-size="8.5" font-family="ui-monospace, monospace" text-anchor="middle">${d.v.toLocaleString()}</text>`;
+          barsSvg += `<text x="${cx.toFixed(1)}" y="${(H - padB + 16).toFixed(1)}" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" transform="rotate(-25 ${cx.toFixed(1)} ${(H - padB + 16).toFixed(1)})">${d.m}</text>`;
+        });
+
+        return `
+          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:720px;height:320px;" role="img" aria-label="${meta.label} Histogram">
+            <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
+            ${gridSvg}
+            ${barsSvg}
+            <text x="${padL}" y="14" fill="${meta.color}" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">${meta.label} — Monthly Histogram</text>
+            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Active Window (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
+          </svg>
+        `;
+      }
+
       function renderManpowerSubTab() {
+        const tradeView = state.manpowerTradeView || 'all';
+        const yearFilter = state.manpowerYearFilter || 'ALL';
+
+        const ovPeak = getPeakInfo(MANPOWER_DATA.overall);
+        const sfPeak = getPeakInfo(MANPOWER_DATA.steel_fixer);
+        const cpPeak = getPeakInfo(MANPOWER_DATA.carpenter);
+        const msPeak = getPeakInfo(MANPOWER_DATA.mason);
+
+        const monthsSet = new Set();
+        const orderMonths = [];
+        [MANPOWER_DATA.overall, MANPOWER_DATA.steel_fixer, MANPOWER_DATA.carpenter, MANPOWER_DATA.mason].forEach(arr => {
+          arr.forEach(item => {
+            if (!monthsSet.has(item.m) && (yearFilter === 'ALL' || item.y === yearFilter)) {
+              monthsSet.add(item.m);
+              orderMonths.push(item.m);
+            }
+          });
+        });
+
+        const lookup = (arr, m) => {
+          const found = arr.find(x => x.m === m);
+          return found ? found.v : 0;
+        };
+
         return `
           <div class="section-stack" id="resManpowerPanel">
             <div class="entity-header" style="align-items:center;">
               <div>
-                <div class="sub-card-tag">MANPOWER LOADING</div>
-                <h3 class="sub-card-title" style="margin-bottom:2px;">Manpower Histogram &amp; Trade Allocation</h3>
-                <p class="sub-card-body">Dedicated container for Manpower sheet data and charts (no placeholder/fabricated numbers inserted).</p>
+                <div class="sub-card-tag">MANPOWER HISTOGRAM · OVERALL &amp; TOP 3 TRADES (REV-09)</div>
+                <h3 class="sub-card-title" style="margin-bottom:2px;">Overall Manpower, Steel Fixer, Carpenter &amp; Mason</h3>
+                <p class="sub-card-body">Dynamic histogram and monthly schedule focused strictly on Overall Manpower and the top 3 trades (Steel Fixer, Carpenter, Mason).</p>
               </div>
-              <span class="shell-slot-badge">AWAITING EXCEL DATA</span>
-            </div>
-
-            <div class="grid-3">
-              <div class="kpi-card">
-                <div class="kpi-label">Peak Manpower</div>
-                <div class="kpi-value" style="color:#38bdf8;">—</div>
-                <div class="kpi-sub">Awaiting source sheet figures</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Total Man-Hours</div>
-                <div class="kpi-value">—</div>
-                <div class="kpi-sub">Awaiting source sheet figures</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Peak Period</div>
-                <div class="kpi-value" style="color:#eab308;">—</div>
-                <div class="kpi-sub">Awaiting source sheet figures</div>
+              <div class="meta-chips-row" style="margin-top:0;">
+                ${['ALL', '2026', '2027', '2028', '2029'].map(yr => `
+                  <button type="button" class="pill-btn ${yearFilter === yr ? 'active' : ''}" data-mp-year="${yr}">${yr === 'ALL' ? 'All Years' : yr}</button>
+                `).join('')}
               </div>
             </div>
 
-            <div class="shell-slot-card">
-              <div class="shell-slot-top">
-                <div class="sub-card-tag">MANPOWER HISTOGRAM CHART</div>
-                <span class="shell-slot-badge">READY FOR DATA</span>
+            <div class="res-split-tabs" role="tablist" aria-label="Manpower Trade Filter">
+              ${MANPOWER_TRADES.map(t => {
+                const isAct = tradeView === t.id;
+                return `
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="${isAct}"
+                    class="res-split-btn ${isAct ? 'active' : ''}"
+                    data-mp-trade="${t.id}"
+                  >
+                    <span style="width:8px;height:8px;border-radius:999px;background:${t.color};display:inline-block;"></span>
+                    <span>${t.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid-4">
+              <div class="kpi-card">
+                <div class="kpi-label" style="color:#38bdf8;">Overall Manpower Peak</div>
+                <div class="kpi-value" style="color:#38bdf8;">${ovPeak.peakVal.toLocaleString()}</div>
+                <div class="kpi-sub">Peak: ${ovPeak.peakMonth} · Cum: ${ovPeak.sumVal.toLocaleString()}</div>
               </div>
-              <div class="chart-stage-box">
-                <div class="empty-canvas" style="min-height:170px;">
-                  <div class="empty-canvas-title">Manpower Histogram Chart Container</div>
-                  <div class="empty-canvas-sub">Ready to render monthly/trade manpower bars &amp; cumulative curve once source data is supplied.</div>
-                </div>
+              <div class="kpi-card gold-border">
+                <div class="kpi-label" style="color:#eab308;">Steel Fixer Peak</div>
+                <div class="kpi-value" style="color:#eab308;">${sfPeak.peakVal.toLocaleString()}</div>
+                <div class="kpi-sub">Peak: ${sfPeak.peakMonth} · Cum: ${sfPeak.sumVal.toLocaleString()}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label" style="color:#10b981;">Carpenter Peak</div>
+                <div class="kpi-value" style="color:#10b981;">${cpPeak.peakVal.toLocaleString()}</div>
+                <div class="kpi-sub">Peak: ${cpPeak.peakMonth} · Cum: ${cpPeak.sumVal.toLocaleString()}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label" style="color:#f59e0b;">Mason Peak</div>
+                <div class="kpi-value" style="color:#f59e0b;">${msPeak.peakVal.toLocaleString()}</div>
+                <div class="kpi-sub">Peak: ${msPeak.peakMonth} · Cum: ${msPeak.sumVal.toLocaleString()}</div>
               </div>
             </div>
 
             <div class="sub-card">
-              <div class="sub-card-tag">MANPOWER SCHEDULE / BREAKDOWN</div>
-              <h4 class="sub-card-title">Trade &amp; Period Manpower Table</h4>
-              <div class="baseline-table-wrap">
+              <div class="entity-header" style="align-items:center;">
+                <div>
+                  <div class="sub-card-tag">MANPOWER HISTOGRAM CHART</div>
+                  <h4 class="sub-card-title" style="margin-bottom:0;">Monthly Manpower Histogram</h4>
+                </div>
+                <div class="meta-chips-row" style="margin-top:0;">
+                  <span class="meta-chip" style="background:rgba(56,189,248,0.14);color:#7dd3fc;">■ Overall</span>
+                  <span class="meta-chip gold">■ Steel Fixer</span>
+                  <span class="meta-chip emerald">■ Carpenter</span>
+                  <span class="meta-chip amber">■ Mason</span>
+                </div>
+              </div>
+              <div class="chart-stage-box">
+                ${renderManpowerHistogramSvg(tradeView, yearFilter)}
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="entity-header" style="align-items:center;">
+                <div>
+                  <div class="sub-card-tag">MONTHLY MANPOWER SCHEDULE</div>
+                  <h4 class="sub-card-title" style="margin-bottom:0;">Overall Manpower &amp; Top 3 Trades (${orderMonths.length} Periods Shown)</h4>
+                </div>
+                <span class="meta-chip">Headcount / Month</span>
+              </div>
+              <div class="baseline-table-wrap" style="max-height:420px;overflow-y:auto;">
                 <table class="baseline-table">
                   <thead>
                     <tr>
-                      <th>Category / Trade</th>
-                      <th>Period / Window</th>
-                      <th>Planned Headcount</th>
-                      <th>Planned Man-Hours</th>
-                      <th>Remarks</th>
+                      <th>#</th>
+                      <th>Month</th>
+                      <th style="text-align:right;">Overall Manpower</th>
+                      <th style="text-align:right;">Steel Fixer</th>
+                      <th style="text-align:right;">Carpenter</th>
+                      <th style="text-align:right;">Mason</th>
+                      <th style="text-align:right;">Top 3 Sum</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Manpower sheet data</td></tr>
-                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting Manpower sheet data</td></tr>
+                    ${orderMonths.map((m, idx) => {
+                      const ov = lookup(MANPOWER_DATA.overall, m);
+                      const sf = lookup(MANPOWER_DATA.steel_fixer, m);
+                      const cp = lookup(MANPOWER_DATA.carpenter, m);
+                      const ms = lookup(MANPOWER_DATA.mason, m);
+                      const top3 = sf + cp + ms;
+                      const isOvPeak = m === ovPeak.peakMonth;
+                      return `
+                        <tr style="${isOvPeak ? 'background:rgba(56,189,248,0.08);' : ''}">
+                          <td>${String(idx + 1).padStart(2, '0')}</td>
+                          <td style="color:#f8fafc;font-weight:700;">${m}${isOvPeak ? ' ★ PEAK' : ''}</td>
+                          <td style="text-align:right;color:#38bdf8;font-weight:700;">${ov ? ov.toLocaleString() : '—'}</td>
+                          <td style="text-align:right;color:#eab308;font-weight:700;">${sf ? sf.toLocaleString() : '—'}</td>
+                          <td style="text-align:right;color:#10b981;font-weight:700;">${cp ? cp.toLocaleString() : '—'}</td>
+                          <td style="text-align:right;color:#f59e0b;font-weight:700;">${ms ? ms.toLocaleString() : '—'}</td>
+                          <td style="text-align:right;color:#e2e8f0;font-weight:700;">${top3 ? top3.toLocaleString() : '—'}</td>
+                        </tr>
+                      `;
+                    }).join('')}
                   </tbody>
                 </table>
               </div>
@@ -2779,6 +3012,22 @@
             const tabId = btn.getAttribute('data-res-tab');
             if (!tabId) return;
             state.resourceLoadingTab = tabId;
+            renderApprovedBaselineView();
+          });
+        });
+        root.querySelectorAll('[data-mp-trade]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tId = btn.getAttribute('data-mp-trade');
+            if (!tId) return;
+            state.manpowerTradeView = tId;
+            renderApprovedBaselineView();
+          });
+        });
+        root.querySelectorAll('[data-mp-year]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const yr = btn.getAttribute('data-mp-year');
+            if (!yr) return;
+            state.manpowerYearFilter = yr;
             renderApprovedBaselineView();
           });
         });
