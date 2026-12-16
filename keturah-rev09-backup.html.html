@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Controls Hub — Keturah Resort (Rev-09)</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & EXECUTIVE DARK THEME
+       Zero external network dependencies, self-contained single-file CSS
+       ===================================================================== */
+    :root {
+      --bg-canvas: #060a13;
+      --bg-sidebar: #0b1120;
+      --bg-surface: #111a2e;
+      --bg-surface-elevated: #16223b;
+      --bg-inset: #080e1a;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-sky: #38bdf8;
+      --accent-sky-soft: rgba(56, 189, 248, 0.14);
+      --accent-sky-border: rgba(56, 189, 248, 0.36);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-emerald-border: rgba(16, 185, 129, 0.36);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-amber-border: rgba(245, 158, 11, 0.36);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 12px 28px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Mobile Top Bar */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(11, 17, 32, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(2, 6, 23, 0.72);
+    }
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 272px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .sidebar-top {
+      padding: 20px 16px 16px;
+    }
+
+    .brand-box {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-sky);
+    }
+
+    .brand-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rev-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid var(--accent-emerald-border);
+      white-space: nowrap;
+    }
+
+    .nav-section {
+      margin-top: 20px;
+    }
+
+    .nav-label {
+      padding: 0 10px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-sky-soft);
+      border-color: var(--accent-sky-border);
+      color: #e0f2fe;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-sky);
+      flex-shrink: 0;
+    }
+
+    /* Sidebar Bottom Card */
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .creator-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .creator-card.active {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.12) 0%, rgba(17, 26, 46, 0.98) 100%);
+      border-color: var(--accent-sky-border);
+    }
+
+    .creator-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .creator-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .ad-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(16, 185, 129, 0.18));
+      border: 1px solid var(--accent-sky-border);
+      color: #e0f2fe;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ad-avatar.lg {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      font-size: 18px;
+    }
+
+    .creator-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .creator-role {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .li-badge-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent-sky);
+      background: var(--accent-sky-soft);
+      border: 1px solid var(--accent-sky-border);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .li-badge-link:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    /* Main Content Container */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 32px 48px;
+      max-width: 1280px;
+    }
+
+    /* Surface Cards */
+    .card {
+      background: linear-gradient(180deg, rgba(17, 26, 46, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-pad {
+      padding: 22px 24px;
+    }
+
+    /* Profile Header Card */
+    .profile-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+      flex: 1 1 540px;
+    }
+
+    .profile-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-sky);
+    }
+
+    .profile-name {
+      margin: 4px 0 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .profile-headline {
+      margin: 6px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .profile-meta-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .linkedin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-sky-soft);
+      border: 1px solid var(--accent-sky-border);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .linkedin-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    /* Sub-Tabs Bar */
+    .subtabs-bar {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .subtab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .subtab-btn:hover {
+      background: rgba(30, 41, 59, 0.5);
+      color: var(--text-primary);
+    }
+
+    .subtab-btn.active {
+      background: var(--bg-surface-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* Content Grids & Typography */
+    .section-stack {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .about-para {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .about-para:last-child {
+      margin-bottom: 0;
+    }
+
+    .skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .skill-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .sub-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .sub-card-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-sky);
+    }
+
+    .sub-card-title {
+      margin: 5px 0 6px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .sub-card-body {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    /* Experience & Projects Headers with SVG Emblems */
+    .entity-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .entity-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 380px;
+    }
+
+    .emblem-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .entity-meta-right {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .bullet-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bullet-list li {
+      font-size: 13px;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    .bullet-list strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .meta-chips-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+    }
+
+    .meta-chip.amber {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber-border);
+      color: #fde68a;
+    }
+
+    .meta-chip.emerald {
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
+      color: #a7f3d0;
+    }
+
+    /* Clean Empty Section Shell */
+    .empty-shell-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .page-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-sky);
+    }
+
+    .page-title {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .status-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--accent-amber-border);
+      color: #fde68a;
+    }
+
+    .empty-canvas {
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .empty-canvas-title {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .empty-canvas-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Approved Baseline Sub-Tabs & Ready-to-Populate Shells */
+    .baseline-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .shell-slot-card {
+      background: var(--bg-inset);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .shell-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shell-slot-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+    }
+
+    .shell-slot-placeholder {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .baseline-table-wrap {
+      margin-top: 12px;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-inset);
+    }
+
+    .baseline-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .baseline-table th {
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: rgba(17, 26, 46, 0.72);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .baseline-table td {
+      padding: 11px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+    }
+
+    .baseline-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .mobile-header {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-area {
+        padding: 20px 16px 40px;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .baseline-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .entity-meta-right {
+        text-align: left;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div class="mobile-brand">
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div>
+        <div class="brand-kicker">PROJECT CONTROLS HUB</div>
+        <div class="brand-sub" style="margin-top:1px;">Keturah Resort · Rev-09</div>
+      </div>
+    </div>
+    <span class="rev-pill">REV-09</span>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Workspace Navigation">
+      <div class="sidebar-top">
+        <div class="brand-box">
+          <div class="brand-kicker">PROJECT CONTROLS HUB</div>
+          <div class="brand-sub">
+            <span>KETURAH RESORT</span>
+            <span class="rev-pill">REV-09</span>
+          </div>
+        </div>
+
+        <nav class="nav-section" aria-label="Controls Workspace">
+          <div class="nav-label">CONTROLS WORKSPACE</div>
+          <div class="nav-list" id="sidebarNav">
+            <button type="button" class="nav-btn" data-nav="baseline">
+              <span class="nav-btn-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="9" y1="15" x2="15" y2="15"></line>
+                </svg>
+                <span>Approved Baseline</span>
+              </span>
+            </button>
+
+            <button type="button" class="nav-btn" data-nav="updates">
+              <span class="nav-btn-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <polyline points="1 20 1 14 7 14"></polyline>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                <span>Schedule Updates</span>
+              </span>
+            </button>
+
+            <button type="button" class="nav-btn" data-nav="progress">
+              <span class="nav-btn-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span>Progress</span>
+              </span>
+            </button>
+
+            <button type="button" class="nav-btn" data-nav="letters">
+              <span class="nav-btn-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span>Letters</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom-Left Creator Profile Card -->
+      <div class="sidebar-footer">
+        <div class="creator-card active" id="creatorProfileCard">
+          <div class="creator-top">
+            <button type="button" class="creator-trigger" id="creatorPortfolioBtn" title="Open Executive Portfolio">
+              <span class="ad-avatar">AD</span>
+              <span style="min-width:0;flex:1;">
+                <span class="creator-name" style="display:block;">Created by Ahmed Danaf</span>
+                <span class="creator-role" style="display:block;">Planning &amp; Cost Engineer · Ketu...</span>
+              </span>
+            </button>
+            <a
+              href="https://www.linkedin.com/in/ahmed-danaf-pmp-cma-ccp-pmi-sp-pmi-rmp-prmg-2854b767/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="li-badge-link"
+              title="Open LinkedIn Profile"
+            >in</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Workspace -->
+    <main class="main-area" id="workspaceMain" aria-live="polite"></main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LINKEDIN_URL = 'https://www.linkedin.com/in/ahmed-danaf-pmp-cma-ccp-pmi-sp-pmi-rmp-prmg-2854b767/';
+
+      /* =====================================================================
+         INLINE VECTOR EMBLEMS (ZERO EXTERNAL IMAGE OR ICON DEPENDENCIES)
+         ===================================================================== */
+      const SVG_EMBLEMS = {
+        crc: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="22" height="20" rx="4" stroke="#38bdf8" stroke-width="1.8"/>
+            <path d="M8 10h12M8 14h8M8 18h10" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        `,
+        mag: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M5 22V9l9-5 9 5v13" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M10 22v-7h8v7" stroke="#6ee7b7" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        `,
+        keturah: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M4 18c3-6 7-9 10-9s7 3 10 9" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M7 22h14" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="14" cy="6" r="2" fill="#38bdf8"/>
+          </svg>
+        `,
+        towers: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="6" y="5" width="6" height="18" rx="1.5" stroke="#38bdf8" stroke-width="1.8"/>
+            <rect x="16" y="9" width="6" height="14" rx="1.5" stroke="#93c5fd" stroke-width="1.8"/>
+            <path d="M4 23h20" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        `,
+        cavalli: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="14,3 24,9 24,19 14,25 4,19 4,9" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M10 14l3 3 5-6" stroke="#fcd34d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `,
+        gems: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="8,6 20,6 25,12 14,24 3,12" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M3 12h22M11 6l-2 6 5 12 5-12-2-6" stroke="#7dd3fc" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        `,
+        utopia: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="9" stroke="#a78bfa" stroke-width="1.8"/>
+            <path d="M10 15l2.5 2.5L18 11" stroke="#ddd6fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `,
+        valley: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M4 19l6-7 5 5 4-4 5 6" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 22h20" stroke="#6ee7b7" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        `,
+        degree: `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="14,5 25,10 14,15 3,10" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M8 13v6c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-6" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `,
+        credential: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="9" r="5" stroke="#f59e0b" stroke-width="1.8"/>
+            <path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5" stroke="#fcd34d" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        `
+      };
+
+      /* =====================================================================
+         VERIFIED CREATOR PORTFOLIO DATA
+         ===================================================================== */
+      const PORTFOLIO_DATA = {
+        name: 'Ahmed Danaf, BSc, PMP, CMA, CCP, PMI-SP, PMI-RMP, PRMG',
+        headline: 'Planning & Cost Control Engineer | High-Rise, Villas & Industrial Projects | Primavera P6 | Strategic Budgeting, Forecasting & Claims',
+        location: 'Dubai, United Arab Emirates',
+        connections: '500+ connections',
+        about: [
+          'Planning and Cost Control Engineer with extensive hands-on experience delivering complex high-rise developments, luxury villa communities, mega-resorts, and industrial projects across the UAE and MENA region.',
+          'Combines deep Primavera P6 scheduling, critical path governance, earned value management (EVM), cash flow forecasting, and delay/time-impact analysis (TIA) with disciplined cost control and executive reporting to keep multi-stakeholder delivery aligned.'
+        ],
+        coreSkills: [
+          'Primavera P6',
+          'Project Controls & Governance',
+          'Baseline & Schedule Management',
+          'Earned Value Management (EVM)',
+          'Cash Flow & Budget Forecasting',
+          'Time Impact Analysis (TIA) & Claims',
+          'Lookahead & Progress Tracking',
+          'Executive & AI-Enabled Reporting'
+        ],
+        achievements: [
+          {
+            category: 'BASELINE GOVERNANCE',
+            title: 'Multi-Revision Master Baseline & Resource Governance',
+            description: 'Structured and governed resource-loaded Primavera P6 baselines (including Keturah Resort Rev. 09) to align scope, sequencing, productivity, and critical milestones across engineering, procurement, and site execution.'
+          },
+          {
+            category: 'COST, EVM & CASH FLOW',
+            title: 'Integrated S-Curve Forecasting & Commercial Decision Support',
+            description: 'Linked physical progress with planned vs. actual cost/value curves, variance diagnostics, and cash flow projections to support proactive executive and commercial decision-making.'
+          },
+          {
+            category: 'AI-ENABLED CONTROLS',
+            title: 'Automated Variance Diagnostics & Executive Dashboards',
+            description: 'Applied AI-assisted workflows and structured reporting templates to accelerate schedule risk flagging, lookahead bottleneck detection, and leadership status reporting.'
+          },
+          {
+            category: 'TIA, CLAIMS & RECOVERY',
+            title: 'Contemporaneous Delay Analysis & Recovery Planning',
+            description: 'Maintained audit-ready progress records, critical path histories, and recovery/acceleration scenarios to support time impact evaluations and mitigate schedule slippage.'
+          },
+          {
+            category: 'MULTI-PROJECT DELIVERY',
+            title: 'Concurrent Delivery Across Towers, Resorts & Villa Estates',
+            description: 'Coordinated planning and progress controls across high-rise residential towers, wellness/resort developments, and standalone luxury villa communities under tight developer timelines.'
+          }
+        ],
+        experience: [
+          {
+            company: 'CRC Dubai',
+            roleTitle: 'Senior Planning & Cost Control Engineer',
+            period: 'Recent / Current · Dubai, UAE',
+            location: 'Dubai, United Arab Emirates',
+            emblem: SVG_EMBLEMS.crc,
+            summary: 'Leading project planning, baseline governance, cost/resource tracking, and progress reporting across high-rise residential towers and luxury villa developments in Dubai.',
+            bullets: [
+              '<strong>Golf Gate Towers (Tower C &amp; Tower B):</strong> Managed Primavera P6 schedule baselines, progress updates, critical path monitoring, and milestone tracking across both Tower C and Tower B.',
+              '<strong>Cavalli Estate:</strong> Oversaw planning controls, lookahead coordination, earned value/cost tracking, and execution alignment for the standalone Cavalli Estate development.',
+              '<strong>Gems Estate:</strong> Controlled schedule updates, progress tracking, variance reporting, and milestone governance independently for Gems Estate.',
+              '<strong>Utopia Estate &amp; The Valley – Farm Gardens:</strong> Supported planning, progress tracking, and subcontractor coordination across Utopia Estate and The Valley – Farm Gardens.'
+            ]
+          },
+          {
+            company: 'MAG of Life / RSP / CITIC Middle East Contracting LLC',
+            roleTitle: 'Planning & Cost Control Engineer — Keturah Resort',
+            period: 'Keturah Resort · Dubai, UAE',
+            location: 'Dubai, United Arab Emirates',
+            emblem: SVG_EMBLEMS.mag,
+            summary: 'Managing integrated baseline architecture, resource/cost alignment, progress reporting, and schedule governance on the flagship Keturah Resort development.',
+            bullets: [
+              'Developed and maintained resource-loaded Primavera P6 baseline revisions (including Rev. 09) across 1,095-day project execution window (16-Mar-2026 to 15-Mar-2029).',
+              'Tracked physical progress, S-curves, critical path movements, and milestone readiness across multi-disciplinary scopes.',
+              'Supported delay/TIA documentation, recovery scenarios, and structured executive reporting.'
+            ]
+          }
+        ],
+        projects: [
+          {
+            name: 'Keturah Resort',
+            scaleBadge: 'Rev. 09 · 1,095 Days',
+            orgBadge: 'MAG of Life / RSP / CITIC Middle East Contracting LLC',
+            emblem: SVG_EMBLEMS.keturah,
+            description: 'Flagship mega-resort construction programme in Dubai (16-Mar-2026 to 15-Mar-2029, 1,095 days) under CITIC Middle East Contracting LLC with MAG of Life and RSP, covering master baseline governance, resource/cost alignment, progress tracking, TIA monitoring, and AI-enabled reporting.'
+          },
+          {
+            name: 'Golf Gate Towers — Tower C & Tower B',
+            scaleBadge: 'Tower C & Tower B · High-Rise',
+            orgBadge: 'Damac / CRC Dubai',
+            emblem: SVG_EMBLEMS.towers,
+            description: 'High-rise residential towers scope covering both Tower C and Tower B, encompassing Primavera P6 baseline schedule development and approval, progress tracking, critical path monitoring, and milestone control.'
+          },
+          {
+            name: 'Cavalli Estate',
+            scaleBadge: 'Luxury Villas',
+            orgBadge: 'Damac / CRC Dubai',
+            emblem: SVG_EMBLEMS.cavalli,
+            description: 'Standalone luxury villa community development in Dubai, supported with integrated schedule tracking, lookahead planning, earned value and cash flow monitoring, and execution alignment.'
+          },
+          {
+            name: 'Gems Estate',
+            scaleBadge: 'Luxury Villas',
+            orgBadge: 'Damac / CRC Dubai',
+            emblem: SVG_EMBLEMS.gems,
+            description: 'Standalone luxury villa development in Dubai, supported independently with progress dashboards, lookahead coordination, variance reporting, and schedule bottleneck tracking.'
+          },
+          {
+            name: 'Utopia Estate',
+            scaleBadge: 'Villas Community',
+            orgBadge: 'Damac / CRC Dubai',
+            emblem: SVG_EMBLEMS.utopia,
+            description: 'Luxury villa community development in Dubai, covering Primavera P6 schedule controls, lookahead execution tracking, variance reporting, and trade/subcontractor alignment.'
+          },
+          {
+            name: 'The Valley – Farm Gardens',
+            scaleBadge: 'Master Community Villas',
+            orgBadge: 'Emaar / CRC Dubai',
+            emblem: SVG_EMBLEMS.valley,
+            description: 'Residential villa community development in The Valley – Farm Gardens, covering Primavera P6 schedule tracking, lookahead coordination, progress reporting, and milestone alignment.'
+          }
+        ],
+        educationAndCerts: {
+          degree: {
+            title: 'B.Sc. in Civil Engineering',
+            institution: 'Mansoura University',
+            emblem: SVG_EMBLEMS.degree,
+            note: 'Foundational civil engineering degree underpinning construction planning, structural/site sequencing, and commercial project controls.'
+          },
+          credentials: [
+            { code: 'PMP', name: 'Project Management Professional', focus: 'Integrated Project, Scope, Schedule & Stakeholder Management' },
+            { code: 'CMA', name: 'Certified Management Accountant', focus: 'Financial Planning, Analysis, Budgeting & Decision Support' },
+            { code: 'CCP', name: 'Certified Cost Professional', focus: 'Cost Estimation, Cost Control, EVM & Commercial Governance' },
+            { code: 'PMI-SP', name: 'PMI Scheduling Professional', focus: 'Primavera P6, Critical Path, Lookahead & Schedule Risk' },
+            { code: 'PMI-RMP', name: 'PMI Risk Management Professional', focus: 'Risk Identification, Quantitative/Qualitative Analysis & Mitigation' },
+            { code: 'PRMG', name: 'Project Risk Management Credential', focus: 'Project Risk Governance & Contingency Controls' }
+          ]
+        }
+      };
+
+      /* =====================================================================
+         APPLICATION STATE & NAVIGATION WIRING
+         ===================================================================== */
+      const BASELINE_SUBTABS = [
+        'Overview & Approval Basis',
+        'Resource Loading',
+        'Critical Path & Milestones',
+        'Basis of Schedule & Assumptions'
+      ];
+
+      const state = {
+        activeView: 'creator_profile',
+        portfolioSubTab: 'Summary',
+        baselineSubTab: 'Overview & Approval Basis'
+      };
+
+      const workspaceMain = document.getElementById('workspaceMain');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const creatorPortfolioBtn = document.getElementById('creatorPortfolioBtn');
+      const creatorProfileCard = document.getElementById('creatorProfileCard');
+
+      function setMobileMenu(open) {
+        if (!sidebar || !sidebarBackdrop) return;
+        sidebar.classList.toggle('open', open);
+        sidebarBackdrop.classList.toggle('open', open);
+      }
+
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isOpen = sidebar.classList.contains('open');
+          setMobileMenu(!isOpen);
+        });
+      }
+
+      if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => setMobileMenu(false));
+      }
+
+      if (creatorPortfolioBtn) {
+        creatorPortfolioBtn.addEventListener('click', () => {
+          state.activeView = 'creator_profile';
+          render();
+          setMobileMenu(false);
+        });
+      }
+
+      document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const navKey = btn.getAttribute('data-nav');
+          if (navKey) {
+            state.activeView = navKey;
+            render();
+            setMobileMenu(false);
+          }
+        });
+      });
+
+      function syncNavigationActive() {
+        document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
+          const isActive = state.activeView !== 'creator_profile' && btn.getAttribute('data-nav') === state.activeView;
+          btn.classList.toggle('active', isActive);
+          const existingDot = btn.querySelector('.nav-dot');
+          if (isActive && !existingDot) {
+            const dot = document.createElement('span');
+            dot.className = 'nav-dot';
+            btn.appendChild(dot);
+          } else if (!isActive && existingDot) {
+            existingDot.remove();
+          }
+        });
+
+        if (creatorProfileCard) {
+          creatorProfileCard.classList.toggle('active', state.activeView === 'creator_profile');
+        }
+      }
+
+      /* =====================================================================
+         CREATOR PORTFOLIO RENDERERS
+         ===================================================================== */
+      function renderPortfolioHeader() {
+        return `
+          <section class="card card-pad">
+            <div class="profile-header-top">
+              <div class="profile-identity">
+                <div class="ad-avatar lg">AD</div>
+                <div style="min-width:0;flex:1;">
+                  <div class="profile-kicker">CREATOR PROFILE · PROJECT CONTROLS &amp; COMMERCIAL GOVERNANCE</div>
+                  <h1 class="profile-name">${PORTFOLIO_DATA.name}</h1>
+                  <p class="profile-headline">${PORTFOLIO_DATA.headline}</p>
+                  <div class="profile-meta-row">
+                    <span>${PORTFOLIO_DATA.location}</span>
+                    <span>·</span>
+                    <span>${PORTFOLIO_DATA.connections}</span>
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href="${LINKEDIN_URL}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="linkedin-btn"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19ZM8.34 17.34V10.67H6.12V17.34H8.34ZM7.23 9.75C8 9.75 8.48 9.24 8.48 8.6C8.47 7.95 8 7.45 7.25 7.45C6.5 7.45 6 7.95 6 8.6C6 9.24 6.48 9.75 7.21 9.75H7.23ZM17.88 17.34V13.56C17.88 11.53 16.8 10.59 15.36 10.59C14.21 10.59 13.7 11.22 13.41 11.66V10.67H11.19C11.22 11.27 11.19 17.34 11.19 17.34H13.41V13.62C13.41 13.42 13.43 13.22 13.49 13.08C13.65 12.68 14.01 12.27 14.62 12.27C15.42 12.27 15.66 12.88 15.66 13.77V17.34H17.88Z"/>
+                </svg>
+                <span>LinkedIn Profile</span>
+              </a>
+            </div>
+
+            <div class="subtabs-bar" role="tablist" aria-label="Creator Profile Sub-Tabs">
+              ${['Summary', 'Achievements', 'Companies & Experience', 'Projects', 'Certifications & Education']
+                .map((tab) => {
+                  const active = state.portfolioSubTab === tab;
+                  return `<button type="button" role="tab" aria-selected="${active}" class="subtab-btn ${active ? 'active' : ''}" data-subtab="${tab}">${tab}</button>`;
+                })
+                .join('')}
+            </div>
+
+            <div id="portfolioSubtabBody"></div>
+          </section>
+        `;
+      }
+
+      function renderSummaryTab() {
+        return `
+          <div class="section-stack">
+            <div class="sub-card">
+              <div class="sub-card-tag">ABOUT &amp; EXECUTIVE PROFILE</div>
+              <h2 class="sub-card-title">Executive Summary</h2>
+              ${PORTFOLIO_DATA.about.map((p) => `<p class="about-para">${p}</p>`).join('')}
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag">CAPABILITIES</div>
+              <h2 class="sub-card-title">Core Skills</h2>
+              <div class="skills-wrap">
+                ${PORTFOLIO_DATA.coreSkills.map((skill) => `<span class="skill-pill">${skill}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAchievementsTab() {
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Key Achievements &amp; Impact</h2>
+              <p class="section-subtitle">Highlights across baseline governance, EVM &amp; cash flow decision support, AI-enabled controls, TIA &amp; claims, and multi-project delivery.</p>
+            </div>
+            <div class="grid-2">
+              ${PORTFOLIO_DATA.achievements
+                .map(
+                  (item) => `
+                <article class="sub-card">
+                  <div class="sub-card-tag">${item.category}</div>
+                  <h3 class="sub-card-title">${item.title}</h3>
+                  <p class="sub-card-body">${item.description}</p>
+                </article>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderExperienceTab() {
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Companies &amp; Experience</h2>
+              <p class="section-subtitle">Construction planning, project controls, EVM/cash flow forecasting, and TIA/claims across Dubai developments.</p>
+            </div>
+            ${PORTFOLIO_DATA.experience
+              .map(
+                (exp) => `
+              <article class="sub-card">
+                <div class="entity-header">
+                  <div class="entity-left">
+                    <div class="emblem-box">${exp.emblem}</div>
+                    <div style="min-width:0;flex:1;">
+                      <div class="sub-card-tag">${exp.company}</div>
+                      <h3 class="sub-card-title" style="margin-top:2px;">${exp.roleTitle}</h3>
+                    </div>
+                  </div>
+                  <div class="entity-meta-right">
+                    <div>${exp.period}</div>
+                    <div>${exp.location}</div>
+                  </div>
+                </div>
+                <p class="sub-card-body" style="margin-top:10px;">${exp.summary}</p>
+                <ul class="bullet-list">
+                  ${exp.bullets.map((b) => `<li>${b}</li>`).join('')}
+                </ul>
+              </article>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      }
+
+      function renderProjectsTab() {
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Projects Portfolio</h2>
+              <p class="section-subtitle">Mega-resorts, high-rise residential towers, and standalone villa communities in Dubai.</p>
+            </div>
+            <div class="grid-2">
+              ${PORTFOLIO_DATA.projects
+                .map(
+                  (proj) => `
+                <article class="sub-card">
+                  <div class="entity-header">
+                    <div class="entity-left">
+                      <div class="emblem-box">${proj.emblem}</div>
+                      <div style="min-width:0;flex:1;">
+                        <h3 class="sub-card-title" style="margin:0;">${proj.name}</h3>
+                        <div class="meta-chips-row" style="margin-top:6px;">
+                          <span class="meta-chip emerald">${proj.scaleBadge}</span>
+                          <span class="meta-chip">${proj.orgBadge}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="sub-card-body" style="margin-top:12px;">${proj.description}</p>
+                </article>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCertsEducationTab() {
+        const { degree, credentials } = PORTFOLIO_DATA.educationAndCerts;
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Certifications &amp; Education</h2>
+              <p class="section-subtitle">Academic engineering foundation and project controls, finance, cost, and risk credentials.</p>
+            </div>
+
+            <article class="sub-card">
+              <div class="entity-header">
+                <div class="entity-left">
+                  <div class="emblem-box">${degree.emblem}</div>
+                  <div style="min-width:0;flex:1;">
+                    <div class="sub-card-tag">EDUCATION</div>
+                    <h3 class="sub-card-title" style="margin-top:2px;">${degree.title}</h3>
+                    <div style="font-size:12.5px;font-weight:700;color:#cbd5e1;">${degree.institution}</div>
+                  </div>
+                </div>
+              </div>
+              <p class="sub-card-body" style="margin-top:10px;">${degree.note}</p>
+            </article>
+
+            <div class="grid-2">
+              ${credentials
+                .map(
+                  (cred) => `
+                <article class="sub-card">
+                  <div class="entity-header" style="align-items:center;">
+                    <div class="entity-left" style="align-items:center;">
+                      <div class="emblem-box">${SVG_EMBLEMS.credential}</div>
+                      <div>
+                        <span class="meta-chip amber">${cred.code}</span>
+                        <h3 class="sub-card-title" style="margin:6px 0 0;">${cred.name}</h3>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="sub-card-body" style="margin-top:10px;">${cred.focus}</p>
+                </article>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPortfolioView() {
+        workspaceMain.innerHTML = renderPortfolioHeader();
+        const bodyEl = document.getElementById('portfolioSubtabBody');
+        if (!bodyEl) return;
+
+        switch (state.portfolioSubTab) {
+          case 'Achievements':
+            bodyEl.innerHTML = renderAchievementsTab();
+            break;
+          case 'Companies & Experience':
+            bodyEl.innerHTML = renderExperienceTab();
+            break;
+          case 'Projects':
+            bodyEl.innerHTML = renderProjectsTab();
+            break;
+          case 'Certifications & Education':
+            bodyEl.innerHTML = renderCertsEducationTab();
+            break;
+          case 'Summary':
+          default:
+            bodyEl.innerHTML = renderSummaryTab();
+            break;
+        }
+
+        bodyEl.parentElement.querySelectorAll('.subtab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sub = btn.getAttribute('data-subtab');
+            if (sub) {
+              state.portfolioSubTab = sub;
+              renderPortfolioView();
+            }
+          });
+        });
+      }
+
+      /* =====================================================================
+         APPROVED BASELINE SUB-TABS & EMPTY SHELL RENDERERS
+         ===================================================================== */
+      function renderCleanEmptySection(kicker, title, chipText, sectionKey) {
+        workspaceMain.innerHTML = `
+          <section class="card card-pad">
+            <div class="empty-shell-header">
+              <div>
+                <div class="page-kicker">${kicker}</div>
+                <h1 class="page-title">${title}</h1>
+              </div>
+              <span class="status-chip">${chipText}</span>
+            </div>
+            <div class="empty-canvas" style="margin-top:20px;">
+              <div class="empty-canvas-title">${title} — Empty Shell</div>
+              <div class="empty-canvas-sub">Clean empty container (${sectionKey}) ready for step-by-step entry.</div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderBaselineOverviewSubTab() {
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Overview &amp; Approval Basis</h2>
+              <p class="section-subtitle">Structured ready-to-populate shells for Keturah Resort Rev. 09 baseline metadata, governance sign-off, and stakeholder alignment.</p>
+            </div>
+
+            <div class="baseline-grid-3">
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">BASELINE IDENTIFICATION</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Schedule Revision &amp; Window</h3>
+                <p class="sub-card-body">Data date, baseline revision code, total duration, and contract completion window.</p>
+                <div class="shell-slot-placeholder">[ Awaiting manual baseline figures ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">APPROVAL STATUS</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Review &amp; Sign-Off Trail</h3>
+                <p class="sub-card-body">Submission reference, consultant/employer review status, and approval date.</p>
+                <div class="shell-slot-placeholder">[ Awaiting approval log entry ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">STAKEHOLDER MATRIX</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Key Parties &amp; Scope</h3>
+                <p class="sub-card-body">Developer, consultant, contractor, and WBS package scope boundaries.</p>
+                <div class="shell-slot-placeholder">[ Awaiting stakeholder &amp; WBS entry ]</div>
+              </article>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag">BASELINE REGISTER SHELL</div>
+              <h3 class="sub-card-title">Baseline Revision &amp; Approval Log</h3>
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead>
+                    <tr>
+                      <th>Revision</th>
+                      <th>Data Date</th>
+                      <th>Finish Date</th>
+                      <th>Total Duration</th>
+                      <th>Approval Status</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                    <tr>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBaselineResourceLoadingSubTab() {
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Resource Loading</h2>
+              <p class="section-subtitle">Structured ready-to-populate shells for resource-loaded baseline data across manpower, equipment, and cost/value profiles.</p>
+            </div>
+
+            <div class="baseline-grid-3">
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">MANPOWER LOADING</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Trade &amp; Craft Histogram</h3>
+                <p class="sub-card-body">Peak and cumulative planned man-hours / headcount across construction phases.</p>
+                <div class="shell-slot-placeholder">[ Awaiting manpower figures ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">EQUIPMENT LOADING</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Plant &amp; Machinery Profile</h3>
+                <p class="sub-card-body">Cranes, earthworks/heavy plant, and specialized equipment allocation over time.</p>
+                <div class="shell-slot-placeholder">[ Awaiting equipment figures ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">COST &amp; VALUE S-CURVE</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Planned Budget &amp; Cash Flow</h3>
+                <p class="sub-card-body">Monthly and cumulative baseline cost/value curve and commercial distribution.</p>
+                <div class="shell-slot-placeholder">[ Awaiting cost / S-curve figures ]</div>
+              </article>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag">RESOURCE BREAKDOWN SHELL</div>
+              <h3 class="sub-card-title">WBS / Trade Resource Allocation</h3>
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead>
+                    <tr>
+                      <th>WBS / Trade</th>
+                      <th>Resource Type</th>
+                      <th>Baseline Units / Cost</th>
+                      <th>Peak Period</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>—</td>
+                      <td>Manpower</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                    <tr>
+                      <td>—</td>
+                      <td>Equipment</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                    <tr>
+                      <td>—</td>
+                      <td>Cost / Value</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBaselineCriticalPathSubTab() {
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Critical Path &amp; Milestones</h2>
+              <p class="section-subtitle">Structured ready-to-populate shells for driving critical path sequences, float thresholds, and key contract/project milestones.</p>
+            </div>
+
+            <div class="grid-2">
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">DRIVING PATH</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Critical Path Sequence</h3>
+                <p class="sub-card-body">Longest path chain, critical float definition, and high-sensitivity handoff interfaces.</p>
+                <div class="shell-slot-placeholder">[ Awaiting critical path chain &amp; float parameters ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">KEY MILESTONES</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Milestone Schedule Register</h3>
+                <p class="sub-card-body">Mobilization, design/submittal gates, substructure/superstructure, MEP, testing, and handover dates.</p>
+                <div class="shell-slot-placeholder">[ Awaiting milestone dates &amp; deliverables ]</div>
+              </article>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag">MILESTONE &amp; CRITICAL PATH SHELL</div>
+              <h3 class="sub-card-title">Key Milestones Tracker</h3>
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead>
+                    <tr>
+                      <th>Milestone ID</th>
+                      <th>Milestone Description</th>
+                      <th>WBS / Zone</th>
+                      <th>Baseline Date</th>
+                      <th>Criticality</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBaselineBosSubTab() {
+        return `
+          <div class="section-stack">
+            <div>
+              <h2 class="section-heading">Basis of Schedule &amp; Assumptions</h2>
+              <p class="section-subtitle">Structured ready-to-populate shells for Primavera P6 scheduling rules, calendars, constraints, productivity norms, and exclusions.</p>
+            </div>
+
+            <div class="baseline-grid-3">
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">CALENDARS &amp; P6 RULES</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Working Calendars &amp; Logic</h3>
+                <p class="sub-card-body">Workdays/week, shift hours, retained logic vs. override, and open-end handling.</p>
+                <div class="shell-slot-placeholder">[ Awaiting calendar &amp; P6 settings ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">CONSTRAINTS &amp; ASSUMPTIONS</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Key Assumptions &amp; Constraints</h3>
+                <p class="sub-card-body">Site access assumptions, procurement lead times, approval durations, and date constraints.</p>
+                <div class="shell-slot-placeholder">[ Awaiting assumptions &amp; constraints ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">EXCLUSIONS &amp; CLARIFICATIONS</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Scope Boundaries &amp; Exclusions</h3>
+                <p class="sub-card-body">Items excluded from the baseline scope or subject to separate/future instruction.</p>
+                <div class="shell-slot-placeholder">[ Awaiting exclusions &amp; clarifications ]</div>
+              </article>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag">BOS REGISTER SHELL</div>
+              <h3 class="sub-card-title">Schedule Assumptions, Constraints &amp; Exclusions Log</h3>
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead>
+                    <tr>
+                      <th>Ref #</th>
+                      <th>Category</th>
+                      <th>Description</th>
+                      <th>Impact / Basis</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>—</td>
+                      <td>Assumption</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                    <tr>
+                      <td>—</td>
+                      <td>Constraint</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                    <tr>
+                      <td>—</td>
+                      <td>Exclusion</td>
+                      <td>—</td>
+                      <td>Ready for manual entry</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderApprovedBaselineView() {
+        workspaceMain.innerHTML = `
+          <section class="card card-pad">
+            <div class="empty-shell-header">
+              <div>
+                <div class="page-kicker">KETURAH RESORT · REV-09</div>
+                <h1 class="page-title">Approved Baseline</h1>
+              </div>
+              <span class="status-chip">RESOURCE-LOADED · READY FOR ENTRY</span>
+            </div>
+
+            <div class="subtabs-bar" role="tablist" aria-label="Approved Baseline Sub-Tabs">
+              ${BASELINE_SUBTABS.map((tab) => {
+                const active = state.baselineSubTab === tab;
+                return `<button type="button" role="tab" aria-selected="${active}" class="subtab-btn ${active ? 'active' : ''}" data-baseline-subtab="${tab}">${tab}</button>`;
+              }).join('')}
+            </div>
+
+            <div id="baselineSubtabBody"></div>
+          </section>
+        `;
+
+        const bodyEl = document.getElementById('baselineSubtabBody');
+        if (!bodyEl) return;
+
+        switch (state.baselineSubTab) {
+          case 'Resource Loading':
+            bodyEl.innerHTML = renderBaselineResourceLoadingSubTab();
+            break;
+          case 'Critical Path & Milestones':
+            bodyEl.innerHTML = renderBaselineCriticalPathSubTab();
+            break;
+          case 'Basis of Schedule & Assumptions':
+            bodyEl.innerHTML = renderBaselineBosSubTab();
+            break;
+          case 'Overview & Approval Basis':
+          default:
+            bodyEl.innerHTML = renderBaselineOverviewSubTab();
+            break;
+        }
+
+        bodyEl.parentElement.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sub = btn.getAttribute('data-baseline-subtab');
+            if (sub) {
+              state.baselineSubTab = sub;
+              renderApprovedBaselineView();
+            }
+          });
+        });
+      }
+
+      function render() {
+        syncNavigationActive();
+        try {
+          if (state.activeView === 'creator_profile') {
+            renderPortfolioView();
+          } else if (state.activeView === 'baseline') {
+            renderApprovedBaselineView();
+          } else if (state.activeView === 'updates') {
+            renderCleanEmptySection('KETURAH RESORT · REV-09', 'Schedule Updates', 'EMPTY SHELL', 'updates');
+          } else if (state.activeView === 'progress') {
+            renderCleanEmptySection('KETURAH RESORT · REV-09', 'Progress', 'EMPTY SHELL', 'progress');
+          } else if (state.activeView === 'letters') {
+            renderCleanEmptySection('KETURAH RESORT · REV-09', 'Letters', 'EMPTY SHELL', 'letters');
+          } else {
+            renderPortfolioView();
+          }
+        } catch (err) {
+          workspaceMain.innerHTML = `
+            <section class="card card-pad">
+              <div class="page-kicker">RENDER RECOVERY</div>
+              <h1 class="page-title">Workspace Fallback</h1>
+              <p class="sub-card-body" style="margin-top:8px;">${err && err.message ? err.message : 'Unable to render view.'}</p>
+            </section>
+          `;
+        }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
