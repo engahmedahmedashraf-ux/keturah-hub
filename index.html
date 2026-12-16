@@ -1049,6 +1049,39 @@
         width: 100%;
       }
     }
+
+    .narrative-subtabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nar-subtab-btn {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .nar-subtab-btn:hover {
+      background: rgba(30, 41, 59, 0.6);
+      color: var(--text-primary);
+    }
+
+    .nar-subtab-btn.active {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(56, 189, 248, 0.14));
+      border-color: var(--accent-gold-border);
+      color: #fef08a;
+      box-shadow: 0 4px 14px -6px rgba(234, 179, 8, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -1408,6 +1441,7 @@
         portfolioSubTab: 'Summary',
         baselineSubTab: NARRATIVE_TAB_LABEL,
         narrative: {
+          activeSubTab: 'overview',
           seqTab: 'tab-2a',
           holidayYear: 'ALL',
           milestoneCat: 'ALL',
@@ -2048,16 +2082,339 @@
         }).join('');
       }
 
+      const NARRATIVE_SUBTABS = [
+        { id: 'overview', label: '1. Project Overview & Scope' },
+        { id: 'sequence', label: '2. Sequence & Methodology' },
+        { id: 'structure', label: '3. WBS, Calendars & Smart ID' },
+        { id: 'milestones', label: '4. Milestones & Longest Path' },
+        { id: 'tc', label: '5. Testing & Commissioning (A–I)' },
+        { id: 'all', label: 'All Sections' }
+      ];
+
+      function renderSection1Overview() {
+        return `
+          <div class="narrative-sec-block narrative-filterable" data-nar-section="overview">
+            <div class="narrative-sec-title">
+              <span>1. Project Overview &amp; Scope</span>
+              <span class="meta-chip gold">SECTION 01</span>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag gold">1.1 PROJECT CONTRACT INFORMATION</div>
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <tbody>
+                    <tr><th style="width:240px;">Project Name</th><td class="text-col">Keturah Resort — Construction of 12 High Luxury Villas, 8 Residential Buildings, Amenities &amp; Infrastructure</td></tr>
+                    <tr><th>Employer</th><td class="text-col">M/S. MAG Property Development</td></tr>
+                    <tr><th>Engineer / Lead Consultant</th><td class="text-col">M/S. RSP</td></tr>
+                    <tr><th>Main Contractor</th><td class="text-col">M/S. CITIC Middle East Contracting LLC</td></tr>
+                    <tr><th>Location</th><td class="text-col">Dubai Healthcare City (DHCC) — Phase 2, Al Jadaf, Dubai, United Arab Emirates</td></tr>
+                    <tr><th>Contract Value</th><td style="color:#eab308;font-weight:800;">AED 2,822,088,860.00</td></tr>
+                    <tr><th>Commencement Date</th><td style="color:#10b981;font-weight:700;">16-Mar-2026</td></tr>
+                    <tr><th>Time for Completion</th><td style="color:#fef08a;font-weight:700;">15-Mar-2029 (1,095 Calendar Days)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:14px;">
+              <div class="sub-card">
+                <div class="entity-header">
+                  <span class="sub-card-tag gold">SCOPE A · MANSIONS</span>
+                  <span class="meta-chip">1B + G + 2 + R</span>
+                </div>
+                <h4 class="sub-card-title">Ultra-Luxury Mansions (12 Nos.)</h4>
+                <p class="sub-card-body">12 Bespoke Waterfront &amp; Park Mansions (Villas 02 to 13) engineered with basement parking, private pools, and luxury bespoke finishes.</p>
+                <ul class="bullet-list">
+                  <li><strong>Mansion Earth (4 Nos.):</strong> Biophilic earthy stone &amp; timber palette.</li>
+                  <li><strong>Mansion Water (4 Nos.):</strong> Creek-front panoramic glass &amp; infinity edge.</li>
+                  <li><strong>Mansion Sky (4 Nos.):</strong> Elevated double-height atrium &amp; sky decks.</li>
+                </ul>
+              </div>
+
+              <div class="sub-card">
+                <div class="entity-header">
+                  <span class="sub-card-tag">SCOPE B · BUILDINGS</span>
+                  <span class="meta-chip emerald">8 Buildings</span>
+                </div>
+                <h4 class="sub-card-title">Residential Buildings</h4>
+                <p class="sub-card-body">Mid-rise luxury apartment buildings distributed across Plot 14 and Plot 16 with shared podium basements and private lift lobbies.</p>
+                <ul class="bullet-list">
+                  <li><strong>Plot 14 — 6 Buildings (1B + G + 7 + R):</strong> Bldg C2, Bldg C3, <strong>Bldg C4 (CP)</strong>, Bldg G1, Bldg G2, Bldg F.</li>
+                  <li><strong>Plot 16 — 2 Buildings (2B + G + 7 + R):</strong> Bldg B1, Bldg B2.</li>
+                </ul>
+              </div>
+
+              <div class="sub-card">
+                <div class="entity-header">
+                  <span class="sub-card-tag emerald">SCOPE C · SITE-WIDE</span>
+                  <span class="meta-chip">DEWA / DDA / DCD</span>
+                </div>
+                <h4 class="sub-card-title">Amenities, Landscape &amp; Infrastructure</h4>
+                <p class="sub-card-body">Resort-grade wellness &amp; leisure facilities, comprehensive external landscaping, internal road networks, and utility infrastructure.</p>
+                <ul class="bullet-list">
+                  <li><strong>Utility &amp; Amenity Buildings:</strong> Substations, pump rooms, LPG enclosures, security gatehouses, wellness pavilions.</li>
+                  <li><strong>Pools, Landscape &amp; Roads:</strong> Lagoon/private pools, hardscape/softscape, storm, sewer, water, firefighting, HV/LV &amp; telecom.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSection2Sequence(nState) {
+        return `
+          <div class="narrative-sec-block narrative-filterable" data-nar-section="sequence">
+            <div class="narrative-sec-title">
+              <span>2. Construction Sequence, Methodology &amp; Phasing</span>
+              <span class="meta-chip gold">SECTION 02</span>
+            </div>
+
+            <div class="sub-card">
+              <div class="entity-header">
+                <div>
+                  <div class="sub-card-tag gold">2.1 MOBILIZATION &amp; SITE FACILITIES</div>
+                  <h4 class="sub-card-title">Phase 01 Site Logistics &amp; Setup</h4>
+                </div>
+                <span class="meta-chip gold">6 Core Workstreams</span>
+              </div>
+              <div class="grid-3" style="margin-top:12px;">
+                <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">01 · Temporary Haul Roads</div><div class="kpi-sub">Compacted road-base access corridors around Mansions, Plot 14, and Plot 16 supporting heavy concrete mixers, rebar trailers, and mobile cranes.</div></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">02 · Electrical &amp; Generators</div><div class="kpi-sub">Synchronized diesel generator farms with main/sub distribution boards powering tower cranes, dewatering pumps, site offices, and night lighting.</div></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">03 · Steel, Carpentry &amp; Mech Workshops</div><div class="kpi-sub">Covered rebar cut-and-bend yards, formwork carpentry fabrication bays, and mechanical maintenance workshops clear of permanent footprints.</div></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">04 · Satellite &amp; Main Site Offices</div><div class="kpi-sub">Modular double-storey Employer, Engineer (RSP), and Main Contractor (CITIC) offices with BIM rooms, sample mock-up galleries, and field offices.</div></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#c084fc;">05 · Stores &amp; Stock Yards</div><div class="kpi-sub">Climate-controlled MEP/finishing stores, hazardous material bunded cabinets, and open laydown yards for blockwork, pipes, and facade elements.</div></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#f43f5e;">06 · Gates, Hoarding &amp; Signboards</div><div class="kpi-sub">DDA-compliant perimeter hoarding, biometric turnstiles, vehicle wheel-washing bays, 24/7 security gates, and project identification signboards.</div></div>
+              </div>
+            </div>
+
+            <div class="sub-card" style="margin-top:14px;">
+              <div class="sub-card-tag gold">2.2 CONSTRUCTION SEQUENCE &amp; PROJECT PHASING (A – F)</div>
+              <div class="subtabs-bar" style="margin-top:10px;padding-bottom:10px;">
+                ${[
+                  { id: 'tab-2a', label: 'A. Execution Sequence & Assumptions' },
+                  { id: 'tab-2b', label: 'B. Methodology & Tower Cranes' },
+                  { id: 'tab-2c', label: 'C. Area Classification & Zoning' },
+                  { id: 'tab-2d', label: 'D. Authority Flow Chart' },
+                  { id: 'tab-2e', label: 'E. Project Close Out' },
+                  { id: 'tab-2f', label: 'F. Longest Path Analysis' }
+                ].map((t) => `
+                  <button type="button" class="pill-btn ${nState.seqTab === t.id ? 'active' : ''}" data-seq-tab="${t.id}">${t.label}</button>
+                `).join('')}
+              </div>
+              <div id="narrativeSeqBody">${renderSeqTabContent(nState.seqTab)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSection3Structure(nState) {
+        const c = nState.code;
+        return `
+          <div class="narrative-sec-block narrative-filterable" data-nar-section="structure">
+            <div class="narrative-sec-title">
+              <span>3. WBS Structure, Calendars, Holidays &amp; Smart ID</span>
+              <span class="meta-chip gold">SECTION 03</span>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-tag gold">3.1 BASELINE DETAILED SCHEDULE STRUCTURE (WBS &amp; CALENDARS)</div>
+              <div class="grid-4" style="margin-top:10px;">
+                <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">WBS LEVEL 1.1</div><div class="sub-card-title" style="font-size:13px;">Preliminaries &amp; Contractual</div><p class="sub-card-body">Commencement, bonds, insurances, baseline program approval, key contractual milestones &amp; TOC.</p></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">WBS LEVEL 1.2</div><div class="sub-card-title" style="font-size:13px;">Mobilization &amp; Site Setup</div><p class="sub-card-body">Hoarding, site offices, workshops, temporary generators, tower crane foundations &amp; access roads.</p></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">WBS LEVEL 1.3</div><div class="sub-card-title" style="font-size:13px;">Engineering &amp; Procurement</div><p class="sub-card-body">IFC drawings, shop drawings, material submittals, long-lead MEP/facade manufacturing &amp; delivery.</p></div>
+                <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">WBS LEVEL 1.4</div><div class="sub-card-title" style="font-size:13px;">Construction, T&amp;C &amp; Handover</div><p class="sub-card-body">Mansions (02–13), Plot 16 (B1–B2), Plot 14 (6 Bldgs), Infrastructure, T&amp;C &amp; Authority BCC.</p></div>
+              </div>
+
+              <div class="grid-3" style="margin-top:14px;">
+                <div class="kpi-card"><div class="entity-header"><strong style="color:#38bdf8;font-size:12px;">5-Day Calendar (Mon–Fri)</strong><span class="meta-chip">5D-8H</span></div><div class="kpi-sub" style="margin-top:4px;">Authorities, Engineering &amp; Submittals (8 hrs/day)</div></div>
+                <div class="kpi-card gold-border"><div class="entity-header"><strong style="color:#eab308;font-size:12px;">6-Day Calendar (Mon–Sat)</strong><span class="meta-chip gold">6D-10H</span></div><div class="kpi-sub" style="margin-top:4px;">Site Construction &amp; T&amp;C Works (10 hrs/day, excl. UAE holidays)</div></div>
+                <div class="kpi-card"><div class="entity-header"><strong style="color:#10b981;font-size:12px;">7-Day Calendar (Continuous)</strong><span class="meta-chip emerald">7D-24H</span></div><div class="kpi-sub" style="margin-top:4px;">Concrete Curing, Dewatering, Manufacturing &amp; Sea Freight</div></div>
+              </div>
+
+              <div style="margin-top:18px;">
+                <div class="entity-header" style="align-items:center;">
+                  <h4 class="sub-card-title" style="margin:0;">3.2 UAE Public Holidays &amp; Non-Working Events (2026–2029)</h4>
+                  <div class="meta-chips-row" style="margin-top:0;">
+                    ${['ALL', '2026', '2027', '2028', '2029'].map((yr) => `
+                      <button type="button" class="pill-btn ${nState.holidayYear === yr ? 'active' : ''}" data-holiday-year="${yr}">${yr === 'ALL' ? 'All Years' : yr}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="baseline-table-wrap">
+                  <table class="baseline-table">
+                    <thead>
+                      <tr><th>Year</th><th>UAE Public Holiday / Non-Working Event</th><th>Scheduled Dates</th><th>Days</th></tr>
+                    </thead>
+                    <tbody id="narrativeHolidaysBody">${renderHolidaysRows()}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div style="margin-top:20px;">
+                <div class="entity-header" style="align-items:center;">
+                  <h4 class="sub-card-title" style="margin:0;">3.3 Interactive Activity ID Smart-Code Visualizer (11-Character Standard)</h4>
+                  <div class="meta-chips-row" style="margin-top:0;">
+                    <button type="button" class="pill-btn" data-code-preset="K14C4STR010">Ex 1: Plot 14 Structure</button>
+                    <button type="button" class="pill-btn" data-code-preset="KM07GEFIN02">Ex 2: Mansion 07 Finishes</button>
+                    <button type="button" class="pill-btn" data-code-preset="K16B1HAN005">Ex 3: Plot 16 Handover</button>
+                  </div>
+                </div>
+
+                <div class="grid-3" style="margin-top:10px;">
+                  <div class="kpi-card">
+                    <label class="kpi-label" style="display:block;margin-bottom:4px;">1. Project (1 Ch)</label>
+                    <select id="narCodeProj" class="narrative-select" style="width:100%;">
+                      <option value="K" ${c.proj === 'K' ? 'selected' : ''}>K — Keturah Resort</option>
+                    </select>
+                  </div>
+                  <div class="kpi-card">
+                    <label class="kpi-label" style="display:block;margin-bottom:4px;">2. Plot / Zone (2 Ch)</label>
+                    <select id="narCodePlot" class="narrative-select" style="width:100%;">
+                      <option value="14" ${c.plot === '14' ? 'selected' : ''}>14 — Plot 14</option>
+                      <option value="16" ${c.plot === '16' ? 'selected' : ''}>16 — Plot 16</option>
+                      <option value="M0" ${c.plot === 'M0' ? 'selected' : ''}>M0 — Mansions Zone</option>
+                      <option value="IN" ${c.plot === 'IN' ? 'selected' : ''}>IN — Infrastructure</option>
+                    </select>
+                  </div>
+                  <div class="kpi-card">
+                    <label class="kpi-label" style="display:block;margin-bottom:4px;">3. Sub-Plot / Scope (2 Ch)</label>
+                    <select id="narCodeScope" class="narrative-select" style="width:100%;">
+                      <option value="C4" ${c.scope === 'C4' ? 'selected' : ''}>C4 — Bldg C4 (CP)</option>
+                      <option value="B1" ${c.scope === 'B1' ? 'selected' : ''}>B1 — Bldg B1</option>
+                      <option value="GE" ${c.scope === 'GE' ? 'selected' : ''}>GE — General / Villa</option>
+                      <option value="PS" ${c.scope === 'PS' ? 'selected' : ''}>PS — Podium / Sub</option>
+                    </select>
+                  </div>
+                  <div class="kpi-card">
+                    <label class="kpi-label" style="display:block;margin-bottom:4px;">4. Discipline (3 Ch)</label>
+                    <select id="narCodeDisc" class="narrative-select" style="width:100%;">
+                      <option value="STR" ${c.disc === 'STR' ? 'selected' : ''}>STR — Structural</option>
+                      <option value="FIN" ${c.disc === 'FIN' ? 'selected' : ''}>FIN — Finishes</option>
+                      <option value="MEP" ${c.disc === 'MEP' ? 'selected' : ''}>MEP — MEP Services</option>
+                      <option value="HAN" ${c.disc === 'HAN' ? 'selected' : ''}>HAN — Handover / T&amp;C</option>
+                    </select>
+                  </div>
+                  <div class="kpi-card">
+                    <label class="kpi-label" style="display:block;margin-bottom:4px;">5. Floor / Level (2 Ch)</label>
+                    <select id="narCodeFloor" class="narrative-select" style="width:100%;">
+                      <option value="01" ${c.floor === '01' ? 'selected' : ''}>01 — 1st Floor / L1</option>
+                      <option value="B1" ${c.floor === 'B1' ? 'selected' : ''}>B1 — Basement 1</option>
+                      <option value="GF" ${c.floor === 'GF' ? 'selected' : ''}>GF — Ground Floor</option>
+                      <option value="RF" ${c.floor === 'RF' ? 'selected' : ''}>RF — Roof Level</option>
+                      <option value="00" ${c.floor === '00' ? 'selected' : ''}>00 — Overall / Closeout</option>
+                    </select>
+                  </div>
+                  <div class="kpi-card">
+                    <label class="kpi-label" style="display:block;margin-bottom:4px;">6. Serial No. (1 Ch/Digit)</label>
+                    <select id="narCodeSerial" class="narrative-select" style="width:100%;">
+                      <option value="0" ${c.serial === '0' ? 'selected' : ''}>0 — Activity Seq 0</option>
+                      <option value="2" ${c.serial === '2' ? 'selected' : ''}>2 — Activity Seq 2</option>
+                      <option value="5" ${c.serial === '5' ? 'selected' : ''}>5 — Activity Seq 5</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="narrativeSmartCodeBox" style="margin-top:12px;">${renderSmartCodeDisplay()}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSection4Milestones(nState) {
+        return `
+          <div class="narrative-sec-block narrative-filterable" data-nar-section="milestones">
+            <div class="narrative-sec-title">
+              <span>4. Summarized Program &amp; Longest Path Milestones</span>
+              <span class="meta-chip rose">0 DAYS FLOAT · CP-09</span>
+            </div>
+
+            <div class="grid-5">
+              <div class="kpi-card" style="border-left:3px solid #eab308;"><div class="kpi-label" style="color:#eab308;">20-MAR-2026</div><div class="sub-card-title" style="font-size:12.5px;">1. Engineering &amp; DDA IFC</div><p class="sub-card-body">Baseline engineering mobilization, shoring verification &amp; IFC drawing release.</p></div>
+              <div class="kpi-card" style="border-left:3px solid #f59e0b;"><div class="kpi-label" style="color:#f59e0b;">Q2 2026 – Q4 2026</div><div class="sub-card-title" style="font-size:12.5px;">2. Villa 13 → Villa 07 Rafts</div><p class="sub-card-body">Sequential substructure &amp; raft pours from Mansion 13 down to Mansion 07 unlocking Plot 14.</p></div>
+              <div class="kpi-card" style="border-left:3px solid #f43f5e;"><div class="kpi-label" style="color:#f43f5e;">Q4 2026 – Q1 2028</div><div class="sub-card-title" style="font-size:12.5px;">3. Bldg C04 Sub &amp; Super</div><p class="sub-card-body">Plot 14 Building C04 raft, basement, G+7+R PT frame, blockwork &amp; facade closure.</p></div>
+              <div class="kpi-card" style="border-left:3px solid #38bdf8;"><div class="kpi-label" style="color:#38bdf8;">Q1 2028 – Q4 2028</div><div class="sub-card-title" style="font-size:12.5px;">4. Bldg C04 Finishes &amp; MEP</div><p class="sub-card-body">Luxury internal finishes, 2nd/3rd fix MEP, lift installation &amp; pre-commissioning.</p></div>
+              <div class="kpi-card" style="border-left:3px solid #10b981;"><div class="kpi-label" style="color:#10b981;">Q4 2028 – 15-MAR-2029</div><div class="sub-card-title" style="font-size:12.5px;">5. T&amp;C, BCC &amp; Completion</div><p class="sub-card-body">Integrated T&amp;C, DEWA/DCD/DDA BCC approvals &amp; Project Completion (15-Mar-2029).</p></div>
+            </div>
+
+            <div class="sub-card" style="margin-top:14px;">
+              <div class="entity-header" style="align-items:center;">
+                <h4 class="sub-card-title" style="margin:0;">Summary Program Milestones &amp; Key Dates (Rev. 09)</h4>
+                <div class="meta-chips-row" style="margin-top:0;align-items:center;">
+                  <select id="narMilestoneCat" class="narrative-select">
+                    <option value="ALL" ${nState.milestoneCat === 'ALL' ? 'selected' : ''}>All Categories</option>
+                    <option value="Contractual" ${nState.milestoneCat === 'Contractual' ? 'selected' : ''}>Contractual Milestones</option>
+                    <option value="Mobilization" ${nState.milestoneCat === 'Mobilization' ? 'selected' : ''}>Mobilization</option>
+                    <option value="Engineering" ${nState.milestoneCat === 'Engineering' ? 'selected' : ''}>Engineering &amp; Procurement</option>
+                    <option value="Mansions" ${nState.milestoneCat === 'Mansions' ? 'selected' : ''}>Construction — Mansions</option>
+                    <option value="Plot 16" ${nState.milestoneCat === 'Plot 16' ? 'selected' : ''}>Construction — Plot 16</option>
+                    <option value="Plot 14" ${nState.milestoneCat === 'Plot 14' ? 'selected' : ''}>Construction — Plot 14</option>
+                    <option value="Closeout" ${nState.milestoneCat === 'Closeout' ? 'selected' : ''}>Closeout &amp; Handover</option>
+                  </select>
+                  <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
+                    <input type="checkbox" id="narCriticalOnly" ${nState.criticalOnly ? 'checked' : ''} />
+                    <span>Longest Path Only</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead>
+                    <tr><th>WBS / Category</th><th>Milestone / Key Activity Description</th><th>Baseline Start</th><th>Baseline Finish</th><th>Status / Float</th></tr>
+                  </thead>
+                  <tbody id="narrativeMilestonesBody">${renderMilestonesRows()}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSection5TC(nState) {
+        return `
+          <div class="narrative-sec-block narrative-filterable" data-nar-section="tc">
+            <div class="narrative-sec-title">
+              <span>5. Testing &amp; Commissioning (T&amp;C · A – I)</span>
+              <span id="narrativeTCCounter" class="meta-chip">${nState.verifiedTC.size} / 9 Verified in Checklist</span>
+            </div>
+            <p class="sub-card-body" style="margin-bottom:12px;">Click any test card below to toggle its verification status in the T&amp;C readiness checklist prior to Building Completion Certificate (BCC).</p>
+            <div class="grid-3" id="narrativeTCGrid">${renderTCCardsHtml()}</div>
+          </div>
+        `;
+      }
+
       function renderNarrativeReportSubTab() {
         const nState = state.narrative;
-        const c = nState.code;
+        const activeSub = nState.activeSubTab;
+
+        let sectionsHtml = '';
+        if (activeSub === 'all') {
+          sectionsHtml = [
+            renderSection1Overview(),
+            renderSection2Sequence(nState),
+            renderSection3Structure(nState),
+            renderSection4Milestones(nState),
+            renderSection5TC(nState)
+          ].join('');
+        } else if (activeSub === 'overview') {
+          sectionsHtml = renderSection1Overview();
+        } else if (activeSub === 'sequence') {
+          sectionsHtml = renderSection2Sequence(nState);
+        } else if (activeSub === 'structure') {
+          sectionsHtml = renderSection3Structure(nState);
+        } else if (activeSub === 'milestones') {
+          sectionsHtml = renderSection4Milestones(nState);
+        } else if (activeSub === 'tc') {
+          sectionsHtml = renderSection5TC(nState);
+        }
 
         return `
           <div class="section-stack" id="narrativeReportRoot">
-            <!-- Executive Narrative Hero + 5 KPIs -->
             <div class="narrative-hero">
               <div class="entity-header">
-                <div style="max-width:760px;">
+                <div style="max-width:780px;">
                   <div class="meta-chips-row" style="margin-top:0;">
                     <span class="meta-chip gold">EXECUTIVE BASELINE NARRATIVE</span>
                     <span class="meta-chip">REV. 09</span>
@@ -2102,7 +2459,13 @@
               </div>
             </div>
 
-            <!-- Interactive Narrative Filter Bar -->
+            <div class="narrative-subtabs-nav" role="tablist" aria-label="Narrative Sections Sub-Tabs">
+              ${NARRATIVE_SUBTABS.map((sub) => {
+                const isActive = activeSub === sub.id;
+                return `<button type="button" role="tab" aria-selected="${isActive}" class="nar-subtab-btn ${isActive ? 'active' : ''}" data-nar-subtab="${sub.id}">${sub.label}</button>`;
+              }).join('')}
+            </div>
+
             <div class="narrative-toolbar">
               <input
                 type="text"
@@ -2115,279 +2478,8 @@
               <button type="button" id="narrativeResetBtn" class="pill-btn">Reset Filters</button>
             </div>
 
-            <!-- SECTION 1: PROJECT OVERVIEW & SCOPE -->
-            <div class="narrative-sec-block narrative-filterable">
-              <div class="narrative-sec-title">
-                <span>1. Project Overview &amp; Scope</span>
-                <span class="meta-chip gold">SECTION 01</span>
-              </div>
-
-              <div class="sub-card">
-                <div class="sub-card-tag gold">1.1 PROJECT CONTRACT INFORMATION</div>
-                <div class="baseline-table-wrap">
-                  <table class="baseline-table">
-                    <tbody>
-                      <tr><th style="width:240px;">Project Name</th><td class="text-col">Keturah Resort — Construction of 12 High Luxury Villas, 8 Residential Buildings, Amenities &amp; Infrastructure</td></tr>
-                      <tr><th>Employer</th><td class="text-col">M/S. MAG Property Development</td></tr>
-                      <tr><th>Engineer / Lead Consultant</th><td class="text-col">M/S. RSP</td></tr>
-                      <tr><th>Main Contractor</th><td class="text-col">M/S. CITIC Middle East Contracting LLC</td></tr>
-                      <tr><th>Location</th><td class="text-col">Dubai Healthcare City (DHCC) — Phase 2, Al Jadaf, Dubai, United Arab Emirates</td></tr>
-                      <tr><th>Contract Value</th><td style="color:#eab308;font-weight:800;">AED 2,822,088,860.00</td></tr>
-                      <tr><th>Commencement Date</th><td style="color:#10b981;font-weight:700;">16-Mar-2026</td></tr>
-                      <tr><th>Time for Completion</th><td style="color:#fef08a;font-weight:700;">15-Mar-2029 (1,095 Calendar Days)</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="grid-3" style="margin-top:14px;">
-                <div class="sub-card">
-                  <div class="entity-header">
-                    <span class="sub-card-tag gold">SCOPE A · MANSIONS</span>
-                    <span class="meta-chip">1B + G + 2 + R</span>
-                  </div>
-                  <h4 class="sub-card-title">Ultra-Luxury Mansions (12 Nos.)</h4>
-                  <p class="sub-card-body">12 Bespoke Waterfront &amp; Park Mansions (Villas 02 to 13) engineered with basement parking, private pools, and luxury bespoke finishes.</p>
-                  <ul class="bullet-list">
-                    <li><strong>Mansion Earth (4 Nos.):</strong> Biophilic earthy stone &amp; timber palette.</li>
-                    <li><strong>Mansion Water (4 Nos.):</strong> Creek-front panoramic glass &amp; infinity edge.</li>
-                    <li><strong>Mansion Sky (4 Nos.):</strong> Elevated double-height atrium &amp; sky decks.</li>
-                  </ul>
-                </div>
-
-                <div class="sub-card">
-                  <div class="entity-header">
-                    <span class="sub-card-tag">SCOPE B · BUILDINGS</span>
-                    <span class="meta-chip emerald">8 Buildings</span>
-                  </div>
-                  <h4 class="sub-card-title">Residential Buildings</h4>
-                  <p class="sub-card-body">Mid-rise luxury apartment buildings distributed across Plot 14 and Plot 16 with shared podium basements and private lift lobbies.</p>
-                  <ul class="bullet-list">
-                    <li><strong>Plot 14 — 6 Buildings (1B + G + 7 + R):</strong> Bldg C2, Bldg C3, <strong>Bldg C4 (CP)</strong>, Bldg G1, Bldg G2, Bldg F.</li>
-                    <li><strong>Plot 16 — 2 Buildings (2B + G + 7 + R):</strong> Bldg B1, Bldg B2.</li>
-                  </ul>
-                </div>
-
-                <div class="sub-card">
-                  <div class="entity-header">
-                    <span class="sub-card-tag emerald">SCOPE C · SITE-WIDE</span>
-                    <span class="meta-chip">DEWA / DDA / DCD</span>
-                  </div>
-                  <h4 class="sub-card-title">Amenities, Landscape &amp; Infrastructure</h4>
-                  <p class="sub-card-body">Resort-grade wellness &amp; leisure facilities, comprehensive external landscaping, internal road networks, and utility infrastructure.</p>
-                  <ul class="bullet-list">
-                    <li><strong>Utility &amp; Amenity Buildings:</strong> Substations, pump rooms, LPG enclosures, security gatehouses, wellness pavilions.</li>
-                    <li><strong>Pools, Landscape &amp; Roads:</strong> Lagoon/private pools, hardscape/softscape, storm, sewer, water, firefighting, HV/LV &amp; telecom.</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <!-- SECTION 2: SEQUENCE, METHODOLOGY & SCHEDULE STRUCTURE -->
-            <div class="narrative-sec-block narrative-filterable">
-              <div class="narrative-sec-title">
-                <span>2. Construction Sequence, Methodology &amp; Schedule Structure</span>
-                <span class="meta-chip gold">SECTION 02</span>
-              </div>
-
-              <!-- 2.1 Mobilization -->
-              <div class="sub-card">
-                <div class="entity-header">
-                  <div>
-                    <div class="sub-card-tag gold">2.1 MOBILIZATION &amp; SITE FACILITIES</div>
-                    <h4 class="sub-card-title">Phase 01 Site Logistics &amp; Setup</h4>
-                  </div>
-                  <span class="meta-chip gold">6 Core Workstreams</span>
-                </div>
-                <div class="grid-3" style="margin-top:12px;">
-                  <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">01 · Temporary Haul Roads</div><div class="kpi-sub">Compacted road-base access corridors around Mansions, Plot 14, and Plot 16 supporting heavy concrete mixers, rebar trailers, and mobile cranes.</div></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">02 · Electrical &amp; Generators</div><div class="kpi-sub">Synchronized diesel generator farms with main/sub distribution boards powering tower cranes, dewatering pumps, site offices, and night lighting.</div></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">03 · Steel, Carpentry &amp; Mech Workshops</div><div class="kpi-sub">Covered rebar cut-and-bend yards, formwork carpentry fabrication bays, and mechanical maintenance workshops clear of permanent footprints.</div></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">04 · Satellite &amp; Main Site Offices</div><div class="kpi-sub">Modular double-storey Employer, Engineer (RSP), and Main Contractor (CITIC) offices with BIM rooms, sample mock-up galleries, and field offices.</div></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#c084fc;">05 · Stores &amp; Stock Yards</div><div class="kpi-sub">Climate-controlled MEP/finishing stores, hazardous material bunded cabinets, and open laydown yards for blockwork, pipes, and facade elements.</div></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#f43f5e;">06 · Gates, Hoarding &amp; Signboards</div><div class="kpi-sub">DDA-compliant perimeter hoarding, biometric turnstiles, vehicle wheel-washing bays, 24/7 security gates, and project identification signboards.</div></div>
-                </div>
-              </div>
-
-              <!-- 2.2 Sub-Tabs A - F -->
-              <div class="sub-card" style="margin-top:14px;">
-                <div class="sub-card-tag gold">2.2 CONSTRUCTION SEQUENCE &amp; PROJECT PHASING (A – F)</div>
-                <div class="subtabs-bar" style="margin-top:10px;padding-bottom:10px;">
-                  ${[
-                    { id: 'tab-2a', label: 'A. Execution Sequence & Assumptions' },
-                    { id: 'tab-2b', label: 'B. Methodology & Tower Cranes' },
-                    { id: 'tab-2c', label: 'C. Area Classification & Zoning' },
-                    { id: 'tab-2d', label: 'D. Authority Flow Chart' },
-                    { id: 'tab-2e', label: 'E. Project Close Out' },
-                    { id: 'tab-2f', label: 'F. Longest Path Analysis' }
-                  ].map((t) => `
-                    <button type="button" class="pill-btn ${nState.seqTab === t.id ? 'active' : ''}" data-seq-tab="${t.id}">${t.label}</button>
-                  `).join('')}
-                </div>
-                <div id="narrativeSeqBody">${renderSeqTabContent(nState.seqTab)}</div>
-              </div>
-
-              <!-- 2.3 WBS, Calendars, Holidays & Smart Code -->
-              <div class="sub-card" style="margin-top:14px;">
-                <div class="sub-card-tag gold">2.3 BASELINE DETAILED SCHEDULE STRUCTURE</div>
-                <div class="grid-4" style="margin-top:10px;">
-                  <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">WBS LEVEL 1.1</div><div class="sub-card-title" style="font-size:13px;">Preliminaries &amp; Contractual</div><p class="sub-card-body">Commencement, bonds, insurances, baseline program approval, key contractual milestones &amp; TOC.</p></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">WBS LEVEL 1.2</div><div class="sub-card-title" style="font-size:13px;">Mobilization &amp; Site Setup</div><p class="sub-card-body">Hoarding, site offices, workshops, temporary generators, tower crane foundations &amp; access roads.</p></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">WBS LEVEL 1.3</div><div class="sub-card-title" style="font-size:13px;">Engineering &amp; Procurement</div><p class="sub-card-body">IFC drawings, shop drawings, material submittals, long-lead MEP/facade manufacturing &amp; delivery.</p></div>
-                  <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">WBS LEVEL 1.4</div><div class="sub-card-title" style="font-size:13px;">Construction, T&amp;C &amp; Handover</div><p class="sub-card-body">Mansions (02–13), Plot 16 (B1–B2), Plot 14 (6 Bldgs), Infrastructure, T&amp;C &amp; Authority BCC.</p></div>
-                </div>
-
-                <div class="grid-3" style="margin-top:14px;">
-                  <div class="kpi-card"><div class="entity-header"><strong style="color:#38bdf8;font-size:12px;">5-Day Calendar (Mon–Fri)</strong><span class="meta-chip">5D-8H</span></div><div class="kpi-sub" style="margin-top:4px;">Authorities, Engineering &amp; Submittals (8 hrs/day)</div></div>
-                  <div class="kpi-card gold-border"><div class="entity-header"><strong style="color:#eab308;font-size:12px;">6-Day Calendar (Mon–Sat)</strong><span class="meta-chip gold">6D-10H</span></div><div class="kpi-sub" style="margin-top:4px;">Site Construction &amp; T&amp;C Works (10 hrs/day, excl. UAE holidays)</div></div>
-                  <div class="kpi-card"><div class="entity-header"><strong style="color:#10b981;font-size:12px;">7-Day Calendar (Continuous)</strong><span class="meta-chip emerald">7D-24H</span></div><div class="kpi-sub" style="margin-top:4px;">Concrete Curing, Dewatering, Manufacturing &amp; Sea Freight</div></div>
-                </div>
-
-                <!-- National Holidays Table + Year Filter -->
-                <div style="margin-top:16px;">
-                  <div class="entity-header" style="align-items:center;">
-                    <h4 class="sub-card-title" style="margin:0;">UAE Public Holidays &amp; Non-Working Events (2026–2029)</h4>
-                    <div class="meta-chips-row" style="margin-top:0;">
-                      ${['ALL', '2026', '2027', '2028', '2029'].map((yr) => `
-                        <button type="button" class="pill-btn ${nState.holidayYear === yr ? 'active' : ''}" data-holiday-year="${yr}">${yr === 'ALL' ? 'All Years' : yr}</button>
-                      `).join('')}
-                    </div>
-                  </div>
-                  <div class="baseline-table-wrap">
-                    <table class="baseline-table">
-                      <thead>
-                        <tr><th>Year</th><th>UAE Public Holiday / Non-Working Event</th><th>Scheduled Dates</th><th>Days</th></tr>
-                      </thead>
-                      <tbody id="narrativeHolidaysBody">${renderHolidaysRows()}</tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- 11-Char Activity ID Smart-Code Visualizer -->
-                <div style="margin-top:18px;">
-                  <div class="entity-header" style="align-items:center;">
-                    <h4 class="sub-card-title" style="margin:0;">Interactive Activity ID Smart-Code Visualizer (11-Character Standard)</h4>
-                    <div class="meta-chips-row" style="margin-top:0;">
-                      <button type="button" class="pill-btn" data-code-preset="K14C4STR010">Ex 1: Plot 14 Structure</button>
-                      <button type="button" class="pill-btn" data-code-preset="KM07GEFIN02">Ex 2: Mansion 07 Finishes</button>
-                      <button type="button" class="pill-btn" data-code-preset="K16B1HAN005">Ex 3: Plot 16 Handover</button>
-                    </div>
-                  </div>
-
-                  <div class="grid-3" style="margin-top:10px;">
-                    <div class="kpi-card">
-                      <label class="kpi-label" style="display:block;margin-bottom:4px;">1. Project (1 Ch)</label>
-                      <select id="narCodeProj" class="narrative-select" style="width:100%;">
-                        <option value="K" ${c.proj === 'K' ? 'selected' : ''}>K — Keturah Resort</option>
-                      </select>
-                    </div>
-                    <div class="kpi-card">
-                      <label class="kpi-label" style="display:block;margin-bottom:4px;">2. Plot / Zone (2 Ch)</label>
-                      <select id="narCodePlot" class="narrative-select" style="width:100%;">
-                        <option value="14" ${c.plot === '14' ? 'selected' : ''}>14 — Plot 14</option>
-                        <option value="16" ${c.plot === '16' ? 'selected' : ''}>16 — Plot 16</option>
-                        <option value="M0" ${c.plot === 'M0' ? 'selected' : ''}>M0 — Mansions Zone</option>
-                        <option value="IN" ${c.plot === 'IN' ? 'selected' : ''}>IN — Infrastructure</option>
-                      </select>
-                    </div>
-                    <div class="kpi-card">
-                      <label class="kpi-label" style="display:block;margin-bottom:4px;">3. Sub-Plot / Scope (2 Ch)</label>
-                      <select id="narCodeScope" class="narrative-select" style="width:100%;">
-                        <option value="C4" ${c.scope === 'C4' ? 'selected' : ''}>C4 — Bldg C4 (CP)</option>
-                        <option value="B1" ${c.scope === 'B1' ? 'selected' : ''}>B1 — Bldg B1</option>
-                        <option value="GE" ${c.scope === 'GE' ? 'selected' : ''}>GE — General / Villa</option>
-                        <option value="PS" ${c.scope === 'PS' ? 'selected' : ''}>PS — Podium / Sub</option>
-                      </select>
-                    </div>
-                    <div class="kpi-card">
-                      <label class="kpi-label" style="display:block;margin-bottom:4px;">4. Discipline (3 Ch)</label>
-                      <select id="narCodeDisc" class="narrative-select" style="width:100%;">
-                        <option value="STR" ${c.disc === 'STR' ? 'selected' : ''}>STR — Structural</option>
-                        <option value="FIN" ${c.disc === 'FIN' ? 'selected' : ''}>FIN — Finishes</option>
-                        <option value="MEP" ${c.disc === 'MEP' ? 'selected' : ''}>MEP — MEP Services</option>
-                        <option value="HAN" ${c.disc === 'HAN' ? 'selected' : ''}>HAN — Handover / T&amp;C</option>
-                      </select>
-                    </div>
-                    <div class="kpi-card">
-                      <label class="kpi-label" style="display:block;margin-bottom:4px;">5. Floor / Level (2 Ch)</label>
-                      <select id="narCodeFloor" class="narrative-select" style="width:100%;">
-                        <option value="01" ${c.floor === '01' ? 'selected' : ''}>01 — 1st Floor / L1</option>
-                        <option value="B1" ${c.floor === 'B1' ? 'selected' : ''}>B1 — Basement 1</option>
-                        <option value="GF" ${c.floor === 'GF' ? 'selected' : ''}>GF — Ground Floor</option>
-                        <option value="RF" ${c.floor === 'RF' ? 'selected' : ''}>RF — Roof Level</option>
-                        <option value="00" ${c.floor === '00' ? 'selected' : ''}>00 — Overall / Closeout</option>
-                      </select>
-                    </div>
-                    <div class="kpi-card">
-                      <label class="kpi-label" style="display:block;margin-bottom:4px;">6. Serial No. (1 Ch/Digit)</label>
-                      <select id="narCodeSerial" class="narrative-select" style="width:100%;">
-                        <option value="0" ${c.serial === '0' ? 'selected' : ''}>0 — Activity Seq 0</option>
-                        <option value="2" ${c.serial === '2' ? 'selected' : ''}>2 — Activity Seq 2</option>
-                        <option value="5" ${c.serial === '5' ? 'selected' : ''}>5 — Activity Seq 5</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div id="narrativeSmartCodeBox" style="margin-top:12px;">${renderSmartCodeDisplay()}</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- SECTION 3: MILESTONES & LONGEST PATH -->
-            <div class="narrative-sec-block narrative-filterable">
-              <div class="narrative-sec-title">
-                <span>3. Summarized Program &amp; Longest Path Milestones</span>
-                <span class="meta-chip rose">0 DAYS FLOAT · CP-09</span>
-              </div>
-
-              <div class="grid-5">
-                <div class="kpi-card" style="border-left:3px solid #eab308;"><div class="kpi-label" style="color:#eab308;">20-MAR-2026</div><div class="sub-card-title" style="font-size:12.5px;">1. Engineering &amp; DDA IFC</div><p class="sub-card-body">Baseline engineering mobilization, shoring verification &amp; IFC drawing release.</p></div>
-                <div class="kpi-card" style="border-left:3px solid #f59e0b;"><div class="kpi-label" style="color:#f59e0b;">Q2 2026 – Q4 2026</div><div class="sub-card-title" style="font-size:12.5px;">2. Villa 13 → Villa 07 Rafts</div><p class="sub-card-body">Sequential substructure &amp; raft pours from Mansion 13 down to Mansion 07 unlocking Plot 14.</p></div>
-                <div class="kpi-card" style="border-left:3px solid #f43f5e;"><div class="kpi-label" style="color:#f43f5e;">Q4 2026 – Q1 2028</div><div class="sub-card-title" style="font-size:12.5px;">3. Bldg C04 Sub &amp; Super</div><p class="sub-card-body">Plot 14 Building C04 raft, basement, G+7+R PT frame, blockwork &amp; facade closure.</p></div>
-                <div class="kpi-card" style="border-left:3px solid #38bdf8;"><div class="kpi-label" style="color:#38bdf8;">Q1 2028 – Q4 2028</div><div class="sub-card-title" style="font-size:12.5px;">4. Bldg C04 Finishes &amp; MEP</div><p class="sub-card-body">Luxury internal finishes, 2nd/3rd fix MEP, lift installation &amp; pre-commissioning.</p></div>
-                <div class="kpi-card" style="border-left:3px solid #10b981;"><div class="kpi-label" style="color:#10b981;">Q4 2028 – 15-MAR-2029</div><div class="sub-card-title" style="font-size:12.5px;">5. T&amp;C, BCC &amp; Completion</div><p class="sub-card-body">Integrated T&amp;C, DEWA/DCD/DDA BCC approvals &amp; Project Completion (15-Mar-2029).</p></div>
-              </div>
-
-              <div class="sub-card" style="margin-top:14px;">
-                <div class="entity-header" style="align-items:center;">
-                  <h4 class="sub-card-title" style="margin:0;">Summary Program Milestones &amp; Key Dates (Rev. 09)</h4>
-                  <div class="meta-chips-row" style="margin-top:0;align-items:center;">
-                    <select id="narMilestoneCat" class="narrative-select">
-                      <option value="ALL" ${nState.milestoneCat === 'ALL' ? 'selected' : ''}>All Categories</option>
-                      <option value="Contractual" ${nState.milestoneCat === 'Contractual' ? 'selected' : ''}>Contractual Milestones</option>
-                      <option value="Mobilization" ${nState.milestoneCat === 'Mobilization' ? 'selected' : ''}>Mobilization</option>
-                      <option value="Engineering" ${nState.milestoneCat === 'Engineering' ? 'selected' : ''}>Engineering &amp; Procurement</option>
-                      <option value="Mansions" ${nState.milestoneCat === 'Mansions' ? 'selected' : ''}>Construction — Mansions</option>
-                      <option value="Plot 16" ${nState.milestoneCat === 'Plot 16' ? 'selected' : ''}>Construction — Plot 16</option>
-                      <option value="Plot 14" ${nState.milestoneCat === 'Plot 14' ? 'selected' : ''}>Construction — Plot 14</option>
-                      <option value="Closeout" ${nState.milestoneCat === 'Closeout' ? 'selected' : ''}>Closeout &amp; Handover</option>
-                    </select>
-                    <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
-                      <input type="checkbox" id="narCriticalOnly" ${nState.criticalOnly ? 'checked' : ''} />
-                      <span>Longest Path Only</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="baseline-table-wrap">
-                  <table class="baseline-table">
-                    <thead>
-                      <tr><th>WBS / Category</th><th>Milestone / Key Activity Description</th><th>Baseline Start</th><th>Baseline Finish</th><th>Status / Float</th></tr>
-                    </thead>
-                    <tbody id="narrativeMilestonesBody">${renderMilestonesRows()}</tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- SECTION 4: TESTING & COMMISSIONING (A - I) -->
-            <div class="narrative-sec-block narrative-filterable">
-              <div class="narrative-sec-title">
-                <span>4. Testing &amp; Commissioning (T&amp;C · A – I)</span>
-                <span id="narrativeTCCounter" class="meta-chip">${nState.verifiedTC.size} / 9 Verified in Checklist</span>
-              </div>
-              <p class="sub-card-body" style="margin-bottom:12px;">Click any test card below to toggle its verification status in the T&amp;C readiness checklist prior to Building Completion Certificate (BCC).</p>
-              <div class="grid-3" id="narrativeTCGrid">${renderTCCardsHtml()}</div>
+            <div id="narrativeSectionsContainer" class="section-stack" style="margin-top:0;">
+              ${sectionsHtml}
             </div>
           </div>
         `;
@@ -2423,7 +2515,15 @@
         const root = document.getElementById('narrativeReportRoot');
         if (!root) return;
 
-        // Search input & reset
+        root.querySelectorAll('[data-nar-subtab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const subId = btn.getAttribute('data-nar-subtab');
+            if (!subId) return;
+            state.narrative.activeSubTab = subId;
+            renderApprovedBaselineView();
+          });
+        });
+
         const searchInput = document.getElementById('narrativeSearchInput');
         const resetBtn = document.getElementById('narrativeResetBtn');
 
@@ -2444,7 +2544,6 @@
           });
         }
 
-        // Section 2.2 Sub-Tabs (A - F)
         root.querySelectorAll('[data-seq-tab]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const tabId = btn.getAttribute('data-seq-tab');
@@ -2458,7 +2557,6 @@
           });
         });
 
-        // Holiday Year Filter
         root.querySelectorAll('[data-holiday-year]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const yr = btn.getAttribute('data-holiday-year');
@@ -2472,7 +2570,6 @@
           });
         });
 
-        // Smart Activity ID Code Builder
         const codeIds = {
           proj: 'narCodeProj',
           plot: 'narCodePlot',
@@ -2515,7 +2612,6 @@
           });
         });
 
-        // Milestones Filter
         const mCat = document.getElementById('narMilestoneCat');
         const mCrit = document.getElementById('narCriticalOnly');
         const refreshMilestones = () => {
@@ -2536,7 +2632,6 @@
           });
         }
 
-        // T&C Verification Toggle Cards
         const bindTCCards = () => {
           root.querySelectorAll('[data-tc-code]').forEach((card) => {
             card.addEventListener('click', () => {
@@ -2560,9 +2655,6 @@
         applyNarrativeSearchFilter();
       }
 
-      /* =====================================================================
-         APPROVED BASELINE SUB-TABS & EMPTY SHELL RENDERERS
-         ===================================================================== */
       function renderCleanEmptySection(kicker, title, chipText, sectionKey) {
         workspaceMain.innerHTML = `
           <section class="card card-pad">
