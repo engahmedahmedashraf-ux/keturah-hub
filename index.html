@@ -574,12 +574,16 @@
 
     .chart-hover-target {
       cursor: pointer;
-      transition: opacity 0.15s ease, filter 0.15s ease;
+      transition: opacity 0.12s ease, filter 0.12s ease;
     }
 
     .chart-hover-target:hover {
       opacity: 1 !important;
-      filter: brightness(1.22) drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+      filter: brightness(1.25) drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
+    }
+
+    .chart-scrub-hit {
+      cursor: crosshair;
     }
 
     /* Glassmorphic Floating Hover Tooltip */
@@ -587,19 +591,19 @@
       position: fixed;
       z-index: 9999;
       pointer-events: none;
-      min-width: 268px;
-      max-width: 330px;
+      min-width: 278px;
+      max-width: 345px;
       padding: 14px 16px;
       border-radius: 14px;
-      background: rgba(11, 17, 32, 0.90);
+      background: rgba(11, 17, 32, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(234, 179, 8, 0.15);
       color: var(--text-primary);
       opacity: 0;
       transform: translateY(6px) scale(0.98);
-      transition: opacity 0.14s ease, transform 0.14s ease;
+      transition: opacity 0.12s ease, transform 0.12s ease;
     }
 
     .chart-glass-tooltip.visible {
@@ -680,7 +684,7 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #38bdf8, #10b981);
-      transition: width 0.15s ease;
+      transition: width 0.12s ease;
     }
 
     .baseline-table-wrap {
@@ -1303,67 +1307,140 @@
         tooltipEl.setAttribute('aria-hidden', 'true');
       }
 
-      function attachChartTooltipListeners(container) {
+      function buildTooltipCardHtml(payload) {
+        const pctNum = Math.min(Math.max(parseFloat(payload.cumPctStr) || 0, 0), 100);
+        const rowsHtml = (payload.extraRows || []).map(r => `
+          <div class="tt-row">
+            <span class="tt-label">${r.label}</span>
+            <span class="tt-val" style="color:${r.color || '#f8fafc'};">${r.value}</span>
+          </div>
+        `).join('');
+
+        return `
+          <div class="tt-header">
+            <span class="tt-month">${payload.month}</span>
+            <span class="tt-badge" style="background:${payload.badgeBg};color:${payload.badgeCol};border:1px solid ${payload.badgeCol}55;">${payload.series}</span>
+          </div>
+          <div class="tt-grid">
+            <div class="tt-row">
+              <span class="tt-label">Monthly Value:</span>
+              <span class="tt-val" style="color:${payload.badgeCol};">${payload.monthlyStr}</span>
+            </div>
+            <div class="tt-row">
+              <span class="tt-label">Cumulative Value:</span>
+              <span class="tt-val" style="color:#eab308;">${payload.cumStr}</span>
+            </div>
+            <div class="tt-row">
+              <span class="tt-label">Cumulative Progress %:</span>
+              <span class="tt-val" style="color:#10b981;">${payload.cumPctStr}</span>
+            </div>
+            <div class="tt-row">
+              <span class="tt-label">Monthly % of Total:</span>
+              <span class="tt-val" style="color:#cbd5e1;">${payload.monthPctStr}</span>
+            </div>
+            <div class="tt-row">
+              <span class="tt-label">Monthly / Cum. Ratio:</span>
+              <span class="tt-val" style="color:#a855f7;">${payload.ratioStr}</span>
+            </div>
+            ${rowsHtml}
+          </div>
+          <div class="tt-progress-wrap">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9.5px;color:#94a3b8;">
+              <span>S-CURVE COMPLETION</span>
+              <span style="color:#10b981;font-weight:700;">${payload.cumPctStr}</span>
+            </div>
+            <div class="tt-progress-track">
+              <div class="tt-progress-fill" style="width:${pctNum.toFixed(2)}%;"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Dynamic scrub & hover telemetry for any SVG chart with data-chart-id
+      function attachDynamicChartScrubber(container) {
         if (!container) return;
+
+        // Individual bar / dot hover handlers
         const targets = container.querySelectorAll('[data-tt-month]');
         targets.forEach((el) => {
           el.addEventListener('mouseenter', (e) => {
-            const month = el.getAttribute('data-tt-month') || '';
-            const series = el.getAttribute('data-tt-series') || '';
-            const badgeBg = el.getAttribute('data-tt-badge-bg') || 'rgba(56,189,248,0.16)';
-            const badgeCol = el.getAttribute('data-tt-badge-col') || '#38bdf8';
-            const monthlyStr = el.getAttribute('data-tt-monthly') || '0';
-            const cumStr = el.getAttribute('data-tt-cum') || '0';
-            const cumPctStr = el.getAttribute('data-tt-cumpct') || '0.00%';
-            const monthPctStr = el.getAttribute('data-tt-monthpct') || '0.00%';
-            const ratioStr = el.getAttribute('data-tt-ratio') || '0.00%';
-            const pctNum = Math.min(Math.max(parseFloat(cumPctStr) || 0, 0), 100);
-
-            const html = `
-              <div class="tt-header">
-                <span class="tt-month">${month}</span>
-                <span class="tt-badge" style="background:${badgeBg};color:${badgeCol};border:1px solid ${badgeCol}55;">${series}</span>
-              </div>
-              <div class="tt-grid">
-                <div class="tt-row">
-                  <span class="tt-label">Monthly Value:</span>
-                  <span class="tt-val" style="color:${badgeCol};">${monthlyStr}</span>
-                </div>
-                <div class="tt-row">
-                  <span class="tt-label">Cumulative Value:</span>
-                  <span class="tt-val" style="color:#eab308;">${cumStr}</span>
-                </div>
-                <div class="tt-row">
-                  <span class="tt-label">Cumulative Progress %:</span>
-                  <span class="tt-val" style="color:#10b981;">${cumPctStr}</span>
-                </div>
-                <div class="tt-row">
-                  <span class="tt-label">Monthly % of Total:</span>
-                  <span class="tt-val" style="color:#cbd5e1;">${monthPctStr}</span>
-                </div>
-                <div class="tt-row">
-                  <span class="tt-label">Monthly / Cum. Ratio:</span>
-                  <span class="tt-val" style="color:#a855f7;">${ratioStr}</span>
-                </div>
-              </div>
-              <div class="tt-progress-wrap">
-                <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9.5px;color:#94a3b8;">
-                  <span>S-CURVE COMPLETION</span>
-                  <span style="color:#10b981;font-weight:700;">${cumPctStr}</span>
-                </div>
-                <div class="tt-progress-track">
-                  <div class="tt-progress-fill" style="width:${pctNum.toFixed(2)}%;"></div>
-                </div>
-              </div>
-            `;
-            showGlassTooltip(html, e.clientX, e.clientY, badgeCol + '88');
+            e.stopPropagation();
+            const payload = {
+              month: el.getAttribute('data-tt-month') || '',
+              series: el.getAttribute('data-tt-series') || '',
+              badgeBg: el.getAttribute('data-tt-badge-bg') || 'rgba(56,189,248,0.16)',
+              badgeCol: el.getAttribute('data-tt-badge-col') || '#38bdf8',
+              monthlyStr: el.getAttribute('data-tt-monthly') || '0',
+              cumStr: el.getAttribute('data-tt-cum') || '0',
+              cumPctStr: el.getAttribute('data-tt-cumpct') || '0.00%',
+              monthPctStr: el.getAttribute('data-tt-monthpct') || '0.00%',
+              ratioStr: el.getAttribute('data-tt-ratio') || '0.00%'
+            };
+            showGlassTooltip(buildTooltipCardHtml(payload), e.clientX, e.clientY, payload.badgeCol + '88');
           });
 
           el.addEventListener('mousemove', (e) => {
             positionGlassTooltip(e.clientX, e.clientY);
           });
+        });
 
-          el.addEventListener('mouseleave', () => {
+        // Continuous month-by-month crosshair scrubber across the entire plot area
+        const svgs = container.querySelectorAll('svg[data-chart-kind]');
+        svgs.forEach((svg) => {
+          const chartId = svg.getAttribute('data-chart-id');
+          const rowsMeta = window.__CHART_SERIES_REGISTRY && window.__CHART_SERIES_REGISTRY[chartId];
+          if (!rowsMeta || !rowsMeta.length) return;
+
+          const padL = parseFloat(svg.getAttribute('data-pad-l') || '60');
+          const padR = parseFloat(svg.getAttribute('data-pad-r') || '56');
+          const padT = parseFloat(svg.getAttribute('data-pad-t') || '30');
+          const padB = parseFloat(svg.getAttribute('data-pad-b') || '50');
+          const vbW = parseFloat(svg.getAttribute('viewBox').split(' ')[2] || '940');
+          const vbH = parseFloat(svg.getAttribute('viewBox').split(' ')[3] || '340');
+          const plotW = vbW - padL - padR;
+          const plotH = vbH - padT - padB;
+
+          const guideLine = svg.querySelector('.scrub-guide-line');
+          const guideDot = svg.querySelector('.scrub-guide-dot');
+
+          svg.addEventListener('mousemove', (e) => {
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width) return;
+            const svgX = ((e.clientX - rect.left) / rect.width) * vbW;
+            if (svgX < padL || svgX > vbW - padR) {
+              if (guideLine) guideLine.setAttribute('opacity', '0');
+              if (guideDot) guideDot.setAttribute('opacity', '0');
+              return;
+            }
+
+            const relIdx = Math.floor(((svgX - padL) / plotW) * rowsMeta.length);
+            const idx = Math.max(0, Math.min(rowsMeta.length - 1, relIdx));
+            const row = rowsMeta[idx];
+            if (!row) return;
+
+            const stepX = plotW / rowsMeta.length;
+            const cx = padL + stepX * (idx + 0.5);
+            const sy = padT + plotH - (Math.min(Math.max(row.cumPctNum || 0, 0), 100) / 100) * plotH;
+
+            if (guideLine) {
+              guideLine.setAttribute('x1', cx.toFixed(1));
+              guideLine.setAttribute('x2', cx.toFixed(1));
+              guideLine.setAttribute('y1', padT.toFixed(1));
+              guideLine.setAttribute('y2', (padT + plotH).toFixed(1));
+              guideLine.setAttribute('opacity', '0.85');
+            }
+            if (guideDot) {
+              guideDot.setAttribute('cx', cx.toFixed(1));
+              guideDot.setAttribute('cy', sy.toFixed(1));
+              guideDot.setAttribute('opacity', '1');
+            }
+
+            showGlassTooltip(buildTooltipCardHtml(row.tooltip), e.clientX, e.clientY, (row.tooltip.badgeCol || '#38bdf8') + '88');
+          });
+
+          svg.addEventListener('mouseleave', () => {
+            if (guideLine) guideLine.setAttribute('opacity', '0');
+            if (guideDot) guideDot.setAttribute('opacity', '0');
             hideGlassTooltip();
           });
         });
@@ -2569,6 +2646,8 @@
         `;
       }
 
+      window.__CHART_SERIES_REGISTRY = window.__CHART_SERIES_REGISTRY || {};
+
       // Complete Manpower Dataset including Overall, MEP (Sep-26 to Dec-28), Steel Fixer, Carpenter, and Mason
       const MANPOWER_DATA = {
         overall: [
@@ -2679,6 +2758,7 @@
         const padB = 50;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
+        const chartId = `mp_${tradeView}_${yearFilter}`;
 
         if (tradeView === 'all') {
           const ovEnriched = enrichManpowerSeries(MANPOWER_DATA.overall, 'ALL');
@@ -2700,6 +2780,25 @@
             sf: findItem(sfEnriched, ov.m),
             cp: findItem(cpEnriched, ov.m),
             ms: findItem(msEnriched, ov.m)
+          }));
+
+          window.__CHART_SERIES_REGISTRY[chartId] = rows.map(r => ({
+            month: r.m,
+            cumPctNum: r.ov.cumPct,
+            tooltip: {
+              month: r.m,
+              series: 'All Trades + Overall',
+              badgeBg: 'rgba(56,189,248,0.18)',
+              badgeCol: '#38bdf8',
+              monthlyStr: `${r.ov.v.toLocaleString()} Men (Overall)`,
+              cumStr: `${r.ov.cum.toLocaleString()} Man-Mos`,
+              cumPctStr: `${r.ov.cumPct.toFixed(2)}%`,
+              monthPctStr: `${r.ov.monthPct.toFixed(2)}%`,
+              ratioStr: `${r.ov.ratioPct.toFixed(2)}%`,
+              extraRows: [
+                { label: 'MEP / Steel / Carp / Mason:', value: `${r.mep.v} / ${r.sf.v} / ${r.cp.v} / ${r.ms.v}`, color: '#fde68a' }
+              ]
+            }
           }));
 
           const maxY = Math.max(3600, ...rows.map(r => r.ov.v));
@@ -2777,15 +2876,17 @@
           });
 
           return `
-            <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:740px;height:340px;" role="img" aria-label="Overall Manpower & Top 4 Trades Histogram">
+            <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" data-chart-kind="manpower-all" data-chart-id="${chartId}" data-pad-l="${padL}" data-pad-r="${padR}" data-pad-t="${padT}" data-pad-b="${padB}" style="min-width:740px;height:340px;" role="img" aria-label="Overall Manpower & Top 4 Trades Histogram">
               <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
               ${gridSvg}
               ${barsSvg}
               ${lineD ? `<path d="${lineD}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88" />` : ''}
               ${dotsSvg}
+              <line class="scrub-guide-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0" pointer-events="none" />
+              <circle class="scrub-guide-dot" cx="${padL}" cy="${padT}" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5" opacity="0" pointer-events="none" />
               <text x="${padL}" y="15" fill="#cbd5e1" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">Monthly Headcount (Overall + MEP + Steel Fixer + Carpenter + Mason)</text>
               <text x="${W - padR}" y="15" fill="#10b981" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="end">Overall Cum. S-Curve (%)</text>
-              <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Hover any bar or node for full Monthly, Cumulative &amp; Percentage telemetry (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
+              <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Move cursor across any month to inspect dynamic telemetry (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
             </svg>
           `;
         }
@@ -2799,6 +2900,22 @@
         const count = Math.max(rows.length, 1);
         const stepX = plotW / count;
         const barW = Math.max(Math.min(stepX * 0.56, 24), 8);
+
+        window.__CHART_SERIES_REGISTRY[chartId] = rows.map(d => ({
+          month: d.m,
+          cumPctNum: d.cumPct,
+          tooltip: {
+            month: d.m,
+            series: meta.label,
+            badgeBg: meta.color + '26',
+            badgeCol: meta.color,
+            monthlyStr: `${d.v.toLocaleString()} Men`,
+            cumStr: `${d.cum.toLocaleString()} Man-Mos`,
+            cumPctStr: `${d.cumPct.toFixed(2)}%`,
+            monthPctStr: `${d.monthPct.toFixed(2)}%`,
+            ratioStr: `${d.ratioPct.toFixed(2)}%`
+          }
+        }));
 
         let gridSvg = '';
         for (let i = 0; i <= 4; i++) {
@@ -2866,16 +2983,18 @@
         });
 
         return `
-          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:740px;height:340px;" role="img" aria-label="${meta.label} Histogram & S-Curve">
+          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" data-chart-kind="manpower-single" data-chart-id="${chartId}" data-pad-l="${padL}" data-pad-r="${padR}" data-pad-t="${padT}" data-pad-b="${padB}" style="min-width:740px;height:340px;" role="img" aria-label="${meta.label} Histogram & S-Curve">
             <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
             ${gridSvg}
             ${areaD ? `<path d="${areaD}" fill="rgba(16, 185, 129, 0.08)" />` : ''}
             ${barsSvg}
             ${lineD ? `<path d="${lineD}" fill="none" stroke="#10b981" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />` : ''}
             ${dotsSvg}
+            <line class="scrub-guide-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="${meta.color}" stroke-width="1.2" stroke-dasharray="4 3" opacity="0" pointer-events="none" />
+            <circle class="scrub-guide-dot" cx="${padL}" cy="${padT}" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5" opacity="0" pointer-events="none" />
             <text x="${padL}" y="15" fill="${meta.color}" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">${meta.label} — Monthly Histogram (Headcount)</text>
             <text x="${W - padR}" y="15" fill="#10b981" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="end">Cumulative S-Curve (%)</text>
-            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Hover any bar or S-curve dot for Monthly, Cumulative &amp; Percentage breakdown (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
+            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Move cursor across any month to inspect dynamic telemetry (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
           </svg>
         `;
       }
@@ -2916,7 +3035,7 @@
               <div>
                 <div class="sub-card-tag">MANPOWER HISTOGRAM · OVERALL, MEP &amp; TOP CIVIL TRADES (REV-09)</div>
                 <h3 class="sub-card-title" style="margin-bottom:2px;">Overall Manpower, MEP, Steel Fixer, Carpenter &amp; Mason</h3>
-                <p class="sub-card-body">Interactive histogram &amp; cumulative S-curve with hover telemetry (Monthly, Cumulative, Cum. %, Monthly %, and Monthly/Cum. Ratio).</p>
+                <p class="sub-card-body">Interactive histogram &amp; cumulative S-curve with dynamic hover/scrub telemetry (Monthly, Cumulative, Cum. %, Monthly %, and Monthly/Cum. Ratio).</p>
               </div>
               <div class="meta-chips-row" style="margin-top:0;">
                 ${['ALL', '2026', '2027', '2028', '2029'].map(yr => `
@@ -3109,7 +3228,7 @@
         return n.toFixed(0);
       }
 
-      function renderCostScurveSvg(rows) {
+      function renderCostScurveSvg(rows, yearFilter) {
         const dataRows = Array.isArray(rows) && rows.length ? rows : COST_SCURVE_DATA;
         const W = 940;
         const H = 330;
@@ -3119,12 +3238,57 @@
         const padB = 48;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
+        const chartId = `cost_${yearFilter || 'ALL'}`;
 
-        const maxMonthly = Math.max(...dataRows.map(d => d.monthly_cost), 1);
+        // Dynamic S-curve scale:
+        // In 'ALL' view, S-curve runs 0% -> 100% of total project budget.
+        // When filtered to a single year, compute both total-budget cumulative % AND period-window cumulative % so hovering any month gives complete dynamic accuracy.
+        const totalBudget = COST_SUMMARY.totalCost || 1;
+        const periodTotalCost = dataRows.reduce((acc, r) => acc + r.monthly_cost, 0) || 1;
+        let runningPeriodCum = 0;
+
+        const enrichedRows = dataRows.map((d) => {
+          runningPeriodCum += d.monthly_cost;
+          const periodCumPct = (runningPeriodCum / periodTotalCost) * 100;
+          const ratioPct = d.cum_cost > 0 ? (d.monthly_cost / d.cum_cost) * 100 : 0;
+          return {
+            ...d,
+            runningPeriodCum,
+            periodCumPct,
+            ratioPct
+          };
+        });
+
+        window.__CHART_SERIES_REGISTRY[chartId] = enrichedRows.map((d) => {
+          const isPeak = d.month_label === COST_SUMMARY.peakMonth;
+          const extraRows = yearFilter && yearFilter !== 'ALL'
+            ? [
+                { label: `${yearFilter} Period Cum.:`, value: `AED ${fmtAedShort(d.runningPeriodCum)} (${d.periodCumPct.toFixed(1)}%)`, color: '#38bdf8' }
+              ]
+            : [];
+          return {
+            month: d.month_label,
+            cumPctNum: yearFilter && yearFilter !== 'ALL' ? d.periodCumPct : d.cum_pct,
+            tooltip: {
+              month: d.month_label,
+              series: isPeak ? 'Peak Cash Flow' : 'Cost S-Curve',
+              badgeBg: isPeak ? 'rgba(234,179,8,0.20)' : 'rgba(56,189,248,0.18)',
+              badgeCol: isPeak ? '#eab308' : '#38bdf8',
+              monthlyStr: `AED ${fmtAed(d.monthly_cost)}`,
+              cumStr: `AED ${fmtAed(d.cum_cost)}`,
+              cumPctStr: `${d.cum_pct.toFixed(2)}%`,
+              monthPctStr: `${d.monthly_pct.toFixed(2)}%`,
+              ratioStr: `${d.ratioPct.toFixed(2)}%`,
+              extraRows
+            }
+          };
+        });
+
+        const maxMonthly = Math.max(...enrichedRows.map(d => d.monthly_cost), 1);
         const yMaxBar = Math.ceil((maxMonthly * 1.18) / 25000000) * 25000000;
-        const count = dataRows.length;
+        const count = enrichedRows.length;
         const stepX = plotW / Math.max(count, 1);
-        const barW = Math.max(Math.min(stepX * 0.62, 22), 6);
+        const barW = Math.max(Math.min(stepX * 0.62, 24), 8);
 
         let gridSvg = '';
         for (let i = 0; i <= 4; i++) {
@@ -3141,14 +3305,13 @@
         let pts = [];
         let areaPts = [];
 
-        dataRows.forEach((d, idx) => {
+        enrichedRows.forEach((d, idx) => {
           const cx = padL + stepX * (idx + 0.5);
           const bh = (d.monthly_cost / yMaxBar) * plotH;
           const by = padT + plotH - bh;
           const isPeak = d.month_label === COST_SUMMARY.peakMonth;
           const fillCol = isPeak ? '#eab308' : 'rgba(56, 189, 248, 0.36)';
           const strokeCol = isPeak ? '#fef08a' : '#38bdf8';
-          const ratioPct = d.cum_cost > 0 ? (d.monthly_cost / d.cum_cost) * 100 : 0;
 
           barsSvg += `<rect class="chart-hover-target" x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, 1).toFixed(1)}" rx="2.5" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.9"
             data-tt-month="${d.month_label}"
@@ -3159,14 +3322,15 @@
             data-tt-cum="AED ${fmtAed(d.cum_cost)}"
             data-tt-cumpct="${d.cum_pct.toFixed(2)}%"
             data-tt-monthpct="${d.monthly_pct.toFixed(2)}%"
-            data-tt-ratio="${ratioPct.toFixed(2)}%"
+            data-tt-ratio="${d.ratioPct.toFixed(2)}%"
           />`;
 
-          if (idx === 0 || idx === dataRows.length - 1 || idx % Math.max(Math.floor(count / 10), 1) === 0) {
+          if (idx === 0 || idx === enrichedRows.length - 1 || idx % Math.max(Math.floor(count / 10), 1) === 0) {
             barsSvg += `<text x="${cx.toFixed(1)}" y="${(H - padB + 16).toFixed(1)}" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" transform="rotate(-25 ${cx.toFixed(1)} ${(H - padB + 16).toFixed(1)})">${d.month_short}</text>`;
           }
 
-          const sy = padT + plotH - (d.cum_pct / 100) * plotH;
+          const curvePct = (yearFilter && yearFilter !== 'ALL') ? d.periodCumPct : d.cum_pct;
+          const sy = padT + plotH - (curvePct / 100) * plotH;
           pts.push(`${cx.toFixed(1)},${sy.toFixed(1)}`);
           areaPts.push(`${cx.toFixed(1)},${sy.toFixed(1)}`);
         });
@@ -3178,10 +3342,10 @@
         const lineD = `M ${pts.join(' L ')}`;
 
         let dotsSvg = '';
-        dataRows.forEach((d, idx) => {
+        enrichedRows.forEach((d, idx) => {
           const cx = padL + stepX * (idx + 0.5);
-          const sy = padT + plotH - (d.cum_pct / 100) * plotH;
-          const ratioPct = d.cum_cost > 0 ? (d.monthly_cost / d.cum_cost) * 100 : 0;
+          const curvePct = (yearFilter && yearFilter !== 'ALL') ? d.periodCumPct : d.cum_pct;
+          const sy = padT + plotH - (curvePct / 100) * plotH;
           dotsSvg += `<circle class="chart-hover-target" cx="${cx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.4" fill="#10b981" stroke="#064e3b" stroke-width="1"
             data-tt-month="${d.month_label}"
             data-tt-series="Cost S-Curve"
@@ -3191,21 +3355,27 @@
             data-tt-cum="AED ${fmtAed(d.cum_cost)}"
             data-tt-cumpct="${d.cum_pct.toFixed(2)}%"
             data-tt-monthpct="${d.monthly_pct.toFixed(2)}%"
-            data-tt-ratio="${ratioPct.toFixed(2)}%"
+            data-tt-ratio="${d.ratioPct.toFixed(2)}%"
           />`;
         });
 
+        const curveLegendLabel = (yearFilter && yearFilter !== 'ALL')
+          ? `${yearFilter} Period S-Curve (%)`
+          : 'Cumulative S-Curve (%)';
+
         return `
-          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:740px;height:330px;" role="img" aria-label="Keturah Resort Cost S-Curve & Monthly Cash Flow">
+          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" data-chart-kind="cost-scurve" data-chart-id="${chartId}" data-pad-l="${padL}" data-pad-r="${padR}" data-pad-t="${padT}" data-pad-b="${padB}" style="min-width:740px;height:330px;" role="img" aria-label="Keturah Resort Cost S-Curve & Monthly Cash Flow">
             <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
             ${gridSvg}
             ${barsSvg}
             <path d="${areaD}" fill="rgba(16, 185, 129, 0.10)" />
             <path d="${lineD}" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
             ${dotsSvg}
+            <line class="scrub-guide-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#eab308" stroke-width="1.2" stroke-dasharray="4 3" opacity="0" pointer-events="none" />
+            <circle class="scrub-guide-dot" cx="${padL}" cy="${padT}" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5" opacity="0" pointer-events="none" />
             <text x="${padL}" y="15" fill="#eab308" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">Monthly Cost (AED M)</text>
-            <text x="${W - padR}" y="15" fill="#10b981" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="end">Cumulative S-Curve (%)</text>
-            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Hover any cash flow column or S-curve node for complete AED &amp; % telemetry (${dataRows[0].month_label} → ${dataRows[dataRows.length - 1].month_label})</text>
+            <text x="${W - padR}" y="15" fill="#10b981" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="end">${curveLegendLabel}</text>
+            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Move cursor across any month to scrub dynamic AED &amp; % telemetry (${enrichedRows[0].month_label} → ${enrichedRows[enrichedRows.length - 1].month_label})</text>
           </svg>
         `;
       }
@@ -3222,7 +3392,7 @@
               <div>
                 <div class="sub-card-tag gold">COST LOADING · CASH FLOW &amp; S-CURVE (REV-09)</div>
                 <h3 class="sub-card-title" style="margin-bottom:2px;">Keturah Resort Cost S-Curve &amp; Monthly Cash Flow</h3>
-                <p class="sub-card-body">Integrated budgeted cost loading across 37 months (Mar-2026 to Mar-2029) with interactive column &amp; S-curve hover telemetry.</p>
+                <p class="sub-card-body">Integrated budgeted cost loading across 37 months (Mar-2026 to Mar-2029) with dynamic month-by-month hover &amp; scrub telemetry.</p>
               </div>
               <div class="meta-chips-row" style="margin-top:0;">
                 ${['ALL', '2026', '2027', '2028', '2029'].map(yr => `
@@ -3267,7 +3437,7 @@
                 </div>
               </div>
               <div class="chart-stage-box">
-                ${renderCostScurveSvg(filteredRows)}
+                ${renderCostScurveSvg(filteredRows, yearFilter)}
               </div>
             </div>
 
@@ -3321,7 +3491,7 @@
           <div class="section-stack" id="resourceLoadingRoot">
             <div>
               <h2 class="section-heading">Resource Loading</h2>
-              <p class="section-subtitle">Split into <strong>Manpower</strong> (Overall, MEP, Steel Fixer, Carpenter &amp; Mason) and <strong>Cost</strong> (Cash Flow &amp; S-Curve) with interactive hover telemetry.</p>
+              <p class="section-subtitle">Split into <strong>Manpower</strong> (Overall, MEP, Steel Fixer, Carpenter &amp; Mason) and <strong>Cost</strong> (Cash Flow &amp; S-Curve) with dynamic hover &amp; month-scrub telemetry.</p>
             </div>
 
             <div class="res-split-tabs" role="tablist" aria-label="Resource Loading Tabs">
@@ -3507,7 +3677,7 @@
           });
         });
 
-        attachChartTooltipListeners(root);
+        attachDynamicChartScrubber(root);
       }
 
       function renderApprovedBaselineView() {
