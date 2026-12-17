@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Project Controls Hub — Keturah Resort (Rev-09)</title>
   <style>
+    /* =====================================================================
+       DESIGN TOKENS & EXECUTIVE DARK THEME
+       Zero external network dependencies, self-contained single-file CSS
+       ===================================================================== */
     :root {
       --bg-canvas: #060a13;
       --bg-sidebar: #0b1120;
@@ -40,7 +44,9 @@
       --shadow-card: 0 12px 28px -12px rgba(0, 0, 0, 0.72);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
     html, body {
       margin: 0;
@@ -55,17 +61,42 @@
       overflow-x: hidden;
     }
 
-    a { color: inherit; text-decoration: none; }
-    button, select, input { font-family: inherit; }
-    button { cursor: pointer; }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    button, select, input {
+      font-family: inherit;
+    }
 
-    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    button {
+      cursor: pointer;
+    }
 
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Mobile Top Bar */
     .mobile-header {
       display: none;
       position: sticky;
@@ -79,7 +110,11 @@
       backdrop-filter: blur(8px);
     }
 
-    .mobile-brand { display: flex; align-items: center; gap: 10px; }
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
     .mobile-menu-btn {
       display: inline-flex;
@@ -100,8 +135,11 @@
       z-index: 45;
       background: rgba(2, 6, 23, 0.72);
     }
-    .sidebar-backdrop.open { display: block; }
+    .sidebar-backdrop.open {
+      display: block;
+    }
 
+    /* Left Sidebar */
     .sidebar {
       width: 272px;
       flex-shrink: 0;
@@ -117,8 +155,14 @@
       z-index: 50;
     }
 
-    .sidebar-top { padding: 20px 16px 16px; }
-    .brand-box { padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+    .sidebar-top {
+      padding: 20px 16px 16px;
+    }
+
+    .brand-box {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
 
     .brand-kicker {
       font-family: var(--font-mono);
@@ -152,7 +196,9 @@
       white-space: nowrap;
     }
 
-    .nav-section { margin-top: 20px; }
+    .nav-section {
+      margin-top: 20px;
+    }
 
     .nav-label {
       padding: 0 10px 8px;
@@ -164,7 +210,11 @@
       color: var(--text-dim);
     }
 
-    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
     .nav-btn {
       width: 100%;
@@ -183,12 +233,37 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .nav-btn:hover { background: rgba(30, 41, 59, 0.55); color: var(--text-primary); }
-    .nav-btn.active { background: var(--accent-sky-soft); border-color: var(--accent-sky-border); color: #e0f2fe; }
-    .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .nav-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent-sky); flex-shrink: 0; }
+    .nav-btn:hover {
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--text-primary);
+    }
 
-    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border-subtle); }
+    .nav-btn.active {
+      background: var(--accent-sky-soft);
+      border-color: var(--accent-sky-border);
+      color: #e0f2fe;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-sky);
+      flex-shrink: 0;
+    }
+
+    /* Sidebar Bottom Card */
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
 
     .creator-card {
       background: var(--bg-surface);
@@ -203,7 +278,12 @@
       border-color: var(--accent-sky-border);
     }
 
-    .creator-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .creator-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .creator-trigger {
       display: flex;
@@ -234,7 +314,12 @@
       flex-shrink: 0;
     }
 
-    .ad-avatar.lg { width: 58px; height: 58px; border-radius: 14px; font-size: 18px; }
+    .ad-avatar.lg {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      font-size: 18px;
+    }
 
     .creator-name {
       font-size: 12px;
@@ -271,10 +356,19 @@
       transition: background-color 0.15s ease;
     }
 
-    .li-badge-link:hover { background: rgba(56, 189, 248, 0.24); }
+    .li-badge-link:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
 
-    .main-area { flex: 1; min-width: 0; padding: 28px 32px 48px; max-width: 1280px; }
+    /* Main Content Container */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 32px 48px;
+      max-width: 1280px;
+    }
 
+    /* Surface Cards */
     .card {
       background: linear-gradient(180deg, rgba(17, 26, 46, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
       border: 1px solid var(--border-subtle);
@@ -282,10 +376,26 @@
       box-shadow: var(--shadow-card);
     }
 
-    .card-pad { padding: 22px 24px; }
+    .card-pad {
+      padding: 22px 24px;
+    }
 
-    .profile-header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
-    .profile-identity { display: flex; align-items: flex-start; gap: 16px; min-width: 0; flex: 1 1 540px; }
+    /* Profile Header Card */
+    .profile-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+      flex: 1 1 540px;
+    }
 
     .profile-kicker {
       font-family: var(--font-mono);
@@ -305,7 +415,13 @@
       line-height: 1.3;
     }
 
-    .profile-headline { margin: 6px 0 0; font-size: 13px; font-weight: 500; color: var(--text-secondary); line-height: 1.5; }
+    .profile-headline {
+      margin: 6px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
 
     .profile-meta-row {
       margin-top: 8px;
@@ -333,8 +449,11 @@
       transition: background-color 0.15s ease;
     }
 
-    .linkedin-btn:hover { background: rgba(56, 189, 248, 0.24); }
+    .linkedin-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
 
+    /* Sub-Tabs Bar */
     .subtabs-bar {
       margin-top: 20px;
       display: flex;
@@ -355,58 +474,55 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .subtab-btn:hover { background: rgba(30, 41, 59, 0.5); color: var(--text-primary); }
-    .subtab-btn.active { background: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary); }
+    .subtab-btn:hover {
+      background: rgba(30, 41, 59, 0.5);
+      color: var(--text-primary);
+    }
 
-    .res-split-tabs {
+    .subtab-btn.active {
+      background: var(--bg-surface-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* Content Grids & Typography */
+    .section-stack {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .about-para {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .about-para:last-child {
+      margin-bottom: 0;
+    }
+
+    .skills-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .res-split-btn {
-      display: inline-flex;
-      align-items: center;
       gap: 8px;
-      padding: 9px 16px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      font-size: 12.5px;
-      font-weight: 700;
-      transition: all 0.15s ease;
+      margin-top: 12px;
     }
-
-    .res-split-btn:hover {
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-
-    .res-split-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(234, 179, 8, 0.14));
-      border-color: var(--accent-sky-border);
-      color: #f8fafc;
-    }
-
-    .res-split-btn.active.cost-tab {
-      background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(16, 185, 129, 0.14));
-      border-color: var(--accent-gold-border);
-      color: #fef08a;
-    }
-
-    .section-stack { margin-top: 20px; display: flex; flex-direction: column; gap: 18px; }
-    .section-heading { margin: 0; font-size: 16px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.01em; }
-    .section-subtitle { margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted); }
-
-    .about-para { margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-secondary); }
-    .about-para:last-child { margin-bottom: 0; }
-
-    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
     .skill-pill {
       padding: 6px 12px;
@@ -418,10 +534,29 @@
       font-weight: 600;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
 
     .sub-card {
       background: var(--bg-inset);
@@ -444,11 +579,36 @@
     .sub-card-tag.amber { color: var(--accent-amber); }
     .sub-card-tag.rose { color: var(--accent-rose); }
 
-    .sub-card-title { margin: 5px 0 6px; font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
-    .sub-card-body { margin: 0; font-size: 12.5px; line-height: 1.62; color: var(--text-secondary); }
+    .sub-card-title {
+      margin: 5px 0 6px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
 
-    .entity-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .entity-left { display: flex; align-items: flex-start; gap: 14px; min-width: 0; flex: 1 1 380px; }
+    .sub-card-body {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    /* Experience & Projects Headers with SVG Emblems */
+    .entity-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .entity-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 380px;
+    }
 
     .emblem-box {
       width: 46px;
@@ -462,13 +622,38 @@
       flex-shrink: 0;
     }
 
-    .entity-meta-right { text-align: right; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .entity-meta-right {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
 
-    .bullet-list { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
-    .bullet-list li { font-size: 13px; line-height: 1.62; color: var(--text-secondary); }
-    .bullet-list strong { color: var(--text-primary); font-weight: 700; }
+    .bullet-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-    .meta-chips-row { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .bullet-list li {
+      font-size: 13px;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    .bullet-list strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .meta-chips-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
     .meta-chip {
       font-family: var(--font-mono);
@@ -480,12 +665,38 @@
       color: #bae6fd;
     }
 
-    .meta-chip.amber { background: var(--accent-amber-soft); border-color: var(--accent-amber-border); color: #fde68a; }
-    .meta-chip.emerald { background: var(--accent-emerald-soft); border-color: var(--accent-emerald-border); color: #a7f3d0; }
-    .meta-chip.gold { background: var(--accent-gold-soft); border-color: var(--accent-gold-border); color: #fef08a; }
-    .meta-chip.rose { background: var(--accent-rose-soft); border-color: var(--accent-rose-border); color: #fecdd3; }
+    .meta-chip.amber {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber-border);
+      color: #fde68a;
+    }
 
-    .empty-shell-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .meta-chip.emerald {
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
+      color: #a7f3d0;
+    }
+
+    .meta-chip.gold {
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold-border);
+      color: #fef08a;
+    }
+
+    .meta-chip.rose {
+      background: var(--accent-rose-soft);
+      border-color: var(--accent-rose-border);
+      color: #fecdd3;
+    }
+
+    /* Clean Empty Section Shell */
+    .empty-shell-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
     .page-kicker {
       font-family: var(--font-mono);
@@ -496,7 +707,13 @@
       color: var(--accent-sky);
     }
 
-    .page-title { margin: 4px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+    .page-title {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
 
     .status-chip {
       font-family: var(--font-mono);
@@ -522,8 +739,25 @@
       border: 1px dashed var(--border-strong);
     }
 
-    .empty-canvas-title { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
-    .empty-canvas-sub { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+    .empty-canvas-title {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .empty-canvas-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Approved Baseline Sub-Tabs & Ready-to-Populate Shells */
+    .baseline-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
 
     .shell-slot-card {
       background: var(--bg-inset);
@@ -532,7 +766,12 @@
       padding: 16px 18px;
     }
 
-    .shell-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .shell-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .shell-slot-badge {
       font-family: var(--font-mono);
@@ -545,22 +784,11 @@
       color: #bae6fd;
     }
 
-    .shell-slot-placeholder { margin-top: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); }
-
-    .chart-stage-box {
-      margin-top: 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      padding: 14px;
-      overflow-x: auto;
-    }
-
-    .scurve-svg {
-      width: 100%;
-      min-width: 640px;
-      height: 260px;
-      display: block;
+    .shell-slot-placeholder {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
     }
 
     .baseline-table-wrap {
@@ -571,7 +799,12 @@
       background: var(--bg-inset);
     }
 
-    .baseline-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    .baseline-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
 
     .baseline-table th {
       padding: 10px 14px;
@@ -594,10 +827,21 @@
       border-bottom: 1px solid rgba(148, 163, 184, 0.08);
     }
 
-    .baseline-table td.text-col { font-family: var(--font-sans); font-size: 12.5px; color: var(--text-primary); }
-    .baseline-table tr:last-child td { border-bottom: none; }
-    .baseline-table tr:hover td { background: rgba(22, 34, 59, 0.55); }
+    .baseline-table td.text-col {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
 
+    .baseline-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .baseline-table tr:hover td {
+      background: rgba(22, 34, 59, 0.55);
+    }
+
+    /* Narrative Report Styles */
     .narrative-hero {
       background: linear-gradient(135deg, rgba(22, 34, 59, 0.95) 0%, rgba(11, 17, 32, 0.98) 100%);
       border: 1px solid var(--accent-gold-border);
@@ -605,13 +849,46 @@
       padding: 20px 22px;
     }
 
-    .narrative-hero-title { margin: 6px 0 4px; font-size: 19px; font-weight: 800; color: var(--text-primary); line-height: 1.3; }
+    .narrative-hero-title {
+      margin: 6px 0 4px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
 
-    .kpi-card { background: var(--bg-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; }
-    .kpi-card.gold-border { border-color: var(--accent-gold-border); }
-    .kpi-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-    .kpi-value { margin-top: 4px; font-family: var(--font-mono); font-size: 15px; font-weight: 800; color: var(--text-primary); }
-    .kpi-sub { margin-top: 2px; font-size: 11px; color: var(--text-dim); }
+    .kpi-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .kpi-card.gold-border {
+      border-color: var(--accent-gold-border);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
 
     .narrative-toolbar {
       display: flex;
@@ -636,7 +913,10 @@
       color: var(--text-primary);
     }
 
-    .narrative-search-input:focus { outline: none; border-color: var(--accent-gold); }
+    .narrative-search-input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
 
     .narrative-select {
       background: var(--bg-surface);
@@ -658,8 +938,17 @@
       transition: all 0.15s ease;
     }
 
-    .pill-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
-    .pill-btn.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #060a13; font-weight: 700; }
+    .pill-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #060a13;
+      font-weight: 700;
+    }
 
     .code-digit-box {
       width: 36px;
@@ -686,8 +975,14 @@
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .tc-card:hover { border-color: var(--accent-gold-border); }
-    .tc-card.verified { background: rgba(16, 185, 129, 0.08); border-color: var(--accent-emerald-border); }
+    .tc-card:hover {
+      border-color: var(--accent-gold-border);
+    }
+
+    .tc-card.verified {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: var(--accent-emerald-border);
+    }
 
     .narrative-sec-block {
       background: var(--bg-surface);
@@ -709,13 +1004,21 @@
       gap: 8px;
     }
 
+    /* Responsive Breakpoints */
     @media (max-width: 1120px) {
-      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 960px) {
-      .mobile-header { display: flex; }
+      .mobile-header {
+        display: flex;
+      }
+
       .sidebar {
         position: fixed;
         top: 0;
@@ -724,43 +1027,32 @@
         transform: translateX(-100%);
         transition: transform 0.2s ease;
       }
-      .sidebar.open { transform: translateX(0); }
-      .main-area { padding: 20px 16px 40px; }
-      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
-      .entity-meta-right { text-align: left; width: 100%; }
-    }
 
-    .narrative-subtabs-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-    }
+      .sidebar.open {
+        transform: translateX(0);
+      }
 
-    .nar-subtab-btn {
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      transition: all 0.15s ease;
-    }
+      .main-area {
+        padding: 20px 16px 40px;
+      }
 
-    .nar-subtab-btn:hover { background: rgba(30, 41, 59, 0.6); color: var(--text-primary); }
-    .nar-subtab-btn.active {
-      background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(56, 189, 248, 0.14));
-      border-color: var(--accent-gold-border);
-      color: #fef08a;
-      box-shadow: 0 4px 14px -6px rgba(234, 179, 8, 0.45);
+      .grid-2, .grid-3, .grid-4, .grid-5 {
+        grid-template-columns: 1fr;
+      }
+
+      .baseline-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .entity-meta-right {
+        text-align: left;
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Mobile Top Header -->
   <header class="mobile-header">
     <div class="mobile-brand">
       <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation Menu">
@@ -781,6 +1073,7 @@
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Primary Workspace Navigation">
       <div class="sidebar-top">
         <div class="brand-box">
@@ -840,6 +1133,7 @@
         </nav>
       </div>
 
+      <!-- Bottom-Left Creator Profile Card -->
       <div class="sidebar-footer">
         <div class="creator-card active" id="creatorProfileCard">
           <div class="creator-top">
@@ -862,6 +1156,7 @@
       </div>
     </aside>
 
+    <!-- Main Dynamic Workspace -->
     <main class="main-area" id="workspaceMain" aria-live="polite"></main>
   </div>
 
@@ -871,6 +1166,9 @@
 
       const LINKEDIN_URL = 'https://www.linkedin.com/in/ahmed-danaf-pmp-cma-ccp-pmi-sp-pmi-rmp-prmg-2854b767/';
 
+      /* =====================================================================
+         INLINE VECTOR EMBLEMS (ZERO EXTERNAL IMAGE OR ICON DEPENDENCIES)
+         ===================================================================== */
       const SVG_EMBLEMS = {
         crc: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="3" y="4" width="22" height="20" rx="4" stroke="#38bdf8" stroke-width="1.8"/><path d="M8 10h12M8 14h8M8 18h10" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/></svg>`,
         mag: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 22V9l9-5 9 5v13" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 22v-7h8v7" stroke="#6ee7b7" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
@@ -884,6 +1182,9 @@
         credential: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="9" r="5" stroke="#f59e0b" stroke-width="1.8"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5" stroke="#fcd34d" stroke-width="1.8" stroke-linejoin="round"/></svg>`
       };
 
+      /* =====================================================================
+         VERIFIED CREATOR PORTFOLIO DATA
+         ===================================================================== */
       const PORTFOLIO_DATA = {
         name: 'Ahmed Danaf, BSc, PMP, CMA, CCP, PMI-SP, PMI-RMP, PRMG',
         headline: 'Planning & Cost Control Engineer | High-Rise, Villas & Industrial Projects | Primavera P6 | Strategic Budgeting, Forecasting & Claims',
@@ -1021,6 +1322,9 @@
         }
       };
 
+      /* =====================================================================
+         NARRATIVE REPORT DATA (FROM index.html)
+         ===================================================================== */
       const NARRATIVE_HOLIDAYS = [
         { year: '2026', name: 'Eid Al Fitr (Est.)', dates: '19-Mar-2026 to 22-Mar-2026', days: 4 },
         { year: '2026', name: 'Arafat Day & Eid Al Adha (Est.)', dates: '26-May-2026 to 29-May-2026', days: 4 },
@@ -1087,6 +1391,9 @@
         { id: 'TC-07', zone: 'Mansions Spine / Utility & Amenity Zone', jib: '65m Jib', start: 'Jun-2026', finish: 'Oct-2027', scope: 'Heavy Mansion Transfer Beams & Amenities' }
       ];
 
+      /* =====================================================================
+         APPLICATION STATE & NAVIGATION WIRING
+         ===================================================================== */
       const NARRATIVE_TAB_LABEL = 'Narrative Report For The Baseline';
 
       const BASELINE_SUBTABS = [
@@ -1096,18 +1403,11 @@
         'Basis of Schedule & Assumptions'
       ];
 
-      const RESOURCE_LOADING_TABS = [
-        { id: 'manpower', label: 'Manpower' },
-        { id: 'cost', label: 'Cost' }
-      ];
-
       const state = {
         activeView: 'baseline',
         portfolioSubTab: 'Summary',
-        baselineSubTab: 'Resource Loading',
-        resourceLoadingTab: 'cost',
+        baselineSubTab: NARRATIVE_TAB_LABEL,
         narrative: {
-          activeSubTab: 'overview',
           seqTab: 'tab-2a',
           holidayYear: 'ALL',
           milestoneCat: 'ALL',
@@ -1187,6 +1487,9 @@
         }
       }
 
+      /* =====================================================================
+         CREATOR PORTFOLIO RENDERERS
+         ===================================================================== */
       function renderPortfolioHeader() {
         return `
           <section class="card card-pad">
@@ -1428,6 +1731,9 @@
         });
       }
 
+      /* =====================================================================
+         NARRATIVE REPORT FOR THE BASELINE RENDERER (FULL index.html CONTENT)
+         ===================================================================== */
       function renderSeqTabContent(activeSeq) {
         if (activeSeq === 'tab-2b') {
           return `
@@ -1595,6 +1901,7 @@
           `;
         }
 
+        // Default: tab-2a
         return `
           <div class="section-stack" style="margin-top:12px;">
             <div class="grid-2">
@@ -1741,339 +2048,16 @@
         }).join('');
       }
 
-      const NARRATIVE_SUBTABS = [
-        { id: 'overview', label: '1. Project Overview & Scope' },
-        { id: 'sequence', label: '2. Sequence & Methodology' },
-        { id: 'structure', label: '3. WBS, Calendars & Smart ID' },
-        { id: 'milestones', label: '4. Milestones & Longest Path' },
-        { id: 'tc', label: '5. Testing & Commissioning (A–I)' },
-        { id: 'all', label: 'All Sections' }
-      ];
-
-      function renderSection1Overview() {
-        return `
-          <div class="narrative-sec-block narrative-filterable" data-nar-section="overview">
-            <div class="narrative-sec-title">
-              <span>1. Project Overview &amp; Scope</span>
-              <span class="meta-chip gold">SECTION 01</span>
-            </div>
-
-            <div class="sub-card">
-              <div class="sub-card-tag gold">1.1 PROJECT CONTRACT INFORMATION</div>
-              <div class="baseline-table-wrap">
-                <table class="baseline-table">
-                  <tbody>
-                    <tr><th style="width:240px;">Project Name</th><td class="text-col">Keturah Resort — Construction of 12 High Luxury Villas, 8 Residential Buildings, Amenities &amp; Infrastructure</td></tr>
-                    <tr><th>Employer</th><td class="text-col">M/S. MAG Property Development</td></tr>
-                    <tr><th>Engineer / Lead Consultant</th><td class="text-col">M/S. RSP</td></tr>
-                    <tr><th>Main Contractor</th><td class="text-col">M/S. CITIC Middle East Contracting LLC</td></tr>
-                    <tr><th>Location</th><td class="text-col">Dubai Healthcare City (DHCC) — Phase 2, Al Jadaf, Dubai, United Arab Emirates</td></tr>
-                    <tr><th>Contract Value</th><td style="color:#eab308;font-weight:800;">AED 2,822,088,860.00</td></tr>
-                    <tr><th>Commencement Date</th><td style="color:#10b981;font-weight:700;">16-Mar-2026</td></tr>
-                    <tr><th>Time for Completion</th><td style="color:#fef08a;font-weight:700;">15-Mar-2029 (1,095 Calendar Days)</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="grid-3" style="margin-top:14px;">
-              <div class="sub-card">
-                <div class="entity-header">
-                  <span class="sub-card-tag gold">SCOPE A · MANSIONS</span>
-                  <span class="meta-chip">1B + G + 2 + R</span>
-                </div>
-                <h4 class="sub-card-title">Ultra-Luxury Mansions (12 Nos.)</h4>
-                <p class="sub-card-body">12 Bespoke Waterfront &amp; Park Mansions (Villas 02 to 13) engineered with basement parking, private pools, and luxury bespoke finishes.</p>
-                <ul class="bullet-list">
-                  <li><strong>Mansion Earth (4 Nos.):</strong> Biophilic earthy stone &amp; timber palette.</li>
-                  <li><strong>Mansion Water (4 Nos.):</strong> Creek-front panoramic glass &amp; infinity edge.</li>
-                  <li><strong>Mansion Sky (4 Nos.):</strong> Elevated double-height atrium &amp; sky decks.</li>
-                </ul>
-              </div>
-
-              <div class="sub-card">
-                <div class="entity-header">
-                  <span class="sub-card-tag">SCOPE B · BUILDINGS</span>
-                  <span class="meta-chip emerald">8 Buildings</span>
-                </div>
-                <h4 class="sub-card-title">Residential Buildings</h4>
-                <p class="sub-card-body">Mid-rise luxury apartment buildings distributed across Plot 14 and Plot 16 with shared podium basements and private lift lobbies.</p>
-                <ul class="bullet-list">
-                  <li><strong>Plot 14 — 6 Buildings (1B + G + 7 + R):</strong> Bldg C2, Bldg C3, <strong>Bldg C4 (CP)</strong>, Bldg G1, Bldg G2, Bldg F.</li>
-                  <li><strong>Plot 16 — 2 Buildings (2B + G + 7 + R):</strong> Bldg B1, Bldg B2.</li>
-                </ul>
-              </div>
-
-              <div class="sub-card">
-                <div class="entity-header">
-                  <span class="sub-card-tag emerald">SCOPE C · SITE-WIDE</span>
-                  <span class="meta-chip">DEWA / DDA / DCD</span>
-                </div>
-                <h4 class="sub-card-title">Amenities, Landscape &amp; Infrastructure</h4>
-                <p class="sub-card-body">Resort-grade wellness &amp; leisure facilities, comprehensive external landscaping, internal road networks, and utility infrastructure.</p>
-                <ul class="bullet-list">
-                  <li><strong>Utility &amp; Amenity Buildings:</strong> Substations, pump rooms, LPG enclosures, security gatehouses, wellness pavilions.</li>
-                  <li><strong>Pools, Landscape &amp; Roads:</strong> Lagoon/private pools, hardscape/softscape, storm, sewer, water, firefighting, HV/LV &amp; telecom.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderSection2Sequence(nState) {
-        return `
-          <div class="narrative-sec-block narrative-filterable" data-nar-section="sequence">
-            <div class="narrative-sec-title">
-              <span>2. Construction Sequence, Methodology &amp; Phasing</span>
-              <span class="meta-chip gold">SECTION 02</span>
-            </div>
-
-            <div class="sub-card">
-              <div class="entity-header">
-                <div>
-                  <div class="sub-card-tag gold">2.1 MOBILIZATION &amp; SITE FACILITIES</div>
-                  <h4 class="sub-card-title">Phase 01 Site Logistics &amp; Setup</h4>
-                </div>
-                <span class="meta-chip gold">6 Core Workstreams</span>
-              </div>
-              <div class="grid-3" style="margin-top:12px;">
-                <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">01 · Temporary Haul Roads</div><div class="kpi-sub">Compacted road-base access corridors around Mansions, Plot 14, and Plot 16 supporting heavy concrete mixers, rebar trailers, and mobile cranes.</div></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">02 · Electrical &amp; Generators</div><div class="kpi-sub">Synchronized diesel generator farms with main/sub distribution boards powering tower cranes, dewatering pumps, site offices, and night lighting.</div></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">03 · Steel, Carpentry &amp; Mech Workshops</div><div class="kpi-sub">Covered rebar cut-and-bend yards, formwork carpentry fabrication bays, and mechanical maintenance workshops clear of permanent footprints.</div></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">04 · Satellite &amp; Main Site Offices</div><div class="kpi-sub">Modular double-storey Employer, Engineer (RSP), and Main Contractor (CITIC) offices with BIM rooms, sample mock-up galleries, and field offices.</div></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#c084fc;">05 · Stores &amp; Stock Yards</div><div class="kpi-sub">Climate-controlled MEP/finishing stores, hazardous material bunded cabinets, and open laydown yards for blockwork, pipes, and facade elements.</div></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#f43f5e;">06 · Gates, Hoarding &amp; Signboards</div><div class="kpi-sub">DDA-compliant perimeter hoarding, biometric turnstiles, vehicle wheel-washing bays, 24/7 security gates, and project identification signboards.</div></div>
-              </div>
-            </div>
-
-            <div class="sub-card" style="margin-top:14px;">
-              <div class="sub-card-tag gold">2.2 CONSTRUCTION SEQUENCE &amp; PROJECT PHASING (A – F)</div>
-              <div class="subtabs-bar" style="margin-top:10px;padding-bottom:10px;">
-                ${[
-                  { id: 'tab-2a', label: 'A. Execution Sequence & Assumptions' },
-                  { id: 'tab-2b', label: 'B. Methodology & Tower Cranes' },
-                  { id: 'tab-2c', label: 'C. Area Classification & Zoning' },
-                  { id: 'tab-2d', label: 'D. Authority Flow Chart' },
-                  { id: 'tab-2e', label: 'E. Project Close Out' },
-                  { id: 'tab-2f', label: 'F. Longest Path Analysis' }
-                ].map((t) => `
-                  <button type="button" class="pill-btn ${nState.seqTab === t.id ? 'active' : ''}" data-seq-tab="${t.id}">${t.label}</button>
-                `).join('')}
-              </div>
-              <div id="narrativeSeqBody">${renderSeqTabContent(nState.seqTab)}</div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderSection3Structure(nState) {
-        const c = nState.code;
-        return `
-          <div class="narrative-sec-block narrative-filterable" data-nar-section="structure">
-            <div class="narrative-sec-title">
-              <span>3. WBS Structure, Calendars, Holidays &amp; Smart ID</span>
-              <span class="meta-chip gold">SECTION 03</span>
-            </div>
-
-            <div class="sub-card">
-              <div class="sub-card-tag gold">3.1 BASELINE DETAILED SCHEDULE STRUCTURE (WBS &amp; CALENDARS)</div>
-              <div class="grid-4" style="margin-top:10px;">
-                <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">WBS LEVEL 1.1</div><div class="sub-card-title" style="font-size:13px;">Preliminaries &amp; Contractual</div><p class="sub-card-body">Commencement, bonds, insurances, baseline program approval, key contractual milestones &amp; TOC.</p></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">WBS LEVEL 1.2</div><div class="sub-card-title" style="font-size:13px;">Mobilization &amp; Site Setup</div><p class="sub-card-body">Hoarding, site offices, workshops, temporary generators, tower crane foundations &amp; access roads.</p></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">WBS LEVEL 1.3</div><div class="sub-card-title" style="font-size:13px;">Engineering &amp; Procurement</div><p class="sub-card-body">IFC drawings, shop drawings, material submittals, long-lead MEP/facade manufacturing &amp; delivery.</p></div>
-                <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">WBS LEVEL 1.4</div><div class="sub-card-title" style="font-size:13px;">Construction, T&amp;C &amp; Handover</div><p class="sub-card-body">Mansions (02–13), Plot 16 (B1–B2), Plot 14 (6 Bldgs), Infrastructure, T&amp;C &amp; Authority BCC.</p></div>
-              </div>
-
-              <div class="grid-3" style="margin-top:14px;">
-                <div class="kpi-card"><div class="entity-header"><strong style="color:#38bdf8;font-size:12px;">5-Day Calendar (Mon–Fri)</strong><span class="meta-chip">5D-8H</span></div><div class="kpi-sub" style="margin-top:4px;">Authorities, Engineering &amp; Submittals (8 hrs/day)</div></div>
-                <div class="kpi-card gold-border"><div class="entity-header"><strong style="color:#eab308;font-size:12px;">6-Day Calendar (Mon–Sat)</strong><span class="meta-chip gold">6D-10H</span></div><div class="kpi-sub" style="margin-top:4px;">Site Construction &amp; T&amp;C Works (10 hrs/day, excl. UAE holidays)</div></div>
-                <div class="kpi-card"><div class="entity-header"><strong style="color:#10b981;font-size:12px;">7-Day Calendar (Continuous)</strong><span class="meta-chip emerald">7D-24H</span></div><div class="kpi-sub" style="margin-top:4px;">Concrete Curing, Dewatering, Manufacturing &amp; Sea Freight</div></div>
-              </div>
-
-              <div style="margin-top:18px;">
-                <div class="entity-header" style="align-items:center;">
-                  <h4 class="sub-card-title" style="margin:0;">3.2 UAE Public Holidays &amp; Non-Working Events (2026–2029)</h4>
-                  <div class="meta-chips-row" style="margin-top:0;">
-                    ${['ALL', '2026', '2027', '2028', '2029'].map((yr) => `
-                      <button type="button" class="pill-btn ${nState.holidayYear === yr ? 'active' : ''}" data-holiday-year="${yr}">${yr === 'ALL' ? 'All Years' : yr}</button>
-                    `).join('')}
-                  </div>
-                </div>
-                <div class="baseline-table-wrap">
-                  <table class="baseline-table">
-                    <thead>
-                      <tr><th>Year</th><th>UAE Public Holiday / Non-Working Event</th><th>Scheduled Dates</th><th>Days</th></tr>
-                    </thead>
-                    <tbody id="narrativeHolidaysBody">${renderHolidaysRows()}</tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div style="margin-top:20px;">
-                <div class="entity-header" style="align-items:center;">
-                  <h4 class="sub-card-title" style="margin:0;">3.3 Interactive Activity ID Smart-Code Visualizer (11-Character Standard)</h4>
-                  <div class="meta-chips-row" style="margin-top:0;">
-                    <button type="button" class="pill-btn" data-code-preset="K14C4STR010">Ex 1: Plot 14 Structure</button>
-                    <button type="button" class="pill-btn" data-code-preset="KM07GEFIN02">Ex 2: Mansion 07 Finishes</button>
-                    <button type="button" class="pill-btn" data-code-preset="K16B1HAN005">Ex 3: Plot 16 Handover</button>
-                  </div>
-                </div>
-
-                <div class="grid-3" style="margin-top:10px;">
-                  <div class="kpi-card">
-                    <label class="kpi-label" style="display:block;margin-bottom:4px;">1. Project (1 Ch)</label>
-                    <select id="narCodeProj" class="narrative-select" style="width:100%;">
-                      <option value="K" ${c.proj === 'K' ? 'selected' : ''}>K — Keturah Resort</option>
-                    </select>
-                  </div>
-                  <div class="kpi-card">
-                    <label class="kpi-label" style="display:block;margin-bottom:4px;">2. Plot / Zone (2 Ch)</label>
-                    <select id="narCodePlot" class="narrative-select" style="width:100%;">
-                      <option value="14" ${c.plot === '14' ? 'selected' : ''}>14 — Plot 14</option>
-                      <option value="16" ${c.plot === '16' ? 'selected' : ''}>16 — Plot 16</option>
-                      <option value="M0" ${c.plot === 'M0' ? 'selected' : ''}>M0 — Mansions Zone</option>
-                      <option value="IN" ${c.plot === 'IN' ? 'selected' : ''}>IN — Infrastructure</option>
-                    </select>
-                  </div>
-                  <div class="kpi-card">
-                    <label class="kpi-label" style="display:block;margin-bottom:4px;">3. Sub-Plot / Scope (2 Ch)</label>
-                    <select id="narCodeScope" class="narrative-select" style="width:100%;">
-                      <option value="C4" ${c.scope === 'C4' ? 'selected' : ''}>C4 — Bldg C4 (CP)</option>
-                      <option value="B1" ${c.scope === 'B1' ? 'selected' : ''}>B1 — Bldg B1</option>
-                      <option value="GE" ${c.scope === 'GE' ? 'selected' : ''}>GE — General / Villa</option>
-                      <option value="PS" ${c.scope === 'PS' ? 'selected' : ''}>PS — Podium / Sub</option>
-                    </select>
-                  </div>
-                  <div class="kpi-card">
-                    <label class="kpi-label" style="display:block;margin-bottom:4px;">4. Discipline (3 Ch)</label>
-                    <select id="narCodeDisc" class="narrative-select" style="width:100%;">
-                      <option value="STR" ${c.disc === 'STR' ? 'selected' : ''}>STR — Structural</option>
-                      <option value="FIN" ${c.disc === 'FIN' ? 'selected' : ''}>FIN — Finishes</option>
-                      <option value="MEP" ${c.disc === 'MEP' ? 'selected' : ''}>MEP — MEP Services</option>
-                      <option value="HAN" ${c.disc === 'HAN' ? 'selected' : ''}>HAN — Handover / T&amp;C</option>
-                    </select>
-                  </div>
-                  <div class="kpi-card">
-                    <label class="kpi-label" style="display:block;margin-bottom:4px;">5. Floor / Level (2 Ch)</label>
-                    <select id="narCodeFloor" class="narrative-select" style="width:100%;">
-                      <option value="01" ${c.floor === '01' ? 'selected' : ''}>01 — 1st Floor / L1</option>
-                      <option value="B1" ${c.floor === 'B1' ? 'selected' : ''}>B1 — Basement 1</option>
-                      <option value="GF" ${c.floor === 'GF' ? 'selected' : ''}>GF — Ground Floor</option>
-                      <option value="RF" ${c.floor === 'RF' ? 'selected' : ''}>RF — Roof Level</option>
-                      <option value="00" ${c.floor === '00' ? 'selected' : ''}>00 — Overall / Closeout</option>
-                    </select>
-                  </div>
-                  <div class="kpi-card">
-                    <label class="kpi-label" style="display:block;margin-bottom:4px;">6. Serial No. (1 Ch/Digit)</label>
-                    <select id="narCodeSerial" class="narrative-select" style="width:100%;">
-                      <option value="0" ${c.serial === '0' ? 'selected' : ''}>0 — Activity Seq 0</option>
-                      <option value="2" ${c.serial === '2' ? 'selected' : ''}>2 — Activity Seq 2</option>
-                      <option value="5" ${c.serial === '5' ? 'selected' : ''}>5 — Activity Seq 5</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div id="narrativeSmartCodeBox" style="margin-top:12px;">${renderSmartCodeDisplay()}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderSection4Milestones(nState) {
-        return `
-          <div class="narrative-sec-block narrative-filterable" data-nar-section="milestones">
-            <div class="narrative-sec-title">
-              <span>4. Summarized Program &amp; Longest Path Milestones</span>
-              <span class="meta-chip rose">0 DAYS FLOAT · CP-09</span>
-            </div>
-
-            <div class="grid-5">
-              <div class="kpi-card" style="border-left:3px solid #eab308;"><div class="kpi-label" style="color:#eab308;">20-MAR-2026</div><div class="sub-card-title" style="font-size:12.5px;">1. Engineering &amp; DDA IFC</div><p class="sub-card-body">Baseline engineering mobilization, shoring verification &amp; IFC drawing release.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #f59e0b;"><div class="kpi-label" style="color:#f59e0b;">Q2 2026 – Q4 2026</div><div class="sub-card-title" style="font-size:12.5px;">2. Villa 13 → Villa 07 Rafts</div><p class="sub-card-body">Sequential substructure &amp; raft pours from Mansion 13 down to Mansion 07 unlocking Plot 14.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #f43f5e;"><div class="kpi-label" style="color:#f43f5e;">Q4 2026 – Q1 2028</div><div class="sub-card-title" style="font-size:12.5px;">3. Bldg C04 Sub &amp; Super</div><p class="sub-card-body">Plot 14 Building C04 raft, basement, G+7+R PT frame, blockwork &amp; facade closure.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #38bdf8;"><div class="kpi-label" style="color:#38bdf8;">Q1 2028 – Q4 2028</div><div class="sub-card-title" style="font-size:12.5px;">4. Bldg C04 Finishes &amp; MEP</div><p class="sub-card-body">Luxury internal finishes, 2nd/3rd fix MEP, lift installation &amp; pre-commissioning.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #10b981;"><div class="kpi-label" style="color:#10b981;">Q4 2028 – 15-MAR-2029</div><div class="sub-card-title" style="font-size:12.5px;">5. T&amp;C, BCC &amp; Completion</div><p class="sub-card-body">Integrated T&amp;C, DEWA/DCD/DDA BCC approvals &amp; Project Completion (15-Mar-2029).</p></div>
-            </div>
-
-            <div class="sub-card" style="margin-top:14px;">
-              <div class="entity-header" style="align-items:center;">
-                <h4 class="sub-card-title" style="margin:0;">Summary Program Milestones &amp; Key Dates (Rev. 09)</h4>
-                <div class="meta-chips-row" style="margin-top:0;align-items:center;">
-                  <select id="narMilestoneCat" class="narrative-select">
-                    <option value="ALL" ${nState.milestoneCat === 'ALL' ? 'selected' : ''}>All Categories</option>
-                    <option value="Contractual" ${nState.milestoneCat === 'Contractual' ? 'selected' : ''}>Contractual Milestones</option>
-                    <option value="Mobilization" ${nState.milestoneCat === 'Mobilization' ? 'selected' : ''}>Mobilization</option>
-                    <option value="Engineering" ${nState.milestoneCat === 'Engineering' ? 'selected' : ''}>Engineering &amp; Procurement</option>
-                    <option value="Mansions" ${nState.milestoneCat === 'Mansions' ? 'selected' : ''}>Construction — Mansions</option>
-                    <option value="Plot 16" ${nState.milestoneCat === 'Plot 16' ? 'selected' : ''}>Construction — Plot 16</option>
-                    <option value="Plot 14" ${nState.milestoneCat === 'Plot 14' ? 'selected' : ''}>Construction — Plot 14</option>
-                    <option value="Closeout" ${nState.milestoneCat === 'Closeout' ? 'selected' : ''}>Closeout &amp; Handover</option>
-                  </select>
-                  <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
-                    <input type="checkbox" id="narCriticalOnly" ${nState.criticalOnly ? 'checked' : ''} />
-                    <span>Longest Path Only</span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="baseline-table-wrap">
-                <table class="baseline-table">
-                  <thead>
-                    <tr><th>WBS / Category</th><th>Milestone / Key Activity Description</th><th>Baseline Start</th><th>Baseline Finish</th><th>Status / Float</th></tr>
-                  </thead>
-                  <tbody id="narrativeMilestonesBody">${renderMilestonesRows()}</tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderSection5TC(nState) {
-        return `
-          <div class="narrative-sec-block narrative-filterable" data-nar-section="tc">
-            <div class="narrative-sec-title">
-              <span>5. Testing &amp; Commissioning (T&amp;C · A – I)</span>
-              <span id="narrativeTCCounter" class="meta-chip">${nState.verifiedTC.size} / 9 Verified in Checklist</span>
-            </div>
-            <p class="sub-card-body" style="margin-bottom:12px;">Click any test card below to toggle its verification status in the T&amp;C readiness checklist prior to Building Completion Certificate (BCC).</p>
-            <div class="grid-3" id="narrativeTCGrid">${renderTCCardsHtml()}</div>
-          </div>
-        `;
-      }
-
       function renderNarrativeReportSubTab() {
         const nState = state.narrative;
-        const activeSub = nState.activeSubTab;
-
-        let sectionsHtml = '';
-        if (activeSub === 'all') {
-          sectionsHtml = [
-            renderSection1Overview(),
-            renderSection2Sequence(nState),
-            renderSection3Structure(nState),
-            renderSection4Milestones(nState),
-            renderSection5TC(nState)
-          ].join('');
-        } else if (activeSub === 'overview') {
-          sectionsHtml = renderSection1Overview();
-        } else if (activeSub === 'sequence') {
-          sectionsHtml = renderSection2Sequence(nState);
-        } else if (activeSub === 'structure') {
-          sectionsHtml = renderSection3Structure(nState);
-        } else if (activeSub === 'milestones') {
-          sectionsHtml = renderSection4Milestones(nState);
-        } else if (activeSub === 'tc') {
-          sectionsHtml = renderSection5TC(nState);
-        }
+        const c = nState.code;
 
         return `
           <div class="section-stack" id="narrativeReportRoot">
+            <!-- Executive Narrative Hero + 5 KPIs -->
             <div class="narrative-hero">
               <div class="entity-header">
-                <div style="max-width:780px;">
+                <div style="max-width:760px;">
                   <div class="meta-chips-row" style="margin-top:0;">
                     <span class="meta-chip gold">EXECUTIVE BASELINE NARRATIVE</span>
                     <span class="meta-chip">REV. 09</span>
@@ -2118,13 +2102,7 @@
               </div>
             </div>
 
-            <div class="narrative-subtabs-nav" role="tablist" aria-label="Narrative Sections Sub-Tabs">
-              ${NARRATIVE_SUBTABS.map((sub) => {
-                const isActive = activeSub === sub.id;
-                return `<button type="button" role="tab" aria-selected="${isActive}" class="nar-subtab-btn ${isActive ? 'active' : ''}" data-nar-subtab="${sub.id}">${sub.label}</button>`;
-              }).join('')}
-            </div>
-
+            <!-- Interactive Narrative Filter Bar -->
             <div class="narrative-toolbar">
               <input
                 type="text"
@@ -2137,8 +2115,279 @@
               <button type="button" id="narrativeResetBtn" class="pill-btn">Reset Filters</button>
             </div>
 
-            <div id="narrativeSectionsContainer" class="section-stack" style="margin-top:0;">
-              ${sectionsHtml}
+            <!-- SECTION 1: PROJECT OVERVIEW & SCOPE -->
+            <div class="narrative-sec-block narrative-filterable">
+              <div class="narrative-sec-title">
+                <span>1. Project Overview &amp; Scope</span>
+                <span class="meta-chip gold">SECTION 01</span>
+              </div>
+
+              <div class="sub-card">
+                <div class="sub-card-tag gold">1.1 PROJECT CONTRACT INFORMATION</div>
+                <div class="baseline-table-wrap">
+                  <table class="baseline-table">
+                    <tbody>
+                      <tr><th style="width:240px;">Project Name</th><td class="text-col">Keturah Resort — Construction of 12 High Luxury Villas, 8 Residential Buildings, Amenities &amp; Infrastructure</td></tr>
+                      <tr><th>Employer</th><td class="text-col">M/S. MAG Property Development</td></tr>
+                      <tr><th>Engineer / Lead Consultant</th><td class="text-col">M/S. RSP</td></tr>
+                      <tr><th>Main Contractor</th><td class="text-col">M/S. CITIC Middle East Contracting LLC</td></tr>
+                      <tr><th>Location</th><td class="text-col">Dubai Healthcare City (DHCC) — Phase 2, Al Jadaf, Dubai, United Arab Emirates</td></tr>
+                      <tr><th>Contract Value</th><td style="color:#eab308;font-weight:800;">AED 2,822,088,860.00</td></tr>
+                      <tr><th>Commencement Date</th><td style="color:#10b981;font-weight:700;">16-Mar-2026</td></tr>
+                      <tr><th>Time for Completion</th><td style="color:#fef08a;font-weight:700;">15-Mar-2029 (1,095 Calendar Days)</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-top:14px;">
+                <div class="sub-card">
+                  <div class="entity-header">
+                    <span class="sub-card-tag gold">SCOPE A · MANSIONS</span>
+                    <span class="meta-chip">1B + G + 2 + R</span>
+                  </div>
+                  <h4 class="sub-card-title">Ultra-Luxury Mansions (12 Nos.)</h4>
+                  <p class="sub-card-body">12 Bespoke Waterfront &amp; Park Mansions (Villas 02 to 13) engineered with basement parking, private pools, and luxury bespoke finishes.</p>
+                  <ul class="bullet-list">
+                    <li><strong>Mansion Earth (4 Nos.):</strong> Biophilic earthy stone &amp; timber palette.</li>
+                    <li><strong>Mansion Water (4 Nos.):</strong> Creek-front panoramic glass &amp; infinity edge.</li>
+                    <li><strong>Mansion Sky (4 Nos.):</strong> Elevated double-height atrium &amp; sky decks.</li>
+                  </ul>
+                </div>
+
+                <div class="sub-card">
+                  <div class="entity-header">
+                    <span class="sub-card-tag">SCOPE B · BUILDINGS</span>
+                    <span class="meta-chip emerald">8 Buildings</span>
+                  </div>
+                  <h4 class="sub-card-title">Residential Buildings</h4>
+                  <p class="sub-card-body">Mid-rise luxury apartment buildings distributed across Plot 14 and Plot 16 with shared podium basements and private lift lobbies.</p>
+                  <ul class="bullet-list">
+                    <li><strong>Plot 14 — 6 Buildings (1B + G + 7 + R):</strong> Bldg C2, Bldg C3, <strong>Bldg C4 (CP)</strong>, Bldg G1, Bldg G2, Bldg F.</li>
+                    <li><strong>Plot 16 — 2 Buildings (2B + G + 7 + R):</strong> Bldg B1, Bldg B2.</li>
+                  </ul>
+                </div>
+
+                <div class="sub-card">
+                  <div class="entity-header">
+                    <span class="sub-card-tag emerald">SCOPE C · SITE-WIDE</span>
+                    <span class="meta-chip">DEWA / DDA / DCD</span>
+                  </div>
+                  <h4 class="sub-card-title">Amenities, Landscape &amp; Infrastructure</h4>
+                  <p class="sub-card-body">Resort-grade wellness &amp; leisure facilities, comprehensive external landscaping, internal road networks, and utility infrastructure.</p>
+                  <ul class="bullet-list">
+                    <li><strong>Utility &amp; Amenity Buildings:</strong> Substations, pump rooms, LPG enclosures, security gatehouses, wellness pavilions.</li>
+                    <li><strong>Pools, Landscape &amp; Roads:</strong> Lagoon/private pools, hardscape/softscape, storm, sewer, water, firefighting, HV/LV &amp; telecom.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 2: SEQUENCE, METHODOLOGY & SCHEDULE STRUCTURE -->
+            <div class="narrative-sec-block narrative-filterable">
+              <div class="narrative-sec-title">
+                <span>2. Construction Sequence, Methodology &amp; Schedule Structure</span>
+                <span class="meta-chip gold">SECTION 02</span>
+              </div>
+
+              <!-- 2.1 Mobilization -->
+              <div class="sub-card">
+                <div class="entity-header">
+                  <div>
+                    <div class="sub-card-tag gold">2.1 MOBILIZATION &amp; SITE FACILITIES</div>
+                    <h4 class="sub-card-title">Phase 01 Site Logistics &amp; Setup</h4>
+                  </div>
+                  <span class="meta-chip gold">6 Core Workstreams</span>
+                </div>
+                <div class="grid-3" style="margin-top:12px;">
+                  <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">01 · Temporary Haul Roads</div><div class="kpi-sub">Compacted road-base access corridors around Mansions, Plot 14, and Plot 16 supporting heavy concrete mixers, rebar trailers, and mobile cranes.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">02 · Electrical &amp; Generators</div><div class="kpi-sub">Synchronized diesel generator farms with main/sub distribution boards powering tower cranes, dewatering pumps, site offices, and night lighting.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">03 · Steel, Carpentry &amp; Mech Workshops</div><div class="kpi-sub">Covered rebar cut-and-bend yards, formwork carpentry fabrication bays, and mechanical maintenance workshops clear of permanent footprints.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">04 · Satellite &amp; Main Site Offices</div><div class="kpi-sub">Modular double-storey Employer, Engineer (RSP), and Main Contractor (CITIC) offices with BIM rooms, sample mock-up galleries, and field offices.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#c084fc;">05 · Stores &amp; Stock Yards</div><div class="kpi-sub">Climate-controlled MEP/finishing stores, hazardous material bunded cabinets, and open laydown yards for blockwork, pipes, and facade elements.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#f43f5e;">06 · Gates, Hoarding &amp; Signboards</div><div class="kpi-sub">DDA-compliant perimeter hoarding, biometric turnstiles, vehicle wheel-washing bays, 24/7 security gates, and project identification signboards.</div></div>
+                </div>
+              </div>
+
+              <!-- 2.2 Sub-Tabs A - F -->
+              <div class="sub-card" style="margin-top:14px;">
+                <div class="sub-card-tag gold">2.2 CONSTRUCTION SEQUENCE &amp; PROJECT PHASING (A – F)</div>
+                <div class="subtabs-bar" style="margin-top:10px;padding-bottom:10px;">
+                  ${[
+                    { id: 'tab-2a', label: 'A. Execution Sequence & Assumptions' },
+                    { id: 'tab-2b', label: 'B. Methodology & Tower Cranes' },
+                    { id: 'tab-2c', label: 'C. Area Classification & Zoning' },
+                    { id: 'tab-2d', label: 'D. Authority Flow Chart' },
+                    { id: 'tab-2e', label: 'E. Project Close Out' },
+                    { id: 'tab-2f', label: 'F. Longest Path Analysis' }
+                  ].map((t) => `
+                    <button type="button" class="pill-btn ${nState.seqTab === t.id ? 'active' : ''}" data-seq-tab="${t.id}">${t.label}</button>
+                  `).join('')}
+                </div>
+                <div id="narrativeSeqBody">${renderSeqTabContent(nState.seqTab)}</div>
+              </div>
+
+              <!-- 2.3 WBS, Calendars, Holidays & Smart Code -->
+              <div class="sub-card" style="margin-top:14px;">
+                <div class="sub-card-tag gold">2.3 BASELINE DETAILED SCHEDULE STRUCTURE</div>
+                <div class="grid-4" style="margin-top:10px;">
+                  <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">WBS LEVEL 1.1</div><div class="sub-card-title" style="font-size:13px;">Preliminaries &amp; Contractual</div><p class="sub-card-body">Commencement, bonds, insurances, baseline program approval, key contractual milestones &amp; TOC.</p></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">WBS LEVEL 1.2</div><div class="sub-card-title" style="font-size:13px;">Mobilization &amp; Site Setup</div><p class="sub-card-body">Hoarding, site offices, workshops, temporary generators, tower crane foundations &amp; access roads.</p></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">WBS LEVEL 1.3</div><div class="sub-card-title" style="font-size:13px;">Engineering &amp; Procurement</div><p class="sub-card-body">IFC drawings, shop drawings, material submittals, long-lead MEP/facade manufacturing &amp; delivery.</p></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">WBS LEVEL 1.4</div><div class="sub-card-title" style="font-size:13px;">Construction, T&amp;C &amp; Handover</div><p class="sub-card-body">Mansions (02–13), Plot 16 (B1–B2), Plot 14 (6 Bldgs), Infrastructure, T&amp;C &amp; Authority BCC.</p></div>
+                </div>
+
+                <div class="grid-3" style="margin-top:14px;">
+                  <div class="kpi-card"><div class="entity-header"><strong style="color:#38bdf8;font-size:12px;">5-Day Calendar (Mon–Fri)</strong><span class="meta-chip">5D-8H</span></div><div class="kpi-sub" style="margin-top:4px;">Authorities, Engineering &amp; Submittals (8 hrs/day)</div></div>
+                  <div class="kpi-card gold-border"><div class="entity-header"><strong style="color:#eab308;font-size:12px;">6-Day Calendar (Mon–Sat)</strong><span class="meta-chip gold">6D-10H</span></div><div class="kpi-sub" style="margin-top:4px;">Site Construction &amp; T&amp;C Works (10 hrs/day, excl. UAE holidays)</div></div>
+                  <div class="kpi-card"><div class="entity-header"><strong style="color:#10b981;font-size:12px;">7-Day Calendar (Continuous)</strong><span class="meta-chip emerald">7D-24H</span></div><div class="kpi-sub" style="margin-top:4px;">Concrete Curing, Dewatering, Manufacturing &amp; Sea Freight</div></div>
+                </div>
+
+                <!-- National Holidays Table + Year Filter -->
+                <div style="margin-top:16px;">
+                  <div class="entity-header" style="align-items:center;">
+                    <h4 class="sub-card-title" style="margin:0;">UAE Public Holidays &amp; Non-Working Events (2026–2029)</h4>
+                    <div class="meta-chips-row" style="margin-top:0;">
+                      ${['ALL', '2026', '2027', '2028', '2029'].map((yr) => `
+                        <button type="button" class="pill-btn ${nState.holidayYear === yr ? 'active' : ''}" data-holiday-year="${yr}">${yr === 'ALL' ? 'All Years' : yr}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="baseline-table-wrap">
+                    <table class="baseline-table">
+                      <thead>
+                        <tr><th>Year</th><th>UAE Public Holiday / Non-Working Event</th><th>Scheduled Dates</th><th>Days</th></tr>
+                      </thead>
+                      <tbody id="narrativeHolidaysBody">${renderHolidaysRows()}</tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 11-Char Activity ID Smart-Code Visualizer -->
+                <div style="margin-top:18px;">
+                  <div class="entity-header" style="align-items:center;">
+                    <h4 class="sub-card-title" style="margin:0;">Interactive Activity ID Smart-Code Visualizer (11-Character Standard)</h4>
+                    <div class="meta-chips-row" style="margin-top:0;">
+                      <button type="button" class="pill-btn" data-code-preset="K14C4STR010">Ex 1: Plot 14 Structure</button>
+                      <button type="button" class="pill-btn" data-code-preset="KM07GEFIN02">Ex 2: Mansion 07 Finishes</button>
+                      <button type="button" class="pill-btn" data-code-preset="K16B1HAN005">Ex 3: Plot 16 Handover</button>
+                    </div>
+                  </div>
+
+                  <div class="grid-3" style="margin-top:10px;">
+                    <div class="kpi-card">
+                      <label class="kpi-label" style="display:block;margin-bottom:4px;">1. Project (1 Ch)</label>
+                      <select id="narCodeProj" class="narrative-select" style="width:100%;">
+                        <option value="K" ${c.proj === 'K' ? 'selected' : ''}>K — Keturah Resort</option>
+                      </select>
+                    </div>
+                    <div class="kpi-card">
+                      <label class="kpi-label" style="display:block;margin-bottom:4px;">2. Plot / Zone (2 Ch)</label>
+                      <select id="narCodePlot" class="narrative-select" style="width:100%;">
+                        <option value="14" ${c.plot === '14' ? 'selected' : ''}>14 — Plot 14</option>
+                        <option value="16" ${c.plot === '16' ? 'selected' : ''}>16 — Plot 16</option>
+                        <option value="M0" ${c.plot === 'M0' ? 'selected' : ''}>M0 — Mansions Zone</option>
+                        <option value="IN" ${c.plot === 'IN' ? 'selected' : ''}>IN — Infrastructure</option>
+                      </select>
+                    </div>
+                    <div class="kpi-card">
+                      <label class="kpi-label" style="display:block;margin-bottom:4px;">3. Sub-Plot / Scope (2 Ch)</label>
+                      <select id="narCodeScope" class="narrative-select" style="width:100%;">
+                        <option value="C4" ${c.scope === 'C4' ? 'selected' : ''}>C4 — Bldg C4 (CP)</option>
+                        <option value="B1" ${c.scope === 'B1' ? 'selected' : ''}>B1 — Bldg B1</option>
+                        <option value="GE" ${c.scope === 'GE' ? 'selected' : ''}>GE — General / Villa</option>
+                        <option value="PS" ${c.scope === 'PS' ? 'selected' : ''}>PS — Podium / Sub</option>
+                      </select>
+                    </div>
+                    <div class="kpi-card">
+                      <label class="kpi-label" style="display:block;margin-bottom:4px;">4. Discipline (3 Ch)</label>
+                      <select id="narCodeDisc" class="narrative-select" style="width:100%;">
+                        <option value="STR" ${c.disc === 'STR' ? 'selected' : ''}>STR — Structural</option>
+                        <option value="FIN" ${c.disc === 'FIN' ? 'selected' : ''}>FIN — Finishes</option>
+                        <option value="MEP" ${c.disc === 'MEP' ? 'selected' : ''}>MEP — MEP Services</option>
+                        <option value="HAN" ${c.disc === 'HAN' ? 'selected' : ''}>HAN — Handover / T&amp;C</option>
+                      </select>
+                    </div>
+                    <div class="kpi-card">
+                      <label class="kpi-label" style="display:block;margin-bottom:4px;">5. Floor / Level (2 Ch)</label>
+                      <select id="narCodeFloor" class="narrative-select" style="width:100%;">
+                        <option value="01" ${c.floor === '01' ? 'selected' : ''}>01 — 1st Floor / L1</option>
+                        <option value="B1" ${c.floor === 'B1' ? 'selected' : ''}>B1 — Basement 1</option>
+                        <option value="GF" ${c.floor === 'GF' ? 'selected' : ''}>GF — Ground Floor</option>
+                        <option value="RF" ${c.floor === 'RF' ? 'selected' : ''}>RF — Roof Level</option>
+                        <option value="00" ${c.floor === '00' ? 'selected' : ''}>00 — Overall / Closeout</option>
+                      </select>
+                    </div>
+                    <div class="kpi-card">
+                      <label class="kpi-label" style="display:block;margin-bottom:4px;">6. Serial No. (1 Ch/Digit)</label>
+                      <select id="narCodeSerial" class="narrative-select" style="width:100%;">
+                        <option value="0" ${c.serial === '0' ? 'selected' : ''}>0 — Activity Seq 0</option>
+                        <option value="2" ${c.serial === '2' ? 'selected' : ''}>2 — Activity Seq 2</option>
+                        <option value="5" ${c.serial === '5' ? 'selected' : ''}>5 — Activity Seq 5</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="narrativeSmartCodeBox" style="margin-top:12px;">${renderSmartCodeDisplay()}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 3: MILESTONES & LONGEST PATH -->
+            <div class="narrative-sec-block narrative-filterable">
+              <div class="narrative-sec-title">
+                <span>3. Summarized Program &amp; Longest Path Milestones</span>
+                <span class="meta-chip rose">0 DAYS FLOAT · CP-09</span>
+              </div>
+
+              <div class="grid-5">
+                <div class="kpi-card" style="border-left:3px solid #eab308;"><div class="kpi-label" style="color:#eab308;">20-MAR-2026</div><div class="sub-card-title" style="font-size:12.5px;">1. Engineering &amp; DDA IFC</div><p class="sub-card-body">Baseline engineering mobilization, shoring verification &amp; IFC drawing release.</p></div>
+                <div class="kpi-card" style="border-left:3px solid #f59e0b;"><div class="kpi-label" style="color:#f59e0b;">Q2 2026 – Q4 2026</div><div class="sub-card-title" style="font-size:12.5px;">2. Villa 13 → Villa 07 Rafts</div><p class="sub-card-body">Sequential substructure &amp; raft pours from Mansion 13 down to Mansion 07 unlocking Plot 14.</p></div>
+                <div class="kpi-card" style="border-left:3px solid #f43f5e;"><div class="kpi-label" style="color:#f43f5e;">Q4 2026 – Q1 2028</div><div class="sub-card-title" style="font-size:12.5px;">3. Bldg C04 Sub &amp; Super</div><p class="sub-card-body">Plot 14 Building C04 raft, basement, G+7+R PT frame, blockwork &amp; facade closure.</p></div>
+                <div class="kpi-card" style="border-left:3px solid #38bdf8;"><div class="kpi-label" style="color:#38bdf8;">Q1 2028 – Q4 2028</div><div class="sub-card-title" style="font-size:12.5px;">4. Bldg C04 Finishes &amp; MEP</div><p class="sub-card-body">Luxury internal finishes, 2nd/3rd fix MEP, lift installation &amp; pre-commissioning.</p></div>
+                <div class="kpi-card" style="border-left:3px solid #10b981;"><div class="kpi-label" style="color:#10b981;">Q4 2028 – 15-MAR-2029</div><div class="sub-card-title" style="font-size:12.5px;">5. T&amp;C, BCC &amp; Completion</div><p class="sub-card-body">Integrated T&amp;C, DEWA/DCD/DDA BCC approvals &amp; Project Completion (15-Mar-2029).</p></div>
+              </div>
+
+              <div class="sub-card" style="margin-top:14px;">
+                <div class="entity-header" style="align-items:center;">
+                  <h4 class="sub-card-title" style="margin:0;">Summary Program Milestones &amp; Key Dates (Rev. 09)</h4>
+                  <div class="meta-chips-row" style="margin-top:0;align-items:center;">
+                    <select id="narMilestoneCat" class="narrative-select">
+                      <option value="ALL" ${nState.milestoneCat === 'ALL' ? 'selected' : ''}>All Categories</option>
+                      <option value="Contractual" ${nState.milestoneCat === 'Contractual' ? 'selected' : ''}>Contractual Milestones</option>
+                      <option value="Mobilization" ${nState.milestoneCat === 'Mobilization' ? 'selected' : ''}>Mobilization</option>
+                      <option value="Engineering" ${nState.milestoneCat === 'Engineering' ? 'selected' : ''}>Engineering &amp; Procurement</option>
+                      <option value="Mansions" ${nState.milestoneCat === 'Mansions' ? 'selected' : ''}>Construction — Mansions</option>
+                      <option value="Plot 16" ${nState.milestoneCat === 'Plot 16' ? 'selected' : ''}>Construction — Plot 16</option>
+                      <option value="Plot 14" ${nState.milestoneCat === 'Plot 14' ? 'selected' : ''}>Construction — Plot 14</option>
+                      <option value="Closeout" ${nState.milestoneCat === 'Closeout' ? 'selected' : ''}>Closeout &amp; Handover</option>
+                    </select>
+                    <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
+                      <input type="checkbox" id="narCriticalOnly" ${nState.criticalOnly ? 'checked' : ''} />
+                      <span>Longest Path Only</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="baseline-table-wrap">
+                  <table class="baseline-table">
+                    <thead>
+                      <tr><th>WBS / Category</th><th>Milestone / Key Activity Description</th><th>Baseline Start</th><th>Baseline Finish</th><th>Status / Float</th></tr>
+                    </thead>
+                    <tbody id="narrativeMilestonesBody">${renderMilestonesRows()}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 4: TESTING & COMMISSIONING (A - I) -->
+            <div class="narrative-sec-block narrative-filterable">
+              <div class="narrative-sec-title">
+                <span>4. Testing &amp; Commissioning (T&amp;C · A – I)</span>
+                <span id="narrativeTCCounter" class="meta-chip">${nState.verifiedTC.size} / 9 Verified in Checklist</span>
+              </div>
+              <p class="sub-card-body" style="margin-bottom:12px;">Click any test card below to toggle its verification status in the T&amp;C readiness checklist prior to Building Completion Certificate (BCC).</p>
+              <div class="grid-3" id="narrativeTCGrid">${renderTCCardsHtml()}</div>
             </div>
           </div>
         `;
@@ -2174,15 +2423,7 @@
         const root = document.getElementById('narrativeReportRoot');
         if (!root) return;
 
-        root.querySelectorAll('[data-nar-subtab]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const subId = btn.getAttribute('data-nar-subtab');
-            if (!subId) return;
-            state.narrative.activeSubTab = subId;
-            renderApprovedBaselineView();
-          });
-        });
-
+        // Search input & reset
         const searchInput = document.getElementById('narrativeSearchInput');
         const resetBtn = document.getElementById('narrativeResetBtn');
 
@@ -2203,6 +2444,7 @@
           });
         }
 
+        // Section 2.2 Sub-Tabs (A - F)
         root.querySelectorAll('[data-seq-tab]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const tabId = btn.getAttribute('data-seq-tab');
@@ -2216,6 +2458,7 @@
           });
         });
 
+        // Holiday Year Filter
         root.querySelectorAll('[data-holiday-year]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const yr = btn.getAttribute('data-holiday-year');
@@ -2229,6 +2472,7 @@
           });
         });
 
+        // Smart Activity ID Code Builder
         const codeIds = {
           proj: 'narCodeProj',
           plot: 'narCodePlot',
@@ -2271,6 +2515,7 @@
           });
         });
 
+        // Milestones Filter
         const mCat = document.getElementById('narMilestoneCat');
         const mCrit = document.getElementById('narCriticalOnly');
         const refreshMilestones = () => {
@@ -2291,6 +2536,7 @@
           });
         }
 
+        // T&C Verification Toggle Cards
         const bindTCCards = () => {
           root.querySelectorAll('[data-tc-code]').forEach((card) => {
             card.addEventListener('click', () => {
@@ -2314,6 +2560,9 @@
         applyNarrativeSearchFilter();
       }
 
+      /* =====================================================================
+         APPROVED BASELINE SUB-TABS & EMPTY SHELL RENDERERS
+         ===================================================================== */
       function renderCleanEmptySection(kicker, title, chipText, sectionKey) {
         workspaceMain.innerHTML = `
           <section class="card card-pad">
@@ -2332,545 +2581,67 @@
         `;
       }
 
-      const MANPOWER_DATA = {"overall": [{"m": "May-26", "y": "2026", "v": 14}, {"m": "Jun-26", "y": "2026", "v": 130}, {"m": "Jul-26", "y": "2026", "v": 245}, {"m": "Aug-26", "y": "2026", "v": 312}, {"m": "Sep-26", "y": "2026", "v": 429}, {"m": "Oct-26", "y": "2026", "v": 526}, {"m": "Nov-26", "y": "2026", "v": 756}, {"m": "Dec-26", "y": "2026", "v": 959}, {"m": "Jan-27", "y": "2027", "v": 1175}, {"m": "Feb-27", "y": "2027", "v": 1331}, {"m": "Mar-27", "y": "2027", "v": 1617}, {"m": "Apr-27", "y": "2027", "v": 1786}, {"m": "May-27", "y": "2027", "v": 2047}, {"m": "Jun-27", "y": "2027", "v": 2395}, {"m": "Jul-27", "y": "2027", "v": 2754}, {"m": "Aug-27", "y": "2027", "v": 3097}, {"m": "Sep-27", "y": "2027", "v": 3295}, {"m": "Oct-27", "y": "2027", "v": 3371}, {"m": "Nov-27", "y": "2027", "v": 3410}, {"m": "Dec-27", "y": "2027", "v": 3458}, {"m": "Jan-28", "y": "2028", "v": 3327}, {"m": "Feb-28", "y": "2028", "v": 3168}, {"m": "Mar-28", "y": "2028", "v": 2982}, {"m": "Apr-28", "y": "2028", "v": 2740}, {"m": "May-28", "y": "2028", "v": 2199}, {"m": "Jun-28", "y": "2028", "v": 1886}, {"m": "Jul-28", "y": "2028", "v": 1469}, {"m": "Aug-28", "y": "2028", "v": 1289}, {"m": "Sep-28", "y": "2028", "v": 846}, {"m": "Oct-28", "y": "2028", "v": 469}, {"m": "Nov-28", "y": "2028", "v": 348}, {"m": "Dec-28", "y": "2028", "v": 242}, {"m": "Jan-29", "y": "2029", "v": 219}, {"m": "Feb-29", "y": "2029", "v": 110}, {"m": "Mar-29", "y": "2029", "v": 58}], "steel_fixer": [{"m": "Aug-26", "y": "2026", "v": 19}, {"m": "Sep-26", "y": "2026", "v": 103}, {"m": "Oct-26", "y": "2026", "v": 234}, {"m": "Nov-26", "y": "2026", "v": 433}, {"m": "Dec-26", "y": "2026", "v": 555}, {"m": "Jan-27", "y": "2027", "v": 624}, {"m": "Feb-27", "y": "2027", "v": 629}, {"m": "Mar-27", "y": "2027", "v": 676}, {"m": "Apr-27", "y": "2027", "v": 693}, {"m": "May-27", "y": "2027", "v": 651}, {"m": "Jun-27", "y": "2027", "v": 593}, {"m": "Jul-27", "y": "2027", "v": 521}, {"m": "Aug-27", "y": "2027", "v": 436}, {"m": "Sep-27", "y": "2027", "v": 355}, {"m": "Oct-27", "y": "2027", "v": 176}, {"m": "Nov-27", "y": "2027", "v": 78}, {"m": "Dec-27", "y": "2027", "v": 29}], "carpenter": [{"m": "Jul-26", "y": "2026", "v": 15}, {"m": "Aug-26", "y": "2026", "v": 17}, {"m": "Sep-26", "y": "2026", "v": 25}, {"m": "Oct-26", "y": "2026", "v": 53}, {"m": "Nov-26", "y": "2026", "v": 91}, {"m": "Dec-26", "y": "2026", "v": 139}, {"m": "Jan-27", "y": "2027", "v": 198}, {"m": "Feb-27", "y": "2027", "v": 256}, {"m": "Mar-27", "y": "2027", "v": 315}, {"m": "Apr-27", "y": "2027", "v": 310}, {"m": "May-27", "y": "2027", "v": 268}, {"m": "Jun-27", "y": "2027", "v": 251}, {"m": "Jul-27", "y": "2027", "v": 236}, {"m": "Aug-27", "y": "2027", "v": 201}, {"m": "Sep-27", "y": "2027", "v": 144}, {"m": "Oct-27", "y": "2027", "v": 109}, {"m": "Nov-27", "y": "2027", "v": 71}, {"m": "Dec-27", "y": "2027", "v": 22}], "mason": [{"m": "Aug-26", "y": "2026", "v": 21}, {"m": "Sep-26", "y": "2026", "v": 26}, {"m": "Oct-26", "y": "2026", "v": 31}, {"m": "Nov-26", "y": "2026", "v": 35}, {"m": "Dec-26", "y": "2026", "v": 67}, {"m": "Jan-27", "y": "2027", "v": 100}, {"m": "Feb-27", "y": "2027", "v": 117}, {"m": "Mar-27", "y": "2027", "v": 200}, {"m": "Apr-27", "y": "2027", "v": 265}, {"m": "May-27", "y": "2027", "v": 361}, {"m": "Jun-27", "y": "2027", "v": 384}, {"m": "Jul-27", "y": "2027", "v": 533}, {"m": "Aug-27", "y": "2027", "v": 637}, {"m": "Sep-27", "y": "2027", "v": 639}, {"m": "Oct-27", "y": "2027", "v": 602}, {"m": "Nov-27", "y": "2027", "v": 457}, {"m": "Dec-27", "y": "2027", "v": 429}, {"m": "Jan-28", "y": "2028", "v": 348}, {"m": "Feb-28", "y": "2028", "v": 300}, {"m": "Mar-28", "y": "2028", "v": 295}, {"m": "Apr-28", "y": "2028", "v": 239}, {"m": "May-28", "y": "2028", "v": 168}, {"m": "Jun-28", "y": "2028", "v": 109}]};
-
-      const MANPOWER_TRADES = [
-        { id: 'all', label: 'All (Overall + 3 Trades)', color: '#38bdf8' },
-        { id: 'overall', label: 'Overall Manpower', color: '#38bdf8' },
-        { id: 'steel_fixer', label: 'Steel Fixer', color: '#eab308' },
-        { id: 'carpenter', label: 'Carpenter', color: '#10b981' },
-        { id: 'mason', label: 'Mason', color: '#f59e0b' }
-      ];
-
-      function getSeriesById(id) {
-        if (id === 'steel_fixer') return MANPOWER_DATA.steel_fixer;
-        if (id === 'carpenter') return MANPOWER_DATA.carpenter;
-        if (id === 'mason') return MANPOWER_DATA.mason;
-        return MANPOWER_DATA.overall;
-      }
-
-      function getPeakInfo(series) {
-        if (!series || !series.length) return { peakVal: 0, peakMonth: '—', sumVal: 0, avgVal: 0, range: '—' };
-        let peakItem = series[0];
-        let sumVal = 0;
-        for (const item of series) {
-          sumVal += item.v;
-          if (item.v > peakItem.v) peakItem = item;
-        }
-        return {
-          peakVal: peakItem.v,
-          peakMonth: peakItem.m,
-          sumVal,
-          avgVal: sumVal / series.length,
-          range: `${series[0].m} → ${series[series.length - 1].m}`
-        };
-      }
-
-      function renderManpowerHistogramSvg(tradeView, yearFilter) {
-        const W = 900;
-        const H = 320;
-        const padL = 56;
-        const padR = 24;
-        const padT = 28;
-        const padB = 48;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
-
-        const filterYear = (arr) => yearFilter === 'ALL' ? arr : arr.filter(d => d.y === yearFilter);
-
-        if (tradeView === 'all') {
-          const visibleMonths = yearFilter === 'ALL'
-            ? MANPOWER_DATA.overall.map(d => d.m)
-            : MANPOWER_DATA.overall.filter(d => d.y === yearFilter).map(d => d.m);
-
-          const mapVal = (arr, m) => {
-            const found = arr.find(x => x.m === m);
-            return found ? found.v : 0;
-          };
-
-          const rows = visibleMonths.map(m => ({
-            m,
-            overall: mapVal(MANPOWER_DATA.overall, m),
-            sf: mapVal(MANPOWER_DATA.steel_fixer, m),
-            cp: mapVal(MANPOWER_DATA.carpenter, m),
-            ms: mapVal(MANPOWER_DATA.mason, m)
-          }));
-
-          const maxY = Math.max(4000, ...rows.map(r => r.overall));
-          const yStep = Math.ceil((maxY * 1.1) / 4 / 100) * 100;
-          const yMax = yStep * 4;
-          const count = Math.max(rows.length, 1);
-          const groupW = plotW / count;
-          const barW = Math.max(Math.min(groupW * 0.21, 9), 3);
-
-          let gridSvg = '';
-          for (let i = 0; i <= 4; i++) {
-            const val = yStep * i;
-            const y = padT + plotH * (1 - val / yMax);
-            gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />`;
-            gridSvg += `<text x="${padL - 8}" y="${(y + 3).toFixed(1)}" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="end">${val.toLocaleString()}</text>`;
-          }
-
-          let barsSvg = '';
-          rows.forEach((r, idx) => {
-            const gx = padL + groupW * idx;
-            const cx = gx + groupW * 0.5;
-            const seriesBars = [
-              { val: r.overall, col: '#38bdf8', name: 'Overall' },
-              { val: r.sf, col: '#eab308', name: 'Steel Fixer' },
-              { val: r.cp, col: '#10b981', name: 'Carpenter' },
-              { val: r.ms, col: '#f59e0b', name: 'Mason' }
-            ];
-            const totalBarsW = barW * 4 + 3;
-            const startX = cx - totalBarsW / 2;
-
-            seriesBars.forEach((b, bIdx) => {
-              const bh = (b.val / yMax) * plotH;
-              const by = padT + plotH - bh;
-              barsSvg += `<rect x="${(startX + bIdx * (barW + 1)).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, b.val > 0 ? 1.5 : 0).toFixed(1)}" rx="1.5" fill="${b.col}" opacity="0.9"><title>${r.m} — ${b.name}: ${b.val.toLocaleString()}</title></rect>`;
-            });
-
-            if (idx === 0 || idx === rows.length - 1 || idx % Math.max(Math.floor(count / 12), 1) === 0) {
-              barsSvg += `<text x="${cx.toFixed(1)}" y="${(H - padB + 16).toFixed(1)}" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" transform="rotate(-25 ${cx.toFixed(1)} ${(H - padB + 16).toFixed(1)})">${r.m}</text>`;
-            }
-          });
-
-          return `
-            <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:740px;height:320px;" role="img" aria-label="Overall Manpower & Top 3 Trades Histogram">
-              <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
-              ${gridSvg}
-              ${barsSvg}
-              <text x="${padL}" y="14" fill="#cbd5e1" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">Monthly Headcount (Overall + Steel Fixer + Carpenter + Mason)</text>
-              <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Keturah Resort Rev-09 Manpower Histogram (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
-            </svg>
-          `;
-        }
-
-        const rows = filterYear(getSeriesById(tradeView));
-        const meta = MANPOWER_TRADES.find(t => t.id === tradeView) || MANPOWER_TRADES[1];
-        const peakVal = Math.max(10, ...rows.map(d => d.v));
-        const yStep = Math.ceil((peakVal * 1.15) / 4 / 25) * 25;
-        const yMax = Math.max(yStep * 4, 20);
-        const count = Math.max(rows.length, 1);
-        const stepX = plotW / count;
-        const barW = Math.max(Math.min(stepX * 0.56, 24), 8);
-
-        let gridSvg = '';
-        for (let i = 0; i <= 4; i++) {
-          const val = yStep * i;
-          const y = padT + plotH * (1 - val / yMax);
-          gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />`;
-          gridSvg += `<text x="${padL - 8}" y="${(y + 3).toFixed(1)}" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="end">${val.toLocaleString()}</text>`;
-        }
-
-        let barsSvg = '';
-        rows.forEach((d, idx) => {
-          const cx = padL + stepX * (idx + 0.5);
-          const bh = (d.v / yMax) * plotH;
-          const by = padT + plotH - bh;
-          const isPeak = d.v === Math.max(...rows.map(x => x.v));
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, 1.5).toFixed(1)}" rx="2.5" fill="${isPeak ? '#fef08a' : meta.color}" stroke="${meta.color}" stroke-width="0.9"><title>${d.m} — ${meta.label}: ${d.v.toLocaleString()}</title></rect>`;
-          barsSvg += `<text x="${cx.toFixed(1)}" y="${(by - 5).toFixed(1)}" fill="#f8fafc" font-size="8.5" font-family="ui-monospace, monospace" text-anchor="middle">${d.v.toLocaleString()}</text>`;
-          barsSvg += `<text x="${cx.toFixed(1)}" y="${(H - padB + 16).toFixed(1)}" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" transform="rotate(-25 ${cx.toFixed(1)} ${(H - padB + 16).toFixed(1)})">${d.m}</text>`;
-        });
-
-        return `
-          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:720px;height:320px;" role="img" aria-label="${meta.label} Histogram">
-            <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
-            ${gridSvg}
-            ${barsSvg}
-            <text x="${padL}" y="14" fill="${meta.color}" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">${meta.label} — Monthly Histogram</text>
-            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Active Window (${rows[0] ? rows[0].m : ''} → ${rows[rows.length - 1] ? rows[rows.length - 1].m : ''})</text>
-          </svg>
-        `;
-      }
-
-      function renderManpowerSubTab() {
-        const tradeView = state.manpowerTradeView || 'all';
-        const yearFilter = state.manpowerYearFilter || 'ALL';
-
-        const ovPeak = getPeakInfo(MANPOWER_DATA.overall);
-        const sfPeak = getPeakInfo(MANPOWER_DATA.steel_fixer);
-        const cpPeak = getPeakInfo(MANPOWER_DATA.carpenter);
-        const msPeak = getPeakInfo(MANPOWER_DATA.mason);
-
-        const monthsSet = new Set();
-        const orderMonths = [];
-        [MANPOWER_DATA.overall, MANPOWER_DATA.steel_fixer, MANPOWER_DATA.carpenter, MANPOWER_DATA.mason].forEach(arr => {
-          arr.forEach(item => {
-            if (!monthsSet.has(item.m) && (yearFilter === 'ALL' || item.y === yearFilter)) {
-              monthsSet.add(item.m);
-              orderMonths.push(item.m);
-            }
-          });
-        });
-
-        const lookup = (arr, m) => {
-          const found = arr.find(x => x.m === m);
-          return found ? found.v : 0;
-        };
-
-        return `
-          <div class="section-stack" id="resManpowerPanel">
-            <div class="entity-header" style="align-items:center;">
-              <div>
-                <div class="sub-card-tag">MANPOWER HISTOGRAM · OVERALL &amp; TOP 3 TRADES (REV-09)</div>
-                <h3 class="sub-card-title" style="margin-bottom:2px;">Overall Manpower, Steel Fixer, Carpenter &amp; Mason</h3>
-                <p class="sub-card-body">Dynamic histogram and monthly schedule focused strictly on Overall Manpower and the top 3 trades (Steel Fixer, Carpenter, Mason).</p>
-              </div>
-              <div class="meta-chips-row" style="margin-top:0;">
-                ${['ALL', '2026', '2027', '2028', '2029'].map(yr => `
-                  <button type="button" class="pill-btn ${yearFilter === yr ? 'active' : ''}" data-mp-year="${yr}">${yr === 'ALL' ? 'All Years' : yr}</button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="res-split-tabs" role="tablist" aria-label="Manpower Trade Filter">
-              ${MANPOWER_TRADES.map(t => {
-                const isAct = tradeView === t.id;
-                return `
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="${isAct}"
-                    class="res-split-btn ${isAct ? 'active' : ''}"
-                    data-mp-trade="${t.id}"
-                  >
-                    <span style="width:8px;height:8px;border-radius:999px;background:${t.color};display:inline-block;"></span>
-                    <span>${t.label}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="grid-4">
-              <div class="kpi-card">
-                <div class="kpi-label" style="color:#38bdf8;">Overall Manpower Peak</div>
-                <div class="kpi-value" style="color:#38bdf8;">${ovPeak.peakVal.toLocaleString()}</div>
-                <div class="kpi-sub">Peak: ${ovPeak.peakMonth} · Cum: ${ovPeak.sumVal.toLocaleString()}</div>
-              </div>
-              <div class="kpi-card gold-border">
-                <div class="kpi-label" style="color:#eab308;">Steel Fixer Peak</div>
-                <div class="kpi-value" style="color:#eab308;">${sfPeak.peakVal.toLocaleString()}</div>
-                <div class="kpi-sub">Peak: ${sfPeak.peakMonth} · Cum: ${sfPeak.sumVal.toLocaleString()}</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label" style="color:#10b981;">Carpenter Peak</div>
-                <div class="kpi-value" style="color:#10b981;">${cpPeak.peakVal.toLocaleString()}</div>
-                <div class="kpi-sub">Peak: ${cpPeak.peakMonth} · Cum: ${cpPeak.sumVal.toLocaleString()}</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label" style="color:#f59e0b;">Mason Peak</div>
-                <div class="kpi-value" style="color:#f59e0b;">${msPeak.peakVal.toLocaleString()}</div>
-                <div class="kpi-sub">Peak: ${msPeak.peakMonth} · Cum: ${msPeak.sumVal.toLocaleString()}</div>
-              </div>
-            </div>
-
-            <div class="sub-card">
-              <div class="entity-header" style="align-items:center;">
-                <div>
-                  <div class="sub-card-tag">MANPOWER HISTOGRAM CHART</div>
-                  <h4 class="sub-card-title" style="margin-bottom:0;">Monthly Manpower Histogram</h4>
-                </div>
-                <div class="meta-chips-row" style="margin-top:0;">
-                  <span class="meta-chip" style="background:rgba(56,189,248,0.14);color:#7dd3fc;">■ Overall</span>
-                  <span class="meta-chip gold">■ Steel Fixer</span>
-                  <span class="meta-chip emerald">■ Carpenter</span>
-                  <span class="meta-chip amber">■ Mason</span>
-                </div>
-              </div>
-              <div class="chart-stage-box">
-                ${renderManpowerHistogramSvg(tradeView, yearFilter)}
-              </div>
-            </div>
-
-            <div class="sub-card">
-              <div class="entity-header" style="align-items:center;">
-                <div>
-                  <div class="sub-card-tag">MONTHLY MANPOWER SCHEDULE</div>
-                  <h4 class="sub-card-title" style="margin-bottom:0;">Overall Manpower &amp; Top 3 Trades (${orderMonths.length} Periods Shown)</h4>
-                </div>
-                <span class="meta-chip">Headcount / Month</span>
-              </div>
-              <div class="baseline-table-wrap" style="max-height:420px;overflow-y:auto;">
-                <table class="baseline-table">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Month</th>
-                      <th style="text-align:right;">Overall Manpower</th>
-                      <th style="text-align:right;">Steel Fixer</th>
-                      <th style="text-align:right;">Carpenter</th>
-                      <th style="text-align:right;">Mason</th>
-                      <th style="text-align:right;">Top 3 Sum</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${orderMonths.map((m, idx) => {
-                      const ov = lookup(MANPOWER_DATA.overall, m);
-                      const sf = lookup(MANPOWER_DATA.steel_fixer, m);
-                      const cp = lookup(MANPOWER_DATA.carpenter, m);
-                      const ms = lookup(MANPOWER_DATA.mason, m);
-                      const top3 = sf + cp + ms;
-                      const isOvPeak = m === ovPeak.peakMonth;
-                      return `
-                        <tr style="${isOvPeak ? 'background:rgba(56,189,248,0.08);' : ''}">
-                          <td>${String(idx + 1).padStart(2, '0')}</td>
-                          <td style="color:#f8fafc;font-weight:700;">${m}${isOvPeak ? ' ★ PEAK' : ''}</td>
-                          <td style="text-align:right;color:#38bdf8;font-weight:700;">${ov ? ov.toLocaleString() : '—'}</td>
-                          <td style="text-align:right;color:#eab308;font-weight:700;">${sf ? sf.toLocaleString() : '—'}</td>
-                          <td style="text-align:right;color:#10b981;font-weight:700;">${cp ? cp.toLocaleString() : '—'}</td>
-                          <td style="text-align:right;color:#f59e0b;font-weight:700;">${ms ? ms.toLocaleString() : '—'}</td>
-                          <td style="text-align:right;color:#e2e8f0;font-weight:700;">${top3 ? top3.toLocaleString() : '—'}</td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-
-      const COST_SCURVE_DATA = [{"index": 0, "month_iso": "2026-03-01", "month_label": "Mar-2026", "month_short": "Mar 26", "year": "2026", "monthly_cost": 10631907.4, "cum_cost": 10631907.4, "monthly_pct": 0.3767, "cum_pct": 0.3767}, {"index": 1, "month_iso": "2026-04-01", "month_label": "Apr-2026", "month_short": "Apr 26", "year": "2026", "monthly_cost": 25368891.72, "cum_cost": 36000799.12, "monthly_pct": 0.8989, "cum_pct": 1.2757}, {"index": 2, "month_iso": "2026-05-01", "month_label": "May-2026", "month_short": "May 26", "year": "2026", "monthly_cost": 16099083.69, "cum_cost": 52099882.81, "monthly_pct": 0.5705, "cum_pct": 1.8461}, {"index": 3, "month_iso": "2026-06-01", "month_label": "Jun-2026", "month_short": "Jun 26", "year": "2026", "monthly_cost": 10770978.47, "cum_cost": 62870861.29, "monthly_pct": 0.3817, "cum_pct": 2.2278}, {"index": 4, "month_iso": "2026-07-01", "month_label": "Jul-2026", "month_short": "Jul 26", "year": "2026", "monthly_cost": 17088507.18, "cum_cost": 79959368.46, "monthly_pct": 0.6055, "cum_pct": 2.8333}, {"index": 5, "month_iso": "2026-08-01", "month_label": "Aug-2026", "month_short": "Aug 26", "year": "2026", "monthly_cost": 17794161.07, "cum_cost": 97753529.54, "monthly_pct": 0.6305, "cum_pct": 3.4639}, {"index": 6, "month_iso": "2026-09-01", "month_label": "Sep-2026", "month_short": "Sep 26", "year": "2026", "monthly_cost": 21392978.13, "cum_cost": 119146507.66, "monthly_pct": 0.7581, "cum_pct": 4.2219}, {"index": 7, "month_iso": "2026-10-01", "month_label": "Oct-2026", "month_short": "Oct 26", "year": "2026", "monthly_cost": 32175803.5, "cum_cost": 151322311.16, "monthly_pct": 1.1401, "cum_pct": 5.3621}, {"index": 8, "month_iso": "2026-11-01", "month_label": "Nov-2026", "month_short": "Nov 26", "year": "2026", "monthly_cost": 38864629.34, "cum_cost": 190186940.5, "monthly_pct": 1.3772, "cum_pct": 6.7392}, {"index": 9, "month_iso": "2026-12-01", "month_label": "Dec-2026", "month_short": "Dec 26", "year": "2026", "monthly_cost": 42329459.91, "cum_cost": 232516400.41, "monthly_pct": 1.4999, "cum_pct": 8.2392}, {"index": 10, "month_iso": "2027-01-01", "month_label": "Jan-2027", "month_short": "Jan 27", "year": "2027", "monthly_cost": 58072344.15, "cum_cost": 290588744.55, "monthly_pct": 2.0578, "cum_pct": 10.2969}, {"index": 11, "month_iso": "2027-02-01", "month_label": "Feb-2027", "month_short": "Feb 27", "year": "2027", "monthly_cost": 65127964.43, "cum_cost": 355716708.98, "monthly_pct": 2.3078, "cum_pct": 12.6047}, {"index": 12, "month_iso": "2027-03-01", "month_label": "Mar-2027", "month_short": "Mar 27", "year": "2027", "monthly_cost": 73787030.08, "cum_cost": 429503739.06, "monthly_pct": 2.6146, "cum_pct": 15.2194}, {"index": 13, "month_iso": "2027-04-01", "month_label": "Apr-2027", "month_short": "Apr 27", "year": "2027", "monthly_cost": 81919019.12, "cum_cost": 511422758.18, "monthly_pct": 2.9028, "cum_pct": 18.1221}, {"index": 14, "month_iso": "2027-05-01", "month_label": "May-2027", "month_short": "May 27", "year": "2027", "monthly_cost": 82099095.66, "cum_cost": 593521853.84, "monthly_pct": 2.9092, "cum_pct": 21.0313}, {"index": 15, "month_iso": "2027-06-01", "month_label": "Jun-2027", "month_short": "Jun 27", "year": "2027", "monthly_cost": 92473389.35, "cum_cost": 685995243.19, "monthly_pct": 3.2768, "cum_pct": 24.3081}, {"index": 16, "month_iso": "2027-07-01", "month_label": "Jul-2027", "month_short": "Jul 27", "year": "2027", "monthly_cost": 98979363.5, "cum_cost": 784974606.69, "monthly_pct": 3.5073, "cum_pct": 27.8154}, {"index": 17, "month_iso": "2027-08-01", "month_label": "Aug-2027", "month_short": "Aug 27", "year": "2027", "monthly_cost": 101049439.61, "cum_cost": 886024046.31, "monthly_pct": 3.5807, "cum_pct": 31.396}, {"index": 18, "month_iso": "2027-09-01", "month_label": "Sep-2027", "month_short": "Sep 27", "year": "2027", "monthly_cost": 105652155.27, "cum_cost": 991676201.57, "monthly_pct": 3.7438, "cum_pct": 35.1398}, {"index": 19, "month_iso": "2027-10-01", "month_label": "Oct-2027", "month_short": "Oct 27", "year": "2027", "monthly_cost": 122853426.32, "cum_cost": 1114529627.89, "monthly_pct": 4.3533, "cum_pct": 39.4931}, {"index": 20, "month_iso": "2027-11-01", "month_label": "Nov-2027", "month_short": "Nov 27", "year": "2027", "monthly_cost": 130628328.73, "cum_cost": 1245157956.62, "monthly_pct": 4.6288, "cum_pct": 44.1219}, {"index": 21, "month_iso": "2027-12-01", "month_label": "Dec-2027", "month_short": "Dec 27", "year": "2027", "monthly_cost": 141605178.38, "cum_cost": 1386763135.0, "monthly_pct": 5.0177, "cum_pct": 49.1396}, {"index": 22, "month_iso": "2028-01-01", "month_label": "Jan-2028", "month_short": "Jan 28", "year": "2028", "monthly_cost": 167184633.92, "cum_cost": 1553947768.92, "monthly_pct": 5.9241, "cum_pct": 55.0637}, {"index": 23, "month_iso": "2028-02-01", "month_label": "Feb-2028", "month_short": "Feb 28", "year": "2028", "monthly_cost": 169208368.27, "cum_cost": 1723156137.19, "monthly_pct": 5.9959, "cum_pct": 61.0596}, {"index": 24, "month_iso": "2028-03-01", "month_label": "Mar-2028", "month_short": "Mar 28", "year": "2028", "monthly_cost": 215973051.61, "cum_cost": 1939129188.81, "monthly_pct": 7.653, "cum_pct": 68.7125}, {"index": 25, "month_iso": "2028-04-01", "month_label": "Apr-2028", "month_short": "Apr 28", "year": "2028", "monthly_cost": 202759165.85, "cum_cost": 2141888354.66, "monthly_pct": 7.1847, "cum_pct": 75.8973}, {"index": 26, "month_iso": "2028-05-01", "month_label": "May-2028", "month_short": "May 28", "year": "2028", "monthly_cost": 179192760.84, "cum_cost": 2321081115.5, "monthly_pct": 6.3496, "cum_pct": 82.2469}, {"index": 27, "month_iso": "2028-06-01", "month_label": "Jun-2028", "month_short": "Jun 28", "year": "2028", "monthly_cost": 163085822.13, "cum_cost": 2484166937.62, "monthly_pct": 5.7789, "cum_pct": 88.0258}, {"index": 28, "month_iso": "2028-07-01", "month_label": "Jul-2028", "month_short": "Jul 28", "year": "2028", "monthly_cost": 139296486.26, "cum_cost": 2623463423.88, "monthly_pct": 4.9359, "cum_pct": 92.9618}, {"index": 29, "month_iso": "2028-08-01", "month_label": "Aug-2028", "month_short": "Aug 28", "year": "2028", "monthly_cost": 92307932.97, "cum_cost": 2715771356.85, "monthly_pct": 3.2709, "cum_pct": 96.2327}, {"index": 30, "month_iso": "2028-09-01", "month_label": "Sep-2028", "month_short": "Sep 28", "year": "2028", "monthly_cost": 44862078.94, "cum_cost": 2760633435.79, "monthly_pct": 1.5897, "cum_pct": 97.8223}, {"index": 31, "month_iso": "2028-10-01", "month_label": "Oct-2028", "month_short": "Oct 28", "year": "2028", "monthly_cost": 19293378.97, "cum_cost": 2779926814.76, "monthly_pct": 0.6837, "cum_pct": 98.506}, {"index": 32, "month_iso": "2028-11-01", "month_label": "Nov-2028", "month_short": "Nov 28", "year": "2028", "monthly_cost": 15368102.79, "cum_cost": 2795294917.55, "monthly_pct": 0.5446, "cum_pct": 99.0506}, {"index": 33, "month_iso": "2028-12-01", "month_label": "Dec-2028", "month_short": "Dec 28", "year": "2028", "monthly_cost": 7412862.13, "cum_cost": 2802707779.67, "monthly_pct": 0.2627, "cum_pct": 99.3132}, {"index": 34, "month_iso": "2029-01-01", "month_label": "Jan-2029", "month_short": "Jan 29", "year": "2029", "monthly_cost": 4755586.9, "cum_cost": 2807463366.57, "monthly_pct": 0.1685, "cum_pct": 99.4817}, {"index": 35, "month_iso": "2029-02-01", "month_label": "Feb-2029", "month_short": "Feb 29", "year": "2029", "monthly_cost": 8906719.27, "cum_cost": 2816370085.85, "monthly_pct": 0.3156, "cum_pct": 99.7974}, {"index": 36, "month_iso": "2029-03-01", "month_label": "Mar-2029", "month_short": "Mar 29", "year": "2029", "monthly_cost": 5718774.25, "cum_cost": 2822088860.09, "monthly_pct": 0.2026, "cum_pct": 100.0}];
-      const COST_SUMMARY = {
-        totalCost: 2822088860.09,
-        numMonths: 37,
-        startMonth: 'Mar-2026',
-        endMonth: 'Mar-2029',
-        peakMonth: 'Mar-2028',
-        peakCost: 215973051.61,
-        peakPct: 7.653,
-        avgCost: 76272671.89
-      };
-
-      function fmtAed(val) {
-        return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-
-      function fmtAedShort(val) {
-        const n = Number(val || 0);
-        if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + 'B';
-        if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';
-        if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1) + 'K';
-        return n.toFixed(0);
-      }
-
-      function renderCostScurveSvg(rows) {
-        const dataRows = Array.isArray(rows) && rows.length ? rows : COST_SCURVE_DATA;
-        const W = 880;
-        const H = 310;
-        const padL = 68;
-        const padR = 62;
-        const padT = 26;
-        const padB = 46;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
-
-        const maxMonthly = Math.max(...dataRows.map(d => d.monthly_cost), 1);
-        const yMaxBar = Math.ceil((maxMonthly * 1.18) / 25000000) * 25000000;
-        const count = dataRows.length;
-        const stepX = plotW / Math.max(count, 1);
-        const barW = Math.max(Math.min(stepX * 0.62, 22), 6);
-
-        let gridSvg = '';
-        for (let i = 0; i <= 4; i++) {
-          const frac = i / 4;
-          const y = padT + plotH * (1 - frac);
-          const barVal = (yMaxBar * frac) / 1e6;
-          const pctVal = (frac * 100).toFixed(0) + '%';
-          gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />`;
-          gridSvg += `<text x="${padL - 8}" y="${(y + 3).toFixed(1)}" fill="#eab308" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="end">${barVal.toFixed(0)}M</text>`;
-          gridSvg += `<text x="${W - padR + 8}" y="${(y + 3).toFixed(1)}" fill="#10b981" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="start">${pctVal}</text>`;
-        }
-
-        let barsSvg = '';
-        let pts = [];
-        let areaPts = [];
-
-        dataRows.forEach((d, idx) => {
-          const cx = padL + stepX * (idx + 0.5);
-          const bh = (d.monthly_cost / yMaxBar) * plotH;
-          const by = padT + plotH - bh;
-          const isPeak = d.month_label === COST_SUMMARY.peakMonth;
-          const fillCol = isPeak ? '#eab308' : 'rgba(56, 189, 248, 0.34)';
-          const strokeCol = isPeak ? '#fef08a' : '#38bdf8';
-
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, 1).toFixed(1)}" rx="2" fill="${fillCol}" stroke="${strokeCol}" stroke-width="0.8"><title>${d.month_label}: Monthly AED ${fmtAed(d.monthly_cost)} (${d.monthly_pct.toFixed(2)}%) | Cum: ${d.cum_pct.toFixed(2)}%</title></rect>`;
-
-          if (idx === 0 || idx === dataRows.length - 1 || idx % Math.max(Math.floor(count / 10), 1) === 0) {
-            barsSvg += `<text x="${cx.toFixed(1)}" y="${(H - padB + 16).toFixed(1)}" fill="#94a3b8" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" transform="rotate(-25 ${cx.toFixed(1)} ${(H - padB + 16).toFixed(1)})">${d.month_short}</text>`;
-          }
-
-          const sy = padT + plotH - (d.cum_pct / 100) * plotH;
-          pts.push(`${cx.toFixed(1)},${sy.toFixed(1)}`);
-          areaPts.push(`${cx.toFixed(1)},${sy.toFixed(1)}`);
-        });
-
-        const firstX = (padL + stepX * 0.5).toFixed(1);
-        const lastX = (padL + stepX * (count - 0.5)).toFixed(1);
-        const baseY = (padT + plotH).toFixed(1);
-        const areaD = `M ${firstX},${baseY} L ${areaPts.join(' L ')} L ${lastX},${baseY} Z`;
-        const lineD = `M ${pts.join(' L ')}`;
-
-        let dotsSvg = '';
-        dataRows.forEach((d, idx) => {
-          const cx = padL + stepX * (idx + 0.5);
-          const sy = padT + plotH - (d.cum_pct / 100) * plotH;
-          dotsSvg += `<circle cx="${cx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.6" fill="#10b981" stroke="#064e3b" stroke-width="0.9"><title>${d.month_label}: Cum Cost AED ${fmtAed(d.cum_cost)} (${d.cum_pct.toFixed(2)}%)</title></circle>`;
-        });
-
-        return `
-          <svg class="scurve-svg" viewBox="0 0 ${W} ${H}" style="min-width:720px;height:310px;" role="img" aria-label="Keturah Resort Cost S-Curve & Monthly Cash Flow">
-            <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#080e1a" stroke="rgba(148,163,184,0.18)" stroke-width="1" rx="6" />
-            ${gridSvg}
-            ${barsSvg}
-            <path d="${areaD}" fill="rgba(16, 185, 129, 0.10)" />
-            <path d="${lineD}" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
-            ${dotsSvg}
-            <text x="${padL}" y="14" fill="#eab308" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">Monthly Cost (AED M)</text>
-            <text x="${W - padR}" y="14" fill="#10b981" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="end">Cumulative S-Curve (%)</text>
-            <text x="${W / 2}" y="${H - 4}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="middle">Keturah Resort Rev-09 Timeline (${dataRows[0].month_label} → ${dataRows[dataRows.length - 1].month_label})</text>
-          </svg>
-        `;
-      }
-
-      function renderCostSubTab() {
-        const yearFilter = state.costYearFilter || 'ALL';
-        const filteredRows = yearFilter === 'ALL'
-          ? COST_SCURVE_DATA
-          : COST_SCURVE_DATA.filter(r => r.year === yearFilter);
-
-        return `
-          <div class="section-stack" id="resCostPanel">
-            <div class="entity-header" style="align-items:center;">
-              <div>
-                <div class="sub-card-tag gold">COST LOADING · CASH FLOW &amp; S-CURVE (REV-09)</div>
-                <h3 class="sub-card-title" style="margin-bottom:2px;">Keturah Resort Cost S-Curve &amp; Monthly Cash Flow</h3>
-                <p class="sub-card-body">Integrated budgeted cost loading across 37 months (Mar-2026 to Mar-2029) linked to the approved Rev-09 baseline.</p>
-              </div>
-              <div class="meta-chips-row" style="margin-top:0;">
-                ${['ALL', '2026', '2027', '2028', '2029'].map(yr => `
-                  <button type="button" class="pill-btn ${yearFilter === yr ? 'active' : ''}" data-cost-year="${yr}">${yr === 'ALL' ? 'All (37M)' : yr}</button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="grid-4">
-              <div class="kpi-card gold-border">
-                <div class="kpi-label">Total Budgeted Cost</div>
-                <div class="kpi-value" style="color:#eab308;">${fmtAedShort(COST_SUMMARY.totalCost)} <span style="font-size:11px;color:#cbd5e1;">AED</span></div>
-                <div class="kpi-sub">Exact: ${fmtAed(COST_SUMMARY.totalCost)}</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Peak Monthly Cash Flow</div>
-                <div class="kpi-value" style="color:#38bdf8;">${fmtAedShort(COST_SUMMARY.peakCost)} <span style="font-size:11px;color:#cbd5e1;">AED</span></div>
-                <div class="kpi-sub">${COST_SUMMARY.peakMonth} (${COST_SUMMARY.peakPct.toFixed(2)}% of budget)</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Avg Monthly Burn</div>
-                <div class="kpi-value" style="color:#10b981;">${fmtAedShort(COST_SUMMARY.avgCost)} <span style="font-size:11px;color:#cbd5e1;">AED/mo</span></div>
-                <div class="kpi-sub">Across ${COST_SUMMARY.numMonths} months (${COST_SUMMARY.startMonth} – ${COST_SUMMARY.endMonth})</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Cumulative Completion</div>
-                <div class="kpi-value" style="color:#fef08a;">100.00%</div>
-                <div class="kpi-sub">Reached at ${COST_SUMMARY.endMonth} (TOC)</div>
-              </div>
-            </div>
-
-            <div class="sub-card" style="border-color:var(--accent-gold-border);">
-              <div class="entity-header" style="align-items:center;">
-                <div>
-                  <div class="sub-card-tag gold">S-CURVE &amp; MONTHLY HISTOGRAM</div>
-                  <h4 class="sub-card-title" style="margin-bottom:0;">Budgeted Monthly Cost vs. Cumulative S-Curve (%)</h4>
-                </div>
-                <div class="meta-chips-row" style="margin-top:0;">
-                  <span class="meta-chip" style="background:rgba(56,189,248,0.14);color:#7dd3fc;">■ Monthly Cost</span>
-                  <span class="meta-chip gold">■ Peak (${COST_SUMMARY.peakMonth})</span>
-                  <span class="meta-chip emerald">― Cumulative %</span>
-                </div>
-              </div>
-              <div class="chart-stage-box">
-                ${renderCostScurveSvg(filteredRows)}
-              </div>
-            </div>
-
-            <div class="sub-card">
-              <div class="entity-header" style="align-items:center;">
-                <div>
-                  <div class="sub-card-tag">MONTHLY CASH FLOW &amp; S-CURVE SCHEDULE</div>
-                  <h4 class="sub-card-title" style="margin-bottom:0;">Period Breakdown (${filteredRows.length} Periods Shown)</h4>
-                </div>
-                <span class="meta-chip">Currency: AED</span>
-              </div>
-              <div class="baseline-table-wrap" style="max-height:420px;overflow-y:auto;">
-                <table class="baseline-table">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Period</th>
-                      <th style="text-align:right;">Monthly Cost (AED)</th>
-                      <th style="text-align:right;">Monthly %</th>
-                      <th style="text-align:right;">Cumulative Cost (AED)</th>
-                      <th style="text-align:right;">Cum. S-Curve %</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${filteredRows.map((r, idx) => {
-                      const isPeak = r.month_label === COST_SUMMARY.peakMonth;
-                      return `
-                        <tr style="${isPeak ? 'background:rgba(234,179,8,0.08);' : ''}">
-                          <td>${String(idx + 1).padStart(2, '0')}</td>
-                          <td style="color:${isPeak ? '#fef08a' : '#f8fafc'};font-weight:700;">${r.month_label}${isPeak ? ' ★ PEAK' : ''}</td>
-                          <td style="text-align:right;color:#38bdf8;font-weight:700;">${fmtAed(r.monthly_cost)}</td>
-                          <td style="text-align:right;color:#cbd5e1;">${r.monthly_pct.toFixed(2)}%</td>
-                          <td style="text-align:right;color:#eab308;font-weight:700;">${fmtAed(r.cum_cost)}</td>
-                          <td style="text-align:right;color:#10b981;font-weight:800;">${r.cum_pct.toFixed(2)}%</td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
       function renderBaselineResourceLoadingSubTab() {
-        const activeRes = state.resourceLoadingTab;
-        const panelHtml = activeRes === 'cost' ? renderCostSubTab() : renderManpowerSubTab();
-
         return `
-          <div class="section-stack" id="resourceLoadingRoot">
+          <div class="section-stack">
             <div>
               <h2 class="section-heading">Resource Loading</h2>
-              <p class="section-subtitle">Split into two tabs: <strong>Manpower</strong> and <strong>Cost</strong> (including the <strong>Cost S-Curve</strong> view).</p>
+              <p class="section-subtitle">Structured ready-to-populate shells for resource-loaded baseline data across manpower, equipment, and cost/value profiles.</p>
             </div>
 
-            <div class="res-split-tabs" role="tablist" aria-label="Resource Loading Tabs">
-              ${RESOURCE_LOADING_TABS.map((t) => {
-                const isActive = activeRes === t.id;
-                const extraCls = t.id === 'cost' ? 'cost-tab' : '';
-                return `
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="${isActive}"
-                    class="res-split-btn ${extraCls} ${isActive ? 'active' : ''}"
-                    data-res-tab="${t.id}"
-                  >
-                    <span>${t.label}</span>
-                  </button>
-                `;
-              }).join('')}
+            <div class="baseline-grid-3">
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">MANPOWER LOADING</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Trade &amp; Craft Histogram</h3>
+                <p class="sub-card-body">Peak and cumulative planned man-hours / headcount across construction phases.</p>
+                <div class="shell-slot-placeholder">[ Awaiting manpower figures ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">EQUIPMENT LOADING</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Plant &amp; Machinery Profile</h3>
+                <p class="sub-card-body">Cranes, earthworks/heavy plant, and specialized equipment allocation over time.</p>
+                <div class="shell-slot-placeholder">[ Awaiting equipment figures ]</div>
+              </article>
+
+              <article class="shell-slot-card">
+                <div class="shell-slot-top">
+                  <div class="sub-card-tag">COST &amp; VALUE S-CURVE</div>
+                  <span class="shell-slot-badge">READY FOR ENTRY</span>
+                </div>
+                <h3 class="sub-card-title">Planned Budget &amp; Cash Flow</h3>
+                <p class="sub-card-body">Monthly and cumulative baseline cost/value curve and commercial distribution.</p>
+                <div class="shell-slot-placeholder">[ Awaiting cost / S-curve figures ]</div>
+              </article>
             </div>
 
-            <div id="resourceLoadingActiveBody">
-              ${panelHtml}
+            <div class="sub-card">
+              <div class="sub-card-tag">RESOURCE BREAKDOWN SHELL</div>
+              <h3 class="sub-card-title">WBS / Trade Resource Allocation</h3>
+              <div class="baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead>
+                    <tr>
+                      <th>WBS / Trade</th>
+                      <th>Resource Type</th>
+                      <th>Baseline Units / Cost</th>
+                      <th>Peak Period</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>—</td><td>Manpower</td><td>—</td><td>—</td><td>Ready for manual entry</td></tr>
+                    <tr><td>—</td><td>Equipment</td><td>—</td><td>—</td><td>Ready for manual entry</td></tr>
+                    <tr><td>—</td><td>Cost / Value</td><td>—</td><td>—</td><td>Ready for manual entry</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         `;
@@ -2939,7 +2710,7 @@
               <p class="section-subtitle">Structured ready-to-populate shells for Primavera P6 scheduling rules, calendars, constraints, productivity norms, and exclusions.</p>
             </div>
 
-            <div class="grid-3">
+            <div class="baseline-grid-3">
               <article class="shell-slot-card">
                 <div class="shell-slot-top">
                   <div class="sub-card-tag">CALENDARS &amp; P6 RULES</div>
@@ -2996,43 +2767,6 @@
         `;
       }
 
-      function attachResourceLoadingListeners() {
-        const root = document.getElementById('resourceLoadingRoot');
-        if (!root) return;
-        root.querySelectorAll('[data-cost-year]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const yr = btn.getAttribute('data-cost-year');
-            if (!yr) return;
-            state.costYearFilter = yr;
-            renderApprovedBaselineView();
-          });
-        });
-        root.querySelectorAll('[data-res-tab]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const tabId = btn.getAttribute('data-res-tab');
-            if (!tabId) return;
-            state.resourceLoadingTab = tabId;
-            renderApprovedBaselineView();
-          });
-        });
-        root.querySelectorAll('[data-mp-trade]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const tId = btn.getAttribute('data-mp-trade');
-            if (!tId) return;
-            state.manpowerTradeView = tId;
-            renderApprovedBaselineView();
-          });
-        });
-        root.querySelectorAll('[data-mp-year]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const yr = btn.getAttribute('data-mp-year');
-            if (!yr) return;
-            state.manpowerYearFilter = yr;
-            renderApprovedBaselineView();
-          });
-        });
-      }
-
       function renderApprovedBaselineView() {
         workspaceMain.innerHTML = `
           <section class="card card-pad">
@@ -3061,7 +2795,6 @@
         switch (state.baselineSubTab) {
           case 'Resource Loading':
             bodyEl.innerHTML = renderBaselineResourceLoadingSubTab();
-            attachResourceLoadingListeners();
             break;
           case 'Critical Path & Milestones':
             bodyEl.innerHTML = renderBaselineCriticalPathSubTab();
