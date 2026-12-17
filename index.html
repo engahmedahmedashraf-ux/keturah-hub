@@ -405,6 +405,99 @@
       box-shadow: 0 4px 14px -6px rgba(234, 179, 8, 0.45);
     }
 
+    /* Hidden Clarification Drawer / Sub-Panel under Cost Tab */
+    .clarification-toggle-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(22, 34, 59, 0.92), rgba(11, 17, 32, 0.96));
+      border: 1px solid var(--accent-gold-border);
+    }
+
+    .clarification-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid var(--accent-gold-border);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      transition: all 0.16s ease;
+    }
+
+    .clarification-tab-btn:hover {
+      background: rgba(234, 179, 8, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .clarification-tab-btn.open {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.28), rgba(56, 189, 248, 0.18));
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 6px 20px -6px rgba(234, 179, 8, 0.55);
+    }
+
+    .clarification-drawer-panel {
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.98) 0%, rgba(8, 14, 26, 0.99) 100%);
+      border: 1px solid var(--accent-gold-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.85);
+    }
+
+    .clarification-nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      margin-top: 14px;
+    }
+
+    .clar-pill-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .clar-pill-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .clar-pill-btn.active {
+      background: rgba(234, 179, 8, 0.22);
+      border-color: var(--accent-gold-border);
+      color: #fef08a;
+    }
+
+    .formula-box {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border-left: 3px solid var(--accent-gold);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+
     .section-stack { margin-top: 20px; display: flex; flex-direction: column; gap: 18px; }
     .section-heading { margin: 0; font-size: 16px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.01em; }
     .section-subtitle { margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted); }
@@ -582,11 +675,6 @@
       filter: brightness(1.25) drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
     }
 
-    .chart-scrub-hit {
-      cursor: crosshair;
-    }
-
-    /* Glassmorphic Floating Hover Tooltip */
     .chart-glass-tooltip {
       position: fixed;
       z-index: 9999;
@@ -639,31 +727,10 @@
       letter-spacing: 0.04em;
     }
 
-    .tt-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .tt-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 11.5px;
-    }
-
-    .tt-label {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .tt-val {
-      font-family: var(--font-mono);
-      font-weight: 800;
-      color: var(--text-primary);
-      text-align: right;
-    }
+    .tt-grid { display: flex; flex-direction: column; gap: 6px; }
+    .tt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11.5px; }
+    .tt-label { color: var(--text-muted); font-weight: 600; }
+    .tt-val { font-family: var(--font-mono); font-weight: 800; color: var(--text-primary); text-align: right; }
 
     .tt-progress-wrap {
       margin-top: 9px;
@@ -738,6 +805,7 @@
     .kpi-card.gold-border { border-color: var(--accent-gold-border); }
     .kpi-card.violet-border { border-color: var(--accent-violet-border); }
     .kpi-card.sky-border { border-color: var(--accent-sky-border); }
+    .kpi-card.emerald-border { border-color: var(--accent-emerald-border); }
     .kpi-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
     .kpi-value { margin-top: 4px; font-family: var(--font-mono); font-size: 15px; font-weight: 800; color: var(--text-primary); }
     .kpi-sub { margin-top: 2px; font-size: 11px; color: var(--text-dim); }
@@ -1219,6 +1287,103 @@
         { id: 'TC-07', zone: 'Mansions Spine / Utility & Amenity Zone', jib: '65m Jib', start: 'Jun-2026', finish: 'Oct-2027', scope: 'Heavy Mansion Transfer Beams & Amenities' }
       ];
 
+      // Full structured Cost Loading Narrative data from Keturah_Cost_Loading_Narrative.pdf (Rev-09, 06 Dec 2026)
+      const COST_NARRATIVE_DATA = {
+        meta: {
+          title: 'Programme Cost Loading and Planned Cash Flow — Keturah Resort, Dubai',
+          revision: 'Revision 09',
+          basisDate: '06 December 2026',
+          fundedTotal: 'AED 2,822,088,860.09',
+          fundedTotalExact: 2822088860.09,
+          periodsCount: 37,
+          periodSpan: 'Mar 2026 – Mar 2029',
+          peakMonth: 'Mar 2028',
+          peakAmount: 'AED 215,973,051.61',
+          peakShare: '7.65%',
+          cumDec2027: 'AED 1,386,763,135.00 (49.14%)',
+          cumDec2028: '99.31%',
+          final3Months: '~AED 19.38M',
+          reserveFactor: '10.31616224%'
+        },
+        fundingComponents: [
+          { component: 'General requirements', amount: '101,240,000.00', basis: 'Dedicated preliminaries activities' },
+          { component: 'Domestic works excluding preliminaries', amount: '539,369,296.15', basis: 'Priced line and relevant asset' },
+          { component: 'Provisional sums before reserve', amount: '1,977,479,563.95', basis: 'Package value including separately priced attendance' },
+          { component: 'Design development / contingency', amount: '204,000,000.00', basis: 'Proportional to eligible PS value (factor 10.31616224%)' },
+          { component: 'Funded project total (excl. VAT)', amount: '2,822,088,860.09', basis: 'Contract control at source precision' }
+        ],
+        wbsBreakdown: [
+          { wbs: 'Construction', aed: '2,043,560,563.92', share: '72.4130%' },
+          { wbs: 'Procurement', aed: '465,844,258.72', share: '16.5071%' },
+          { wbs: 'Engineering', aed: '141,104,443.00', share: '5.0000%' },
+          { wbs: 'Project Preliminaries', aed: '101,240,000.00', share: '3.5874%' },
+          { wbs: 'Project Closeout & Handover', aed: '70,339,594.44', share: '2.4925%' },
+          { wbs: 'Project milestones', aed: '0.00', share: '0.0000%' },
+          { wbs: 'Total', aed: '2,822,088,860.09', share: '100.0000%' }
+        ],
+        stageRates: [
+          { stage: 'Prequalification', projShare: '1.00%', aed: '28,220,888.60', residualRate: '1.123827%' },
+          { stage: 'Method statements', projShare: '1.00%', aed: '28,220,888.60', residualRate: '1.126282%' },
+          { stage: 'Material submittals', projShare: '1.00%', aed: '28,220,888.60', residualRate: '1.125931%' },
+          { stage: 'Shop drawings', projShare: '2.00%', aed: '56,441,777.20', residualRate: '2.254434%' },
+          { stage: 'Procurement', projShare: '17.00%', aed: '479,755,106.22', residualRate: '12.153677%' },
+          { stage: 'Testing and commissioning', projShare: '1.50%', aed: '42,331,332.90', residualRate: '1.688317%' },
+          { stage: 'Handover and closeout', projShare: '1.00%', aed: '28,220,888.60', residualRate: '1.127685%' },
+          { stage: 'Construction', projShare: '71.912586%', aed: '2,029,437,089.37', residualRate: '79.399847%' },
+          { stage: 'General requirements', projShare: '3.587414%', aed: '101,240,000.00', residualRate: 'Separate Bill 1' }
+        ],
+        workedExample100k: [
+          { bucket: 'Engineering (4 stages combined)', aed: '5,630.47', note: 'Preq (20%), MS (20%), Mat Sub (20%), Shop Dwg (40%) — 70/30 sub/app where split' },
+          { bucket: 'Procurement (residual rate)', aed: '12,153.68', note: '12.153677% standard rate (AED 13.911M carried on physical work → AED 465.844M delivered)' },
+          { bucket: 'Construction (residual rate)', aed: '79,399.85', note: '79.399847% allocated across asset, floor/zone & operation' },
+          { bucket: 'Testing & commissioning', aed: '1,688.32', note: '1.688317% (60% functional, 30% integrated, 10% test records; 66:34 if records absent)' },
+          { bucket: 'Handover and closeout', aed: '1,127.68', note: '1.127685% (20% as-builts, 20% O&M, 10% warranties, 20% snagging, 20% de-snagging, 10% handover)' }
+        ],
+        bill1GeneralReq: [
+          { actId: 'K.GEN.PRE.1020', activity: 'Mobilization / site establishment', share: '27.562920%', aed: '27,904,700.00' },
+          { actId: 'K.GEN.PRE.1010', activity: 'Running cost, progress related', share: '70.655768%', aed: '71,531,900.00' },
+          { actId: 'K.GEN.PRE.1030', activity: 'Demobilization / reinstatement', share: '1.781312%', aed: '1,803,400.00' }
+        ],
+        plot14Weights: [
+          { bldg: 'C02', basis: '22,677,248.33', share6: '13.411813%' },
+          { bldg: 'C03', basis: '22,672,666.83', share6: '13.409103%' },
+          { bldg: 'C04', basis: '19,550,016.23', share6: '11.562300%' },
+          { bldg: 'F', basis: '36,615,876.43', share6: '21.655417%' },
+          { bldg: 'G01', basis: '33,784,167.00', share6: '19.980683%' },
+          { bldg: 'G02', basis: '33,784,167.00', share6: '19.980683%' }
+        ],
+        floorAreas: [
+          { storey: 'Basement 02', area: '3,356.84 m²' },
+          { storey: 'Basement 01', area: '3,191.58 m²' },
+          { storey: 'Ground floor', area: '1,953.00 m² (15.0104% of GF–L07 13,011 m²; 13.8748% incl. roof 14,075.83 m²)' },
+          { storey: 'Level 01', area: '1,627.00 m²' },
+          { storey: 'Level 02', area: '1,294.00 m²' },
+          { storey: 'Levels 03–06', area: '1,627.00 m² each' },
+          { storey: 'Level 07', area: '1,629.00 m²' },
+          { storey: 'Roof', area: '1,064.83 m²' }
+        ],
+        mepSummary: [
+          { stage: 'Prequalification', beforeRes: '1,743,723.19', share: '0.998%', withRes: '1,923,608.50' },
+          { stage: 'Method statements', beforeRes: '1,724,876.16', share: '0.987%', withRes: '1,902,817.18' },
+          { stage: 'Material submittals', beforeRes: '1,727,568.59', share: '0.989%', withRes: '1,905,787.37' },
+          { stage: 'Shop drawings', beforeRes: '3,435,392.67', share: '1.966%', withRes: '3,789,793.35' },
+          { stage: 'Procurement', beforeRes: '132,116,480.37', share: '16.982%', withRes: '32,734,511.65' },
+          { stage: 'Construction', beforeRes: '29,673,359.72', share: '75.611%', withRes: '145,745,830.83' },
+          { stage: 'Testing and commissioning', beforeRes: '2,595,802.88', share: '1.486%', withRes: '2,863,590.11' },
+          { stage: 'Handover and closeout', beforeRes: '1,714,106.42', share: '0.981%', withRes: '1,890,936.42' },
+          { stage: 'Total MEP / ELV Schedule', beforeRes: '174,731,310.00', share: '100.000%', withRes: '192,756,875.42' }
+        ],
+        mepSystems: [
+          { sys: 'Electrical (36.319% of MEP)', split: 'Slab embeds 3.458% · Core wall embeds 3.457% · 1st fix 2.735% · 2nd fix 22.775% · Final fix 3.894%' },
+          { sys: 'Plumbing (32.334% of MEP)', split: '1st fix 0.545% · 2nd fix 28.350% · Final fix 0.572% · Equipment 2.867%' },
+          { sys: 'HVAC (23.522% of MEP)', split: '2nd fix 21.442% · Final fix 2.079%' },
+          { sys: 'Firefighting (3.974% of MEP)', split: '2nd fix 3.158% · Final fix 0.815%' },
+          { sys: 'Chilled water (3.172% of MEP)', split: '2nd fix 3.172%' },
+          { sys: 'LPG (0.680% of MEP)', split: '2nd fix 0.489% · Final fix 0.191%' },
+          { sys: 'Separate ELV Route (100% of ELV)', split: '1st fix 10.210% · 2nd fix 69.862% · Final fix 19.927%' }
+        ]
+      };
+
       const NARRATIVE_TAB_LABEL = 'Narrative Report For The Baseline';
 
       const BASELINE_SUBTABS = [
@@ -1237,7 +1402,9 @@
         activeView: 'baseline',
         portfolioSubTab: 'Summary',
         baselineSubTab: 'Resource Loading',
-        resourceLoadingTab: 'manpower',
+        resourceLoadingTab: 'cost',
+        costClarificationOpen: false, // Hidden by default until user clicks "Cost Loading Clarification" tab
+        costClarificationSection: 'overview',
         manpowerTradeView: 'mep',
         manpowerYearFilter: 'ALL',
         costYearFilter: 'ALL',
@@ -1268,7 +1435,6 @@
       const creatorProfileCard = document.getElementById('creatorProfileCard');
       const tooltipEl = document.getElementById('chartGlassTooltip');
 
-      // Global Tooltip Controller
       function showGlassTooltip(htmlContent, clientX, clientY, accentColor) {
         if (!tooltipEl) return;
         tooltipEl.innerHTML = htmlContent;
@@ -1356,11 +1522,9 @@
         `;
       }
 
-      // Dynamic scrub & hover telemetry for any SVG chart with data-chart-id
       function attachDynamicChartScrubber(container) {
         if (!container) return;
 
-        // Individual bar / dot hover handlers
         const targets = container.querySelectorAll('[data-tt-month]');
         targets.forEach((el) => {
           el.addEventListener('mouseenter', (e) => {
@@ -1384,7 +1548,6 @@
           });
         });
 
-        // Continuous month-by-month crosshair scrubber across the entire plot area
         const svgs = container.querySelectorAll('svg[data-chart-kind]');
         svgs.forEach((svg) => {
           const chartId = svg.getAttribute('data-chart-id');
@@ -2648,7 +2811,6 @@
 
       window.__CHART_SERIES_REGISTRY = window.__CHART_SERIES_REGISTRY || {};
 
-      // Complete Manpower Dataset including Overall, MEP (Sep-26 to Dec-28), Steel Fixer, Carpenter, and Mason
       const MANPOWER_DATA = {
         overall: [
           {"m": "May-26", "y": "2026", "v": 14}, {"m": "Jun-26", "y": "2026", "v": 130}, {"m": "Jul-26", "y": "2026", "v": 245}, {"m": "Aug-26", "y": "2026", "v": 312},
@@ -2728,7 +2890,6 @@
         };
       }
 
-      // Compute full cumulative & percentage telemetry for a manpower series
       function enrichManpowerSeries(fullSeries, yearFilter) {
         const totalSeriesSum = fullSeries.reduce((acc, item) => acc + item.v, 0) || 1;
         let runningCum = 0;
@@ -3025,7 +3186,6 @@
           return found ? found.v : 0;
         };
 
-        // Compute overall cumulative & % for table reference
         const ovEnrichedAll = enrichManpowerSeries(MANPOWER_DATA.overall, 'ALL');
         const lookupOvObj = (m) => ovEnrichedAll.find(x => x.m === m) || { v: 0, cum: 0, cumPct: 0 };
 
@@ -3240,10 +3400,6 @@
         const plotH = H - padT - padB;
         const chartId = `cost_${yearFilter || 'ALL'}`;
 
-        // Dynamic S-curve scale:
-        // In 'ALL' view, S-curve runs 0% -> 100% of total project budget.
-        // When filtered to a single year, compute both total-budget cumulative % AND period-window cumulative % so hovering any month gives complete dynamic accuracy.
-        const totalBudget = COST_SUMMARY.totalCost || 1;
         const periodTotalCost = dataRows.reduce((acc, r) => acc + r.monthly_cost, 0) || 1;
         let runningPeriodCum = 0;
 
@@ -3380,60 +3536,454 @@
         `;
       }
 
+      function renderCostClarificationDrawerBody() {
+        const sec = state.costClarificationSection || 'overview';
+        const d = COST_NARRATIVE_DATA;
+
+        const tabs = [
+          { id: 'overview', label: '01 · Funding & WBS' },
+          { id: 'stages', label: '02 · Stage Rates & Delivery' },
+          { id: 'distribution', label: '03 · Asset, Structure & Finishes' },
+          { id: 'mep_specialists', label: '04 · MEP, Packages & External' },
+          { id: 'cashflow_audit', label: '05 · Cash Flow Milestones' }
+        ];
+
+        let sectionContent = '';
+
+        if (sec === 'overview') {
+          sectionContent = `
+            <div class="section-stack" style="margin-top:14px;">
+              <div class="grid-4">
+                <div class="kpi-card gold-border">
+                  <div class="kpi-label">Funded Cost (Excl. VAT)</div>
+                  <div class="kpi-value" style="color:#eab308;font-size:13.5px;">AED 2,822,088,860.09</div>
+                  <div class="kpi-sub">37 Periods · Mar 2026 – Mar 2029</div>
+                </div>
+                <div class="kpi-card sky-border">
+                  <div class="kpi-label">PS Reserve Factor</div>
+                  <div class="kpi-value" style="color:#38bdf8;">10.31616224%</div>
+                  <div class="kpi-sub">AED 204.00M ÷ AED 1,977.48M PS</div>
+                </div>
+                <div class="kpi-card emerald-border">
+                  <div class="kpi-label">Peak Planned Month</div>
+                  <div class="kpi-value" style="color:#10b981;">Mar 2028</div>
+                  <div class="kpi-sub">AED 215,973,051.61 (7.65%)</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Cumulative Dec 2027</div>
+                  <div class="kpi-value" style="color:#fef08a;">49.14%</div>
+                  <div class="kpi-sub">AED 1,386,763,135.00 to date</div>
+                </div>
+              </div>
+
+              <div class="sub-card">
+                <div class="sub-card-tag gold">CONTRACT VALUE &amp; FUNDING COMPONENTS (SOURCE PRECISION)</div>
+                <p class="sub-card-body" style="margin-top:4px;">Each BOQ reference retains its asset, item description, and funded value. Separately priced overhead/attendance follow the scope they support, and design development/contingency (AED 204,000,000.00) is allocated proportionally to eligible Provisional Sums (AED 1,977,479,563.948) using a factor of <strong>10.31616224%</strong>.</p>
+                <div class="baseline-table-wrap">
+                  <table class="baseline-table">
+                    <thead>
+                      <tr>
+                        <th>Funding Component</th>
+                        <th style="text-align:right;">Amount (AED)</th>
+                        <th>Allocation Basis</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${d.fundingComponents.map(row => `
+                        <tr>
+                          <td class="text-col" style="font-weight:700;">${row.component}</td>
+                          <td style="text-align:right;color:#eab308;font-weight:700;">${row.amount}</td>
+                          <td class="text-col">${row.basis}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="sub-card">
+                <div class="sub-card-tag">PROGRAMME WBS DISTRIBUTION &amp; COMMERCIAL BOUNDARY</div>
+                <p class="sub-card-body" style="margin-top:4px;">Measures planned budgeted work. Contract payment certification, VAT, advances, recovery, and retention are treated separately. AED 13.911M of original procurement is carried on physical execution work, resulting in AED 465.844M (16.5071%) under Procurement WBS.</p>
+                <div class="baseline-table-wrap">
+                  <table class="baseline-table">
+                    <thead>
+                      <tr>
+                        <th>Programme WBS</th>
+                        <th style="text-align:right;">Funded AED</th>
+                        <th style="text-align:right;">Project Share</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${d.wbsBreakdown.map(row => `
+                        <tr>
+                          <td class="text-col" style="font-weight:700;">${row.wbs}</td>
+                          <td style="text-align:right;color:#38bdf8;font-weight:700;">${row.aed}</td>
+                          <td style="text-align:right;color:#10b981;font-weight:700;">${row.share}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (sec === 'stages') {
+          sectionContent = `
+            <div class="section-stack" style="margin-top:14px;">
+              <div class="sub-card">
+                <div class="sub-card-tag gold">PROJECT STAGES, RESIDUAL RATES &amp; WORKED AED 100,000 EXAMPLE</div>
+                <p class="sub-card-body" style="margin-top:4px;">Bill 1, specialist MEP allocations, dedicated supplies, and complete sanitary packages follow their own scope; remaining budget distributes across the standard BOQ pool using residual rates.</p>
+                <div class="baseline-table-wrap">
+                  <table class="baseline-table">
+                    <thead>
+                      <tr>
+                        <th>Programme Stage</th>
+                        <th style="text-align:right;">Full-Project Share</th>
+                        <th style="text-align:right;">Funded AED</th>
+                        <th style="text-align:right;">Residual-Line Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${d.stageRates.map(row => `
+                        <tr>
+                          <td class="text-col" style="font-weight:700;">${row.stage}</td>
+                          <td style="text-align:right;color:#cbd5e1;">${row.projShare}</td>
+                          <td style="text-align:right;color:#eab308;font-weight:700;">${row.aed}</td>
+                          <td style="text-align:right;color:#38bdf8;font-weight:700;">${row.residualRate}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="formula-box">
+                  <strong>Worked Example — AED 100,000 of Standard Funded Scope:</strong><br/>
+                  Engineering (4 stages): <strong>AED 5,630.47</strong> · Procurement (12.153677%): <strong>AED 12,153.68</strong> · Construction (79.399847%): <strong>AED 79,399.85</strong> · T&amp;C (1.688317%): <strong>AED 1,688.32</strong> · Handover &amp; Closeout (1.127685%): <strong>AED 1,127.68</strong>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="sub-card">
+                  <div class="sub-card-tag">ENGINEERING, SUBMISSION &amp; PROCUREMENT SPLITS</div>
+                  <ul class="bullet-list">
+                    <li><strong>Engineering internal split:</strong> Prequalification <strong>20%</strong>, Method statements <strong>20%</strong>, Material submittals <strong>20%</strong>, Shop drawings <strong>40%</strong>.</li>
+                    <li><strong>Submission cycle:</strong> Preparation/submission <strong>70%</strong> and review/approval <strong>30%</strong> where split; combined activities take local total; shop drawings follow first submission cycle.</li>
+                    <li><strong>Domestic procurement:</strong> Fabrication/ordering <strong>20%</strong> · PO release <strong>10%</strong> · Shipping/clearing <strong>60%</strong> · Site delivery <strong>10%</strong>.</li>
+                    <li><strong>Provisional sums procurement:</strong> Fabrication/ordering <strong>10%</strong> · PO release <strong>20%</strong> · Shipping/clearing <strong>40%</strong> · Site delivery <strong>30%</strong>.</li>
+                    <li><strong>Dedicated supply:</strong> Light fittings follow dedicated supply; Plot 14 &amp; 16 sanitaryware/accessories split <strong>80% supply / 20% installation</strong>.</li>
+                  </ul>
+                </div>
+
+                <div class="sub-card">
+                  <div class="sub-card-tag emerald">BILL 1 PRELIMINARIES, T&amp;C &amp; HANDOVER SEQUENCE</div>
+                  <div class="baseline-table-wrap" style="margin-top:8px;">
+                    <table class="baseline-table">
+                      <thead>
+                        <tr>
+                          <th>Bill 1 Activity</th>
+                          <th style="text-align:right;">Share</th>
+                          <th style="text-align:right;">AED</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${d.bill1GeneralReq.map(r => `
+                          <tr>
+                            <td class="text-col">${r.activity} <span style="color:#94a3b8;font-family:var(--font-mono);font-size:10.5px;">(${r.actId})</span></td>
+                            <td style="text-align:right;color:#38bdf8;">${r.share}</td>
+                            <td style="text-align:right;color:#eab308;font-weight:700;">${r.aed}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                  <ul class="bullet-list">
+                    <li><strong>T&amp;C sequence:</strong> Functional tests <strong>60%</strong>, Integrated tests <strong>30%</strong>, Test records <strong>10%</strong> (or <strong>66:34</strong> when records step is absent).</li>
+                    <li><strong>Handover sequence:</strong> As-built drawings <strong>20%</strong>, O&amp;M manuals <strong>20%</strong>, Warranties <strong>10%</strong>, Snagging <strong>20%</strong>, De-snagging <strong>20%</strong>, Final handover <strong>10%</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (sec === 'distribution') {
+          sectionContent = `
+            <div class="section-stack" style="margin-top:14px;">
+              <div class="sub-card">
+                <div class="sub-card-tag gold">5-LEVEL DISTRIBUTION CASCADE &amp; WHOLE-ITEM / LOCAL WEIGHTS</div>
+                <div class="grid-5" style="margin-top:10px;">
+                  <div class="kpi-card"><div class="kpi-label" style="color:#eab308;">01 · BOQ Scope</div><div class="kpi-sub" style="color:#cbd5e1;margin-top:4px;">Priced description, source ref, asset &amp; quantity.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#38bdf8;">02 · Project Stage</div><div class="kpi-sub" style="color:#cbd5e1;margin-top:4px;">Dedicated scope or funding-stage rate.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#10b981;">03 · Asset</div><div class="kpi-sub" style="color:#cbd5e1;margin-top:4px;">Named asset, priced cost shares or QS quantities.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#f59e0b;">04 · Floor &amp; Zone</div><div class="kpi-sub" style="color:#cbd5e1;margin-top:4px;">Eligible quantities, area, counts or durations.</div></div>
+                  <div class="kpi-card"><div class="kpi-label" style="color:#c084fc;">05 · Operation</div><div class="kpi-sub" style="color:#cbd5e1;margin-top:4px;">Element, material, system &amp; sequence under WBS.</div></div>
+                </div>
+                <div class="formula-box">
+                  <strong>Whole-Item × Local Weight Example (AED 100,000 across 4 Elevations):</strong> Each elevation takes <strong>25% (AED 25,000)</strong>. Within one elevation: Brackets/frames <strong>40% (AED 10,000)</strong>, Glazing/finishing <strong>50% (AED 12,500)</strong>, Balustrade <strong>10% (AED 2,500)</strong>. Across 4 elevations = <strong>AED 100,000</strong>.
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="sub-card">
+                  <div class="sub-card-tag">PLOT 14 BUILDING WEIGHTS &amp; FLOOR AREAS</div>
+                  <div class="baseline-table-wrap" style="margin-top:8px;">
+                    <table class="baseline-table">
+                      <thead>
+                        <tr><th>Building</th><th style="text-align:right;">Cost Basis (AED)</th><th style="text-align:right;">6-Bldg Share</th></tr>
+                      </thead>
+                      <tbody>
+                        ${d.plot14Weights.map(w => `
+                          <tr>
+                            <td style="color:#fef08a;font-weight:700;">${w.bldg}</td>
+                            <td style="text-align:right;">${w.basis}</td>
+                            <td style="text-align:right;color:#38bdf8;font-weight:700;">${w.share6}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="sub-card-body" style="margin-top:8px;">Subset example: C04 + G01 gives <strong>36.6557%</strong> to C04 and <strong>63.3443%</strong> to G01. Plot 16 shared scope splits 50/50 between B01 and B02.</p>
+                </div>
+
+                <div class="sub-card">
+                  <div class="sub-card-tag emerald">STRUCTURE, CONCRETE, PT &amp; ARCHITECTURAL RULES</div>
+                  <ul class="bullet-list">
+                    <li><strong>Raft &amp; Blinding:</strong> 100mm blinding &amp; raft foundation concrete split <strong>20% sump / 80% raft</strong>; retaining walls <strong>75% non-anchor / 25% anchor side</strong>.</li>
+                    <li><strong>Post-Tensioning (PT):</strong> Combined slab/PT activity where grouped; separately scheduled PT split <strong>50% installation, 30% stressing, 20% grouting</strong>.</li>
+                    <li><strong>Plot 14 Superstructure:</strong> Vertical walls/columns use <strong>16.75%</strong> each on L01 &amp; L02, <strong>12.50%</strong> each on L03–L07, and <strong>4%</strong> on Roof; roof beam/slab is half of L07 weight.</li>
+                    <li><strong>Doors &amp; Ceilings:</strong> 2-stage doors <strong>30% / 70%</strong>; 3-stage (frames/leaves/ironmongery) <strong>25% / 60% / 15%</strong>; split suspended ceilings <strong>50% grid / 50% board &amp; taping</strong>.</li>
+                    <li><strong>Basement Waterproofing:</strong> Pit walls <strong>50%</strong>, Retaining walls <strong>37.5%</strong>, Anchor area <strong>12.5%</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (sec === 'mep_specialists') {
+          sectionContent = `
+            <div class="section-stack" style="margin-top:14px;">
+              <div class="sub-card">
+                <div class="sub-card-tag gold">BUILDING SERVICES — MEP &amp; ELV SCHEDULE (AED 174.73M EX-RESERVE / AED 192.76M INC-RESERVE)</div>
+                <div class="baseline-table-wrap">
+                  <table class="baseline-table">
+                    <thead>
+                      <tr>
+                        <th>Delivery Stage</th>
+                        <th style="text-align:right;">Before Reserve (AED)</th>
+                        <th style="text-align:right;">Share</th>
+                        <th style="text-align:right;">Including Reserve (AED)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${d.mepSummary.map(m => `
+                        <tr>
+                          <td class="text-col" style="font-weight:700;">${m.stage}</td>
+                          <td style="text-align:right;color:#cbd5e1;">${m.beforeRes}</td>
+                          <td style="text-align:right;color:#38bdf8;">${m.share}</td>
+                          <td style="text-align:right;color:#eab308;font-weight:700;">${m.withRes}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="grid-2" style="margin-top:12px;">
+                  ${d.mepSystems.map(s => `
+                    <div class="kpi-card">
+                      <div class="kpi-label" style="color:#38bdf8;">${s.sys}</div>
+                      <div class="kpi-sub" style="color:#e2e8f0;margin-top:4px;">${s.split}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="sub-card">
+                  <div class="sub-card-tag gold">JOINERY, FIT-OUT &amp; POOLS</div>
+                  <ul class="bullet-list">
+                    <li><strong>Joinery:</strong> Plot 14 AED 105,591,371.96; Plot 16 AED 15,668,397.13; local split 72:16 (81.818% / 18.182%).</li>
+                    <li><strong>Appliances:</strong> Plot 14 AED 17,718,161.28 (48 activities); Plot 16 AED 1,694,780.64 (18 activities).</li>
+                    <li><strong>Amenities:</strong> 50% FF&amp;E / 50% finishes (floor &amp; skirting 44%, ceilings 33%, paint 13%, doors 10%).</li>
+                    <li><strong>Pools:</strong> 8 operations per pool including filling &amp; testing (e.g., surface prep 5%, waterproofing 15%, screed/guniting 18%, tiling 20%, plant equipment 20%).</li>
+                  </ul>
+                </div>
+
+                <div class="sub-card">
+                  <div class="sub-card-tag">LIFTS, WELLNESS &amp; EXTERNAL WORKS</div>
+                  <ul class="bullet-list">
+                    <li><strong>Lifts:</strong> Car lifts <strong>21.4286%</strong> (avg of 2/6 lifts &amp; 4/42 stops); B01 &amp; B02 passenger lifts <strong>39.2857%</strong> each.</li>
+                    <li><strong>Mansion Stone &amp; Facades:</strong> 25% per elevation; Plot 14 cladding 90% facades / 10% balconies (12 façade contributions at 7.5% each).</li>
+                    <li><strong>Signage:</strong> Mansions 100% own; Plot 16 split 40% B01 / 40% B02 / 20% podium; Plot 14 split 15% each of 6 bldgs / 10% podium.</li>
+                    <li><strong>Shared Roads:</strong> Subgrade 10%, sub-base 20%, asphalt 35%, kerbs 10%, interlock 20%, road markings/signage 5%.</li>
+                  </ul>
+                </div>
+
+                <div class="sub-card">
+                  <div class="sub-card-tag emerald">SHARED PODIUM, PARKING &amp; WORKBOOK GUIDE</div>
+                  <ul class="bullet-list">
+                    <li><strong>Traffic deck:</strong> 31.25% surface prep / 68.75% deck coating &amp; markings; pump &amp; service room epoxy 50/50.</li>
+                    <li><strong>Podium water-stopper &amp; watertight concrete:</strong> Podium parts 50/50; raft ratio 10:10:8 (35.7143%, 35.7143%, 28.5714%); watertight concrete split 25.5460% raft, 12.0247% retaining walls, 62.4292% beam/slab casts.</li>
+                    <li><strong>BMU &amp; Chutes:</strong> Plot 14 BMU split 50/50 support vs. cradle (200 labour-days each); chute frame &amp; accessories 50/50.</li>
+                    <li><strong>Workbook guide:</strong> Audits source references, effective weights, activity totals &amp; editable inputs at full precision.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (sec === 'cashflow_audit') {
+          sectionContent = `
+            <div class="section-stack" style="margin-top:14px;">
+              <div class="sub-card">
+                <div class="sub-card-tag gold">37-PERIOD CASH FLOW PROFILE &amp; KEY MILESTONE CHECKPOINTS (MAR 2026 – MAR 2029)</div>
+                <p class="sub-card-body" style="margin-top:4px;">Monthly expenditure spans 37 periods from March 2026 to March 2029. Monthly values and running totals are independently rounded in the export while calculations preserve full source precision.</p>
+                <div class="grid-4" style="margin-top:12px;">
+                  <div class="kpi-card">
+                    <div class="kpi-label">Dec 2026 Cumulative</div>
+                    <div class="kpi-value" style="color:#38bdf8;">AED 232.52M</div>
+                    <div class="kpi-sub">8.24% of funded budget</div>
+                  </div>
+                  <div class="kpi-card gold-border">
+                    <div class="kpi-label">Dec 2027 Cumulative</div>
+                    <div class="kpi-value" style="color:#eab308;">AED 1,386.76M</div>
+                    <div class="kpi-sub">49.14% of funded budget</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">Peak Period (Mar 2028)</div>
+                    <div class="kpi-value" style="color:#10b981;">AED 215.97M</div>
+                    <div class="kpi-sub">7.65% monthly share (AED 215,973,051.61)</div>
+                  </div>
+                  <div class="kpi-card emerald-border">
+                    <div class="kpi-label">Dec 2028 &amp; Final 3 Mos</div>
+                    <div class="kpi-value" style="color:#fef08a;">99.31%</div>
+                    <div class="kpi-sub">Final 3 months carry ~AED 19.38M → 100.00%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="clarification-drawer-panel" id="costClarificationDrawer">
+            <div class="entity-header" style="align-items:center;">
+              <div>
+                <div class="meta-chips-row" style="margin-top:0;">
+                  <span class="meta-chip gold">COST LOADING CLARIFICATION · REV-09</span>
+                  <span class="meta-chip">BASIS: 06 DEC 2026</span>
+                  <span class="meta-chip emerald">18-PAGE NARRATIVE REFERENCE</span>
+                </div>
+                <h3 class="sub-card-title" style="margin-top:8px;">Programme Cost Loading &amp; Planned Cash Flow — Clarification Breakdown</h3>
+                <p class="sub-card-body">Detailed funding rules, stage/residual percentages, distribution cascade, MEP/specialist allocations, and cash flow milestones under the Cost tab.</p>
+              </div>
+              <button type="button" class="pill-btn" id="closeCostClarificationBtn">Hide Clarification</button>
+            </div>
+
+            <div class="clarification-nav-pills" role="tablist" aria-label="Cost Loading Clarification Sections">
+              ${tabs.map(t => `
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="${sec === t.id}"
+                  class="clar-pill-btn ${sec === t.id ? 'active' : ''}"
+                  data-clar-sec="${t.id}"
+                >${t.label}</button>
+              `).join('')}
+            </div>
+
+            <div id="costClarificationSectionBody">${sectionContent}</div>
+          </div>
+        `;
+      }
+
       function renderCostSubTab() {
         const yearFilter = state.costYearFilter || 'ALL';
         const filteredRows = yearFilter === 'ALL'
           ? COST_SCURVE_DATA
-          : COST_SCURVE_DATA.filter(r => r.year === yearFilter);
+          : COST_SCURVE_DATA.filter(d => d.year === yearFilter);
+
+        const periodTotalCost = filteredRows.reduce((acc, d) => acc + d.monthly_cost, 0);
+        const periodAvgCost = filteredRows.length ? periodTotalCost / filteredRows.length : 0;
+        const periodPeakRow = filteredRows.reduce(
+          (best, d) => (!best || d.monthly_cost > best.monthly_cost ? d : best),
+          null
+        );
+        const lastRow = filteredRows[filteredRows.length - 1] || COST_SCURVE_DATA[COST_SCURVE_DATA.length - 1];
+
+        const isClarOpen = Boolean(state.costClarificationOpen);
 
         return `
           <div class="section-stack" id="resCostPanel">
+            <!-- Collapsible Clarification Tab Trigger under Cost Tab -->
+            <div class="clarification-toggle-banner">
+              <div>
+                <div class="sub-card-tag gold">COST LOADING CLARIFICATION</div>
+                <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:2px;">
+                  ${isClarOpen
+                    ? 'Cost Loading Clarification panel is expanded below.'
+                    : 'Click "Cost Loading Clarification" to inspect funding rules, residual rates, distribution weights & cash flow methodology.'}
+                </div>
+              </div>
+              <button
+                type="button"
+                id="toggleCostClarificationBtn"
+                class="clarification-tab-btn ${isClarOpen ? 'open' : ''}"
+                aria-expanded="${isClarOpen}"
+                aria-controls="costClarificationDrawer"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span>Cost Loading Clarification</span>
+                <span style="font-family:var(--font-mono);font-size:11px;">${isClarOpen ? '▲' : '▼'}</span>
+              </button>
+            </div>
+
+            ${isClarOpen ? renderCostClarificationDrawerBody() : ''}
+
             <div class="entity-header" style="align-items:center;">
               <div>
-                <div class="sub-card-tag gold">COST LOADING · CASH FLOW &amp; S-CURVE (REV-09)</div>
-                <h3 class="sub-card-title" style="margin-bottom:2px;">Keturah Resort Cost S-Curve &amp; Monthly Cash Flow</h3>
-                <p class="sub-card-body">Integrated budgeted cost loading across 37 months (Mar-2026 to Mar-2029) with dynamic month-by-month hover &amp; scrub telemetry.</p>
+                <div class="sub-card-tag gold">COST S-CURVE &amp; CASH FLOW · APPROVED BASELINE (REV-09)</div>
+                <h3 class="sub-card-title" style="margin-bottom:2px;">Keturah Resort — Planned Cost S-Curve &amp; Monthly Cash Flow</h3>
+                <p class="sub-card-body">Funded cost excluding VAT across 37 monthly periods (${COST_SUMMARY.startMonth} to ${COST_SUMMARY.endMonth}). Move cursor across any bar or S-curve point for live telemetry.</p>
               </div>
               <div class="meta-chips-row" style="margin-top:0;">
                 ${['ALL', '2026', '2027', '2028', '2029'].map(yr => `
-                  <button type="button" class="pill-btn ${yearFilter === yr ? 'active' : ''}" data-cost-year="${yr}">${yr === 'ALL' ? 'All (37M)' : yr}</button>
+                  <button type="button" class="pill-btn ${yearFilter === yr ? 'active' : ''}" data-cost-year="${yr}">${yr === 'ALL' ? 'All Years (37M)' : yr}</button>
                 `).join('')}
               </div>
             </div>
 
             <div class="grid-4">
               <div class="kpi-card gold-border">
-                <div class="kpi-label">Total Budgeted Cost</div>
-                <div class="kpi-value" style="color:#eab308;">${fmtAedShort(COST_SUMMARY.totalCost)} <span style="font-size:11px;color:#cbd5e1;">AED</span></div>
-                <div class="kpi-sub">Exact: ${fmtAed(COST_SUMMARY.totalCost)}</div>
+                <div class="kpi-label">Total Funded Budget</div>
+                <div class="kpi-value" style="color:#eab308;">AED ${fmtAedShort(COST_SUMMARY.totalCost)}</div>
+                <div class="kpi-sub">AED ${fmtAed(COST_SUMMARY.totalCost)}</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Peak Monthly Cash Flow</div>
-                <div class="kpi-value" style="color:#38bdf8;">${fmtAedShort(COST_SUMMARY.peakCost)} <span style="font-size:11px;color:#cbd5e1;">AED</span></div>
-                <div class="kpi-sub">${COST_SUMMARY.peakMonth} (${COST_SUMMARY.peakPct.toFixed(2)}% of budget)</div>
+                <div class="kpi-label">${yearFilter === 'ALL' ? 'Peak Monthly Cash Flow' : `${yearFilter} Peak Month`}</div>
+                <div class="kpi-value" style="color:#38bdf8;">${periodPeakRow ? 'AED ' + fmtAedShort(periodPeakRow.monthly_cost) : '—'}</div>
+                <div class="kpi-sub">${periodPeakRow ? `${periodPeakRow.month_label} (${periodPeakRow.monthly_pct.toFixed(2)}%)` : ''}</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Avg Monthly Burn</div>
-                <div class="kpi-value" style="color:#10b981;">${fmtAedShort(COST_SUMMARY.avgCost)} <span style="font-size:11px;color:#cbd5e1;">AED/mo</span></div>
-                <div class="kpi-sub">Across ${COST_SUMMARY.numMonths} months (${COST_SUMMARY.startMonth} – ${COST_SUMMARY.endMonth})</div>
+                <div class="kpi-label">${yearFilter === 'ALL' ? 'Average Monthly Burn' : `${yearFilter} Total / Avg`}</div>
+                <div class="kpi-value" style="color:#f59e0b;">AED ${fmtAedShort(yearFilter === 'ALL' ? COST_SUMMARY.avgCost : periodTotalCost)}</div>
+                <div class="kpi-sub">${yearFilter === 'ALL' ? `${COST_SUMMARY.numMonths} periods (${COST_SUMMARY.startMonth}–${COST_SUMMARY.endMonth})` : `Avg/mo: AED ${fmtAedShort(periodAvgCost)}`}</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Cumulative Completion</div>
-                <div class="kpi-value" style="color:#fef08a;">100.00%</div>
-                <div class="kpi-sub">Reached at ${COST_SUMMARY.endMonth} (TOC)</div>
+                <div class="kpi-label">${yearFilter === 'ALL' ? 'Cumulative Completion' : `Cum. Through ${lastRow ? lastRow.month_label : ''}`}</div>
+                <div class="kpi-value" style="color:#10b981;">${lastRow ? lastRow.cum_pct.toFixed(2) + '%' : '100.00%'}</div>
+                <div class="kpi-sub">${lastRow ? 'AED ' + fmtAedShort(lastRow.cum_cost) + ' to date' : ''}</div>
               </div>
             </div>
 
-            <div class="sub-card" style="border-color:var(--accent-gold-border);">
+            <div class="sub-card">
               <div class="entity-header" style="align-items:center;">
                 <div>
-                  <div class="sub-card-tag gold">S-CURVE &amp; MONTHLY HISTOGRAM</div>
-                  <h4 class="sub-card-title" style="margin-bottom:0;">Budgeted Monthly Cost vs. Cumulative S-Curve (%)</h4>
+                  <div class="sub-card-tag gold">S-CURVE &amp; HISTOGRAM VISUALIZATION</div>
+                  <h4 class="sub-card-title" style="margin-bottom:0;">Cumulative S-Curve (%) vs. Monthly Planned Cost (AED Millions)</h4>
                 </div>
                 <div class="meta-chips-row" style="margin-top:0;">
-                  <span class="meta-chip" style="background:rgba(56,189,248,0.14);color:#7dd3fc;">■ Monthly Cost</span>
-                  <span class="meta-chip gold">■ Peak (${COST_SUMMARY.peakMonth})</span>
-                  <span class="meta-chip emerald">― Cumulative %</span>
+                  <span class="meta-chip gold">■ Monthly Cost (AED M)</span>
+                  <span class="meta-chip emerald">― Cumulative S-Curve (%)</span>
                 </div>
               </div>
               <div class="chart-stage-box">
@@ -3445,33 +3995,33 @@
               <div class="entity-header" style="align-items:center;">
                 <div>
                   <div class="sub-card-tag">MONTHLY CASH FLOW &amp; S-CURVE SCHEDULE</div>
-                  <h4 class="sub-card-title" style="margin-bottom:0;">Period Breakdown (${filteredRows.length} Periods Shown)</h4>
+                  <h4 class="sub-card-title" style="margin-bottom:0;">Period-by-Period Cost Breakdown (${filteredRows.length} Months Shown)</h4>
                 </div>
-                <span class="meta-chip">Currency: AED</span>
+                <span class="meta-chip gold">Currency: AED</span>
               </div>
               <div class="baseline-table-wrap" style="max-height:420px;overflow-y:auto;">
                 <table class="baseline-table">
                   <thead>
                     <tr>
                       <th>#</th>
-                      <th>Period</th>
+                      <th>Month</th>
                       <th style="text-align:right;">Monthly Cost (AED)</th>
                       <th style="text-align:right;">Monthly %</th>
                       <th style="text-align:right;">Cumulative Cost (AED)</th>
-                      <th style="text-align:right;">Cum. S-Curve %</th>
+                      <th style="text-align:right;">Cumulative %</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${filteredRows.map((r, idx) => {
-                      const isPeak = r.month_label === COST_SUMMARY.peakMonth;
+                    ${filteredRows.map(d => {
+                      const isPeak = d.month_label === COST_SUMMARY.peakMonth;
                       return `
                         <tr style="${isPeak ? 'background:rgba(234,179,8,0.08);' : ''}">
-                          <td>${String(idx + 1).padStart(2, '0')}</td>
-                          <td style="color:${isPeak ? '#fef08a' : '#f8fafc'};font-weight:700;">${r.month_label}${isPeak ? ' ★ PEAK' : ''}</td>
-                          <td style="text-align:right;color:#38bdf8;font-weight:700;">${fmtAed(r.monthly_cost)}</td>
-                          <td style="text-align:right;color:#cbd5e1;">${r.monthly_pct.toFixed(2)}%</td>
-                          <td style="text-align:right;color:#eab308;font-weight:700;">${fmtAed(r.cum_cost)}</td>
-                          <td style="text-align:right;color:#10b981;font-weight:800;">${r.cum_pct.toFixed(2)}%</td>
+                          <td>${String(d.index + 1).padStart(2, '0')}</td>
+                          <td style="color:${isPeak ? '#fef08a' : '#f8fafc'};font-weight:700;">${d.month_label}${isPeak ? ' ★ PEAK' : ''}</td>
+                          <td style="text-align:right;color:#eab308;font-weight:700;">${fmtAed(d.monthly_cost)}</td>
+                          <td style="text-align:right;color:#cbd5e1;">${d.monthly_pct.toFixed(2)}%</td>
+                          <td style="text-align:right;color:#e2e8f0;font-weight:700;">${fmtAed(d.cum_cost)}</td>
+                          <td style="text-align:right;color:#10b981;font-weight:800;">${d.cum_pct.toFixed(2)}%</td>
                         </tr>
                       `;
                     }).join('')}
@@ -3483,27 +4033,20 @@
         `;
       }
 
-      function renderBaselineResourceLoadingSubTab() {
-        const activeRes = state.resourceLoadingTab;
-        const panelHtml = activeRes === 'cost' ? renderCostSubTab() : renderManpowerSubTab();
-
+      function renderResourceLoadingContainer() {
+        const activeRes = state.resourceLoadingTab || 'cost';
         return `
           <div class="section-stack" id="resourceLoadingRoot">
-            <div>
-              <h2 class="section-heading">Resource Loading</h2>
-              <p class="section-subtitle">Split into <strong>Manpower</strong> (Overall, MEP, Steel Fixer, Carpenter &amp; Mason) and <strong>Cost</strong> (Cash Flow &amp; S-Curve) with dynamic hover &amp; month-scrub telemetry.</p>
-            </div>
-
-            <div class="res-split-tabs" role="tablist" aria-label="Resource Loading Tabs">
-              ${RESOURCE_LOADING_TABS.map((t) => {
-                const isActive = activeRes === t.id;
+            <div class="res-split-tabs" role="tablist" aria-label="Resource Loading Categories">
+              ${RESOURCE_LOADING_TABS.map(t => {
+                const isAct = activeRes === t.id;
                 const extraCls = t.id === 'cost' ? 'cost-tab' : '';
                 return `
                   <button
                     type="button"
                     role="tab"
-                    aria-selected="${isActive}"
-                    class="res-split-btn ${extraCls} ${isActive ? 'active' : ''}"
+                    aria-selected="${isAct}"
+                    class="res-split-btn ${extraCls} ${isAct ? 'active' : ''}"
                     data-res-tab="${t.id}"
                   >
                     <span>${t.label}</span>
@@ -3511,129 +4054,8 @@
                 `;
               }).join('')}
             </div>
-
-            <div id="resourceLoadingActiveBody">
-              ${panelHtml}
-            </div>
-          </div>
-        `;
-      }
-
-      function renderBaselineCriticalPathSubTab() {
-        return `
-          <div class="section-stack">
-            <div>
-              <h2 class="section-heading">Critical Path &amp; Milestones</h2>
-              <p class="section-subtitle">Structured ready-to-populate shells for driving critical path sequences, float thresholds, and key contract/project milestones.</p>
-            </div>
-
-            <div class="grid-2">
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">DRIVING PATH</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
-                </div>
-                <h3 class="sub-card-title">Critical Path Sequence</h3>
-                <p class="sub-card-body">Longest path chain, critical float definition, and high-sensitivity handoff interfaces.</p>
-                <div class="shell-slot-placeholder">[ Awaiting critical path chain &amp; float parameters ]</div>
-              </article>
-
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">KEY MILESTONES</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
-                </div>
-                <h3 class="sub-card-title">Milestone Schedule Register</h3>
-                <p class="sub-card-body">Mobilization, design/submittal gates, substructure/superstructure, MEP, testing, and handover dates.</p>
-                <div class="shell-slot-placeholder">[ Awaiting milestone dates &amp; deliverables ]</div>
-              </article>
-            </div>
-
-            <div class="sub-card">
-              <div class="sub-card-tag">MILESTONE &amp; CRITICAL PATH SHELL</div>
-              <h3 class="sub-card-title">Key Milestones Tracker</h3>
-              <div class="baseline-table-wrap">
-                <table class="baseline-table">
-                  <thead>
-                    <tr>
-                      <th>Milestone ID</th>
-                      <th>Milestone Description</th>
-                      <th>WBS / Zone</th>
-                      <th>Baseline Date</th>
-                      <th>Criticality</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-                    <tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderBaselineBosSubTab() {
-        return `
-          <div class="section-stack">
-            <div>
-              <h2 class="section-heading">Basis of Schedule &amp; Assumptions</h2>
-              <p class="section-subtitle">Structured ready-to-populate shells for Primavera P6 scheduling rules, calendars, constraints, productivity norms, and exclusions.</p>
-            </div>
-
-            <div class="grid-3">
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">CALENDARS &amp; P6 RULES</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
-                </div>
-                <h3 class="sub-card-title">Working Calendars &amp; Logic</h3>
-                <p class="sub-card-body">Workdays/week, shift hours, retained logic vs. override, and open-end handling.</p>
-                <div class="shell-slot-placeholder">[ Awaiting calendar &amp; P6 settings ]</div>
-              </article>
-
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">CONSTRAINTS &amp; ASSUMPTIONS</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
-                </div>
-                <h3 class="sub-card-title">Key Assumptions &amp; Constraints</h3>
-                <p class="sub-card-body">Site access assumptions, procurement lead times, approval durations, and date constraints.</p>
-                <div class="shell-slot-placeholder">[ Awaiting assumptions &amp; constraints ]</div>
-              </article>
-
-              <article class="shell-slot-card">
-                <div class="shell-slot-top">
-                  <div class="sub-card-tag">EXCLUSIONS &amp; CLARIFICATIONS</div>
-                  <span class="shell-slot-badge">READY FOR ENTRY</span>
-                </div>
-                <h3 class="sub-card-title">Scope Boundaries &amp; Exclusions</h3>
-                <p class="sub-card-body">Items excluded from the baseline scope or subject to separate/future instruction.</p>
-                <div class="shell-slot-placeholder">[ Awaiting exclusions &amp; clarifications ]</div>
-              </article>
-            </div>
-
-            <div class="sub-card">
-              <div class="sub-card-tag">BOS REGISTER SHELL</div>
-              <h3 class="sub-card-title">Schedule Assumptions, Constraints &amp; Exclusions Log</h3>
-              <div class="baseline-table-wrap">
-                <table class="baseline-table">
-                  <thead>
-                    <tr>
-                      <th>Ref #</th>
-                      <th>Category</th>
-                      <th>Description</th>
-                      <th>Impact / Basis</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>—</td><td>Assumption</td><td>—</td><td>Ready for manual entry</td></tr>
-                    <tr><td>—</td><td>Constraint</td><td>—</td><td>Ready for manual entry</td></tr>
-                    <tr><td>—</td><td>Exclusion</td><td>—</td><td>Ready for manual entry</td></tr>
-                  </tbody>
-                </table>
-              </div>
+            <div id="resourceLoadingBody">
+              ${activeRes === 'cost' ? renderCostSubTab() : renderManpowerSubTab()}
             </div>
           </div>
         `;
@@ -3642,17 +4064,8 @@
       function attachResourceLoadingListeners() {
         const root = document.getElementById('resourceLoadingRoot');
         if (!root) return;
-        hideGlassTooltip();
 
-        root.querySelectorAll('[data-cost-year]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const yr = btn.getAttribute('data-cost-year');
-            if (!yr) return;
-            state.costYearFilter = yr;
-            renderApprovedBaselineView();
-          });
-        });
-        root.querySelectorAll('[data-res-tab]').forEach((btn) => {
+        root.querySelectorAll('[data-res-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
             const tabId = btn.getAttribute('data-res-tab');
             if (!tabId) return;
@@ -3660,15 +4073,44 @@
             renderApprovedBaselineView();
           });
         });
-        root.querySelectorAll('[data-mp-trade]').forEach((btn) => {
+
+        // Cost Loading Clarification toggle & section tabs
+        const toggleClarBtn = document.getElementById('toggleCostClarificationBtn');
+        const closeClarBtn = document.getElementById('closeCostClarificationBtn');
+
+        if (toggleClarBtn) {
+          toggleClarBtn.addEventListener('click', () => {
+            state.costClarificationOpen = !state.costClarificationOpen;
+            renderApprovedBaselineView();
+          });
+        }
+
+        if (closeClarBtn) {
+          closeClarBtn.addEventListener('click', () => {
+            state.costClarificationOpen = false;
+            renderApprovedBaselineView();
+          });
+        }
+
+        root.querySelectorAll('[data-clar-sec]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const tId = btn.getAttribute('data-mp-trade');
-            if (!tId) return;
-            state.manpowerTradeView = tId;
+            const secId = btn.getAttribute('data-clar-sec');
+            if (!secId) return;
+            state.costClarificationSection = secId;
             renderApprovedBaselineView();
           });
         });
-        root.querySelectorAll('[data-mp-year]').forEach((btn) => {
+
+        root.querySelectorAll('[data-mp-trade]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tr = btn.getAttribute('data-mp-trade');
+            if (!tr) return;
+            state.manpowerTradeView = tr;
+            renderApprovedBaselineView();
+          });
+        });
+
+        root.querySelectorAll('[data-mp-year]').forEach(btn => {
           btn.addEventListener('click', () => {
             const yr = btn.getAttribute('data-mp-year');
             if (!yr) return;
@@ -3677,54 +4119,61 @@
           });
         });
 
-        attachDynamicChartScrubber(root);
+        root.querySelectorAll('[data-cost-year]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const yr = btn.getAttribute('data-cost-year');
+            if (!yr) return;
+            state.costYearFilter = yr;
+            renderApprovedBaselineView();
+          });
+        });
+
+        const bodyEl = document.getElementById('resourceLoadingBody');
+        if (bodyEl) {
+          attachDynamicChartScrubber(bodyEl);
+        }
       }
 
       function renderApprovedBaselineView() {
-        hideGlassTooltip();
+        const currentSub = state.baselineSubTab;
+        const isNarrativeSubTab = currentSub === NARRATIVE_TAB_LABEL;
+        const isResourceSubTab = currentSub === 'Resource Loading';
+
         workspaceMain.innerHTML = `
           <section class="card card-pad">
             <div class="empty-shell-header">
               <div>
-                <div class="page-kicker">KETURAH RESORT · REV-09</div>
+                <div class="page-kicker">KETURAH RESORT · DUBAI · REV-09</div>
                 <h1 class="page-title">Approved Baseline</h1>
               </div>
-              <span class="status-chip">RESOURCE-LOADED · REV-09</span>
+              <span class="status-chip">Baseline Rev-09</span>
             </div>
 
             <div class="subtabs-bar" role="tablist" aria-label="Approved Baseline Sub-Tabs">
-              ${BASELINE_SUBTABS.map((tab) => {
-                const active = state.baselineSubTab === tab;
-                return `<button type="button" role="tab" aria-selected="${active}" class="subtab-btn ${active ? 'active' : ''}" data-baseline-subtab="${tab}">${tab}</button>`;
+              ${BASELINE_SUBTABS.map((sub) => {
+                const isActive = currentSub === sub;
+                return `<button type="button" role="tab" aria-selected="${isActive}" class="subtab-btn ${isActive ? 'active' : ''}" data-baseline-subtab="${sub}">${sub}</button>`;
               }).join('')}
             </div>
 
-            <div id="baselineSubtabBody"></div>
+            <div id="baselineSubtabBody">
+              ${
+                isNarrativeSubTab
+                  ? renderNarrativeReportSubTab()
+                  : isResourceSubTab
+                    ? renderResourceLoadingContainer()
+                    : `
+                      <div class="empty-canvas" style="margin-top:20px;">
+                        <div class="empty-canvas-title">${currentSub} — Empty Shell</div>
+                        <div class="empty-canvas-sub">Clean empty container ready for step-by-step entry.</div>
+                      </div>
+                    `
+              }
+            </div>
           </section>
         `;
 
-        const bodyEl = document.getElementById('baselineSubtabBody');
-        if (!bodyEl) return;
-
-        switch (state.baselineSubTab) {
-          case 'Resource Loading':
-            bodyEl.innerHTML = renderBaselineResourceLoadingSubTab();
-            attachResourceLoadingListeners();
-            break;
-          case 'Critical Path & Milestones':
-            bodyEl.innerHTML = renderBaselineCriticalPathSubTab();
-            break;
-          case 'Basis of Schedule & Assumptions':
-            bodyEl.innerHTML = renderBaselineBosSubTab();
-            break;
-          case NARRATIVE_TAB_LABEL:
-          default:
-            bodyEl.innerHTML = renderNarrativeReportSubTab();
-            attachNarrativeReportListeners();
-            break;
-        }
-
-        bodyEl.parentElement.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
+        workspaceMain.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const sub = btn.getAttribute('data-baseline-subtab');
             if (sub) {
@@ -3733,33 +4182,56 @@
             }
           });
         });
+
+        if (isNarrativeSubTab) {
+          attachNarrativeReportListeners();
+        } else if (isResourceSubTab) {
+          attachResourceLoadingListeners();
+        }
       }
 
       function render() {
-        syncNavigationActive();
         hideGlassTooltip();
-        try {
-          if (state.activeView === 'creator_profile') {
-            renderPortfolioView();
-          } else if (state.activeView === 'baseline') {
-            renderApprovedBaselineView();
-          } else if (state.activeView === 'updates') {
-            renderCleanEmptySection('KETURAH RESORT · REV-09', 'Schedule Updates', 'EMPTY SHELL', 'updates');
-          } else if (state.activeView === 'progress') {
-            renderCleanEmptySection('KETURAH RESORT · REV-09', 'Progress', 'EMPTY SHELL', 'progress');
-          } else if (state.activeView === 'letters') {
-            renderCleanEmptySection('KETURAH RESORT · REV-09', 'Letters', 'EMPTY SHELL', 'letters');
-          } else {
-            renderApprovedBaselineView();
-          }
-        } catch (err) {
-          workspaceMain.innerHTML = `
-            <section class="card card-pad">
-              <div class="page-kicker">RENDER RECOVERY</div>
-              <h1 class="page-title">Workspace Fallback</h1>
-              <p class="sub-card-body" style="margin-top:8px;">${err && err.message ? err.message : 'Unable to render view.'}</p>
-            </section>
-          `;
+        syncNavigationActive();
+
+        if (state.activeView === 'creator_profile') {
+          renderPortfolioView();
+          return;
+        }
+
+        if (state.activeView === 'baseline') {
+          renderApprovedBaselineView();
+          return;
+        }
+
+        if (state.activeView === 'updates') {
+          renderCleanEmptySection(
+            'KETURAH RESORT · DUBAI · REV-09',
+            'Schedule Updates',
+            'Update Cycles',
+            'schedule_updates'
+          );
+          return;
+        }
+
+        if (state.activeView === 'progress') {
+          renderCleanEmptySection(
+            'KETURAH RESORT · DUBAI · REV-09',
+            'Progress',
+            'Tracking & EVM',
+            'progress'
+          );
+          return;
+        }
+
+        if (state.activeView === 'letters') {
+          renderCleanEmptySection(
+            'KETURAH RESORT · DUBAI · REV-09',
+            'Letters',
+            'Correspondence',
+            'letters'
+          );
+          return;
         }
       }
 
