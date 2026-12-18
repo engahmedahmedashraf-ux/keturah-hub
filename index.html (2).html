@@ -4821,9 +4821,9 @@
         </div>
       </div>
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
-        <button type="button" role="tab" aria-selected="true" class="eng-subtab-btn active" data-eng-subtab="Prequalification &amp; Nomination">Prequalification &amp; Nomination</button>
+        <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Prequalification &amp; Nomination">Prequalification &amp; Nomination</button>
         <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Material">Material</button>
-        <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Method Statement">Method Statement</button>
+        <button type="button" role="tab" aria-selected="true" class="eng-subtab-btn active" data-eng-subtab="Method Statement">Method Statement</button>
         <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Shop Drawing">Shop Drawing</button>
       </div>
     </section>
@@ -4882,6 +4882,16 @@
     </section>
   </div></div>
       </div>
+      <div id="engMethodStatementPanel" style="display:none;">
+        <iframe
+          class="method-statement-frame"
+          src="./method-statement.html"
+          title="Keturah Hub Method Statement Dashboard"
+          loading="lazy"
+          sandbox="allow-scripts allow-downloads"
+          style="display:block;width:100%;height:calc(100vh - 280px);min-height:680px;border:0;border-radius:10px;background:var(--bg,#070b14);"
+        ></iframe>
+      </div>
     </section>`;
 
       function renderSummaryProgramSubTab() {
@@ -4897,8 +4907,9 @@
         const titleEl = root.querySelector('#summaryEmptyTitle');
         const emptyCanvas = root.querySelector('#summaryEmptyCanvas');
         const matPanel = root.querySelector('#engMaterialPanel');
+        const methodStatementPanel = root.querySelector('#engMethodStatementPanel');
 
-        let activeEngSub = 'Prequalification & Nomination';
+        let activeEngSub = 'Method Statement';
         engSubTabs.forEach(b => {
           if (b.classList.contains('active')) {
             activeEngSub = b.getAttribute('data-eng-subtab') || activeEngSub;
@@ -4910,9 +4921,11 @@
         const syncDisplay = (phaseName) => {
           const isEng = phaseName === 'Engineering';
           const isMaterial = isEng && activeEngSub === 'Material';
+          const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
-          if (emptyCanvas) emptyCanvas.style.display = isMaterial ? 'none' : '';
+          if (emptyCanvas) emptyCanvas.style.display = isMaterial || isMethodStatement ? 'none' : '';
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
+          if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
           if (titleEl) titleEl.textContent = isEng ? activeEngSub : phaseName;
 
           if (isMaterial && !materialInitialized && typeof window.initMaterialTab === 'function') {
