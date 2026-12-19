@@ -4823,8 +4823,8 @@
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
         <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Prequalification &amp; Nomination">Prequalification &amp; Nomination</button>
         <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Material">Material</button>
-        <button type="button" role="tab" aria-selected="true" class="eng-subtab-btn active" data-eng-subtab="Method Statement">Method Statement</button>
-        <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Shop Drawing">Shop Drawing</button>
+        <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Method Statement">Method Statement</button>
+        <button type="button" role="tab" aria-selected="true" class="eng-subtab-btn active" data-eng-subtab="Shop Drawing">Shop Drawing</button>
       </div>
     </section>
 
@@ -4902,6 +4902,16 @@
           style="display:block;width:100%;height:calc(100vh - 280px);min-height:680px;border:0;border-radius:10px;background:var(--bg,#070b14);"
         ></iframe>
       </div>
+      <div id="engShopDrawingPanel" style="display:none;">
+        <iframe
+          class="shop-drawing-frame"
+          src="./shop-drawings.html"
+          title="Keturah Resort Shop Drawings Submission and Approval Tracker — Rev 09"
+          loading="lazy"
+          sandbox="allow-scripts allow-downloads"
+          style="display:block;width:100%;height:calc(100vh - 240px);min-height:760px;border:0;border-radius:10px;background:#0b0f17;"
+        ></iframe>
+      </div>
     </section>`;
 
       function renderSummaryProgramSubTab() {
@@ -4919,8 +4929,9 @@
         const matPanel = root.querySelector('#engMaterialPanel');
         const prequalificationPanel = root.querySelector('#engPrequalificationPanel');
         const methodStatementPanel = root.querySelector('#engMethodStatementPanel');
+        const shopDrawingPanel = root.querySelector('#engShopDrawingPanel');
 
-        let activeEngSub = 'Method Statement';
+        let activeEngSub = 'Shop Drawing';
         engSubTabs.forEach(b => {
           if (b.classList.contains('active')) {
             activeEngSub = b.getAttribute('data-eng-subtab') || activeEngSub;
@@ -4934,11 +4945,13 @@
   const isMaterial = isEng && activeEngSub === 'Material';
   const isPrequalification = isEng && activeEngSub === 'Prequalification & Nomination';
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
+  const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
   if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
-  if (emptyCanvas) emptyCanvas.style.display = isMaterial || isPrequalification || isMethodStatement ? 'none' : '';
+  if (emptyCanvas) emptyCanvas.style.display = isMaterial || isPrequalification || isMethodStatement || isShopDrawing ? 'none' : '';
   if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
+  if (shopDrawingPanel) shopDrawingPanel.style.display = isShopDrawing ? 'block' : 'none';
           if (titleEl) titleEl.textContent = isEng ? activeEngSub : phaseName;
 
           if (isMaterial && !materialInitialized && typeof window.initMaterialTab === 'function') {
