@@ -655,6 +655,14 @@
     .construction-mansion-name { font: 700 13px var(--font-mono); }
     .construction-mansion-count { color: var(--text-muted); font-size: 11px; }
     .construction-mansion-cost { color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+    .construction-wbs-panel { padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }
+    .construction-wbs-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .construction-wbs-title { margin: 3px 0; color: var(--text-primary); font-size: 14px; }
+    .construction-wbs-copy { margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+    .construction-wbs-trail { max-width: 58%; margin: 4px 0 0; color: var(--accent-sky); font: 10px/1.6 var(--font-mono); text-align: right; overflow-wrap: anywhere; }
+    .construction-wbs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
+    .construction-wbs-grid select:disabled { cursor: not-allowed; opacity: .62; }
+    .construction-wbs-hint { margin: 8px 0 0; color: var(--text-muted); font-size: 10px; line-height: 1.5; }
     .construction-metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .construction-metric { min-width: 0; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-inset); }
     .construction-metric-label { display: block; color: var(--text-muted); font-size: 11px; }
@@ -695,8 +703,8 @@
     .construction-page-controls button:disabled { cursor: not-allowed; opacity: .45; }
     .construction-empty, .construction-loading { padding: 28px 16px; color: var(--text-muted); text-align: center; }
     .construction-retry { margin-top: 8px; }
-    @media (max-width: 900px) { .construction-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 560px) { .construction-metric-grid { grid-template-columns: 1fr 1fr; } .construction-title { font-size: 19px; } .construction-card-head, .construction-pagination { align-items: flex-start; flex-direction: column; } .construction-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 12px; padding-left: 12px; } }
+    @media (max-width: 900px) { .construction-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .construction-wbs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .construction-metric-grid { grid-template-columns: 1fr 1fr; } .construction-title { font-size: 19px; } .construction-card-head, .construction-pagination { align-items: flex-start; flex-direction: column; } .construction-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 12px; padding-left: 12px; } .construction-wbs-panel { padding: 12px; } .construction-wbs-grid { grid-template-columns: 1fr; } .construction-wbs-trail { max-width: 100%; text-align: left; } }
 
     .shell-slot-card {
       background: var(--bg-inset);
