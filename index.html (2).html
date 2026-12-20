@@ -1709,7 +1709,6 @@
 </style>
 <link rel="stylesheet" href="./engineering-analytics.css" />
   <script src="./engineering-analytics.js"></script>
-  <script src="./construction-dashboard.js"></script>
 </head>
 <body>
   <header class="mobile-header">
@@ -5169,9 +5168,7 @@ window.initMaterialTab = function() {
       function renderSummaryPhaseOverview(phaseName) {
         if (phaseName === 'Construction') {
           return `
-            <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register">
-              <div class="construction-loading" role="status">Loading M02–M13 activity schedule…</div>
-            </div>
+            <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
           `;
         }
 
