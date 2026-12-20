@@ -629,6 +629,19 @@
     .empty-canvas-title { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
     .empty-canvas-sub { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
 
+    .phase-overview { display: flex; flex-direction: column; gap: 14px; }
+    .phase-overview-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .phase-overview-eyebrow { margin: 0; color: var(--accent-sky); font: 700 14px var(--font-mono); letter-spacing: .08em; }
+    .phase-overview-title { margin: 4px 0; color: var(--text-primary); font-size: 20px; }
+    .phase-overview-copy { max-width: 74ch; margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+    .phase-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .phase-overview-card { padding: 14px; background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+    .phase-overview-card-label { display: block; color: var(--text-muted); font-size: 14px; }
+    .phase-overview-card-value { display: block; margin-top: 6px; color: var(--text-primary); font-size: 18px; font-weight: 800; }
+    .phase-overview-note { margin: 0; padding: 12px 14px; color: var(--text-secondary); background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font-size: 14px; line-height: 1.5; }
+    .phase-overview-table { overflow-x: auto; }
+    .phase-overview-table .baseline-table { min-width: 680px; }
+
     .shell-slot-card {
       background: var(--bg-inset);
       border: 1px dashed var(--border-strong);
@@ -2078,7 +2091,7 @@
       const state = {
         activeView: 'baseline',
         portfolioSubTab: 'Summary',
-        baselineSubTab: 'Resource Loading',
+        baselineSubTab: 'Summary Program',
         resourceLoadingTab: 'cost',
         costClarificationOpen: false, // Hidden by default until user clicks "Cost Loading Clarification" tab
         costClarificationSection: 'overview',
@@ -4825,16 +4838,13 @@
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
         <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Prequalification &amp; Nomination">Prequalification &amp; Nomination</button>
         <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Material">Material</button>
-        <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Method Statement">Method Statement</button>
-        <button type="button" role="tab" aria-selected="true" class="eng-subtab-btn active" data-eng-subtab="Shop Drawing">Shop Drawing</button>
+          <button type="button" role="tab" aria-selected="true" class="eng-subtab-btn active" data-eng-subtab="Method Statement">Method Statement</button>
+          <button type="button" role="tab" aria-selected="false" class="eng-subtab-btn" data-eng-subtab="Shop Drawing">Shop Drawing</button>
       </div>
     </section>
 
     <section class="schedule-panel" style="padding: 18px;">
-      <div class="empty-canvas" id="summaryEmptyCanvas">
-        <div class="empty-canvas-title" id="summaryEmptyTitle">Prequalification &amp; Nomination</div>
-        <div class="empty-canvas-sub">Empty tab container.</div>
-      </div>
+      <div id="phaseOverviewPanel" class="phase-overview" style="display:none;" aria-live="polite"></div>
       <div id="engMaterialPanel" style="display:none;">
         <div id="materialTabRoot"><div class="topbar" style="position:relative;top:auto;margin-bottom:16px;border-radius:12px;">
     <div class="brand">
@@ -4891,7 +4901,7 @@
           class="prequalification-frame"
           src="./prequalification-nomination.html"
           title="Keturah Hub Prequalification and Nomination Schedule"
-          loading="lazy"
+          loading="eager"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 280px);min-height:680px;border:0;border-radius:10px;background:#070b14;"
         ></iframe>
@@ -4901,7 +4911,7 @@
           class="method-statement-frame"
           src="./method-statement.html"
           title="Keturah Hub Method Statement Dashboard"
-          loading="lazy"
+          loading="eager"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 280px);min-height:680px;border:0;border-radius:10px;background:var(--bg,#070b14);"
         ></iframe>
@@ -4911,7 +4921,7 @@
           class="shop-drawing-frame"
           src="./shop-drawings.html"
           title="Keturah Resort Shop Drawings Submission and Approval Tracker — Rev 09"
-          loading="lazy"
+          loading="eager"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 240px);min-height:760px;border:0;border-radius:10px;background:#0b0f17;"
         ></iframe>
@@ -4921,7 +4931,7 @@
           class="procurement-frame"
           src="./procurement-source.html"
           title="Keturah Resort Procurement Intelligence Hub — Revision 09"
-          loading="lazy"
+          loading="eager"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 240px);min-height:760px;border:0;border-radius:10px;background:#0b101b;"
         ></iframe>
@@ -4938,15 +4948,14 @@
         const tabs = root.querySelectorAll('[data-summary-tab]');
         const engBar = root.querySelector('#engineeringSubTabs');
         const engSubTabs = root.querySelectorAll('[data-eng-subtab]');
-        const titleEl = root.querySelector('#summaryEmptyTitle');
-        const emptyCanvas = root.querySelector('#summaryEmptyCanvas');
+        const phaseOverviewPanel = root.querySelector('#phaseOverviewPanel');
         const matPanel = root.querySelector('#engMaterialPanel');
         const prequalificationPanel = root.querySelector('#engPrequalificationPanel');
         const methodStatementPanel = root.querySelector('#engMethodStatementPanel');
         const shopDrawingPanel = root.querySelector('#engShopDrawingPanel');
         const procurementPanel = root.querySelector('#procurementPanel');
 
-        let activeEngSub = 'Shop Drawing';
+        let activeEngSub = 'Method Statement';
         engSubTabs.forEach(b => {
           if (b.classList.contains('active')) {
             activeEngSub = b.getAttribute('data-eng-subtab') || activeEngSub;
@@ -4960,16 +4969,19 @@
   const isMaterial = isEng && activeEngSub === 'Material';
   const isPrequalification = isEng && activeEngSub === 'Prequalification & Nomination';
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
-  const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
-  const isProcurement = phaseName === 'Procurement';
-  if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
-  if (emptyCanvas) emptyCanvas.style.display = isMaterial || isPrequalification || isMethodStatement || isShopDrawing || isProcurement ? 'none' : '';
-  if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
+          const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
+          const isProcurement = phaseName === 'Procurement';
+          const hasPhaseOverview = ['Construction', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
+          if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
+          if (phaseOverviewPanel) {
+            phaseOverviewPanel.style.display = hasPhaseOverview ? 'flex' : 'none';
+            if (hasPhaseOverview) phaseOverviewPanel.innerHTML = renderSummaryPhaseOverview(phaseName);
+          }
+          if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
   if (shopDrawingPanel) shopDrawingPanel.style.display = isShopDrawing ? 'block' : 'none';
   if (procurementPanel) procurementPanel.style.display = isProcurement ? 'block' : 'none';
-          if (titleEl) titleEl.textContent = isEng ? activeEngSub : phaseName;
 
           if (isMaterial && !materialInitialized && typeof window.initMaterialTab === 'function') {
             materialInitialized = true;
@@ -4999,6 +5011,11 @@
             btn.classList.add('active');
             btn.setAttribute('aria-selected', 'true');
             activeEngSub = btn.getAttribute('data-eng-subtab') || activeEngSub;
+            tabs.forEach(phaseTab => {
+              const isEngineering = phaseTab.getAttribute('data-summary-tab') === 'Engineering';
+              phaseTab.classList.toggle('active', isEngineering);
+              phaseTab.setAttribute('aria-selected', String(isEngineering));
+            });
             syncDisplay('Engineering');
           });
         });
@@ -5081,11 +5098,166 @@ window.initMaterialTab = function() {
     render();
   
 };
+      function renderSummaryPhaseOverview(phaseName) {
+        const phaseConfig = {
+          Construction: {
+            wbsName: 'Construction',
+            categories: ['Mansions', 'Plot 16', 'Plot 14'],
+            description: 'Construction milestones and the approved WBS allocation from the Rev-09 baseline.',
+            sourceNote: 'The current source provides a WBS roll-up and key milestones, not an activity-level construction register.'
+          },
+          Authorities: {
+            wbsName: null,
+            categories: ['Closeout'],
+            description: 'Authority approvals, testing and commissioning milestones listed in the Rev-09 narrative.',
+            sourceNote: 'No standalone authority WBS allocation is present in the source. The approvals and test records shown here are taken from the existing baseline narrative.'
+          },
+          'Handover & Deliveries': {
+            wbsName: 'Project Closeout & Handover',
+            categories: ['Closeout'],
+            description: 'Closeout and taking-over milestones, with the approved WBS allocation from Rev-09.',
+            sourceNote: 'The current source provides the closeout WBS roll-up and key milestones, not a separate delivery register.'
+          }
+        };
+        const config = phaseConfig[phaseName];
+        if (!config) return '';
+
+        const wbsRow = config.wbsName
+          ? COST_NARRATIVE_DATA.wbsBreakdown.find(row => row.wbs === config.wbsName)
+          : null;
+        const milestones = NARRATIVE_MILESTONES.filter(milestone =>
+          config.categories.includes(milestone.category) ||
+          ((phaseName === 'Authorities' || phaseName === 'Handover & Deliveries') &&
+            milestone.name.includes('Taking-Over Certificate'))
+        );
+        const authorityTests = phaseName === 'Authorities' ? NARRATIVE_TC_TESTS : [];
+        const allocation = wbsRow ? `AED ${wbsRow.aed}` : 'No separate WBS line';
+        const share = wbsRow ? wbsRow.share : 'Not separately allocated';
+
+        return `
+          <div class="phase-overview">
+            <header class="phase-overview-header">
+              <div>
+                <p class="phase-overview-eyebrow">APPROVED BASELINE · REV-09</p>
+                <h2 class="phase-overview-title">${phaseName}</h2>
+                <p class="phase-overview-copy">${config.description}</p>
+              </div>
+              <span class="status-chip">Baseline view</span>
+            </header>
+            <div class="phase-overview-grid">
+              <article class="phase-overview-card">
+                <span class="phase-overview-card-label">WBS allocation</span>
+                <strong class="phase-overview-card-value">${allocation}</strong>
+              </article>
+              <article class="phase-overview-card">
+                <span class="phase-overview-card-label">Share of approved budget</span>
+                <strong class="phase-overview-card-value">${share}</strong>
+              </article>
+              <article class="phase-overview-card">
+                <span class="phase-overview-card-label">Source milestones</span>
+                <strong class="phase-overview-card-value">${milestones.length}</strong>
+              </article>
+            </div>
+            ${authorityTests.length ? `
+              <section class="sub-card" aria-labelledby="authority-tests-title">
+                <div class="entity-header">
+                  <h3 class="sub-card-title" id="authority-tests-title">Testing &amp; Commissioning Requirements</h3>
+                  <span class="meta-chip">${authorityTests.length} source records</span>
+                </div>
+                <div class="phase-overview-table baseline-table-wrap">
+                  <table class="baseline-table">
+                    <thead><tr><th scope="col">Test</th><th scope="col">Authority / Standard</th><th scope="col">Requirement</th></tr></thead>
+                    <tbody>${authorityTests.map(test => `
+                      <tr><td>${test.code}</td><td>${test.authority}</td><td class="text-col">${test.title} — ${test.desc}</td></tr>
+                    `).join('')}</tbody>
+                  </table>
+                </div>
+              </section>
+            ` : ''}
+            <section class="sub-card" aria-labelledby="phase-milestones-title">
+              <div class="entity-header">
+                <h3 class="sub-card-title" id="phase-milestones-title">Milestones available in Rev-09</h3>
+                <span class="meta-chip">${milestones.length} records</span>
+              </div>
+              <div class="phase-overview-table baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead><tr><th scope="col">Category</th><th scope="col">Milestone / Activity</th><th scope="col">Baseline Start</th><th scope="col">Baseline Finish</th><th scope="col">Path</th></tr></thead>
+                  <tbody>${milestones.map(milestone => `
+                    <tr>
+                      <td><span class="meta-chip">${milestone.category}</span></td>
+                      <td class="text-col">${milestone.name}</td>
+                      <td>${milestone.start}</td>
+                      <td>${milestone.finish}</td>
+                      <td>${milestone.critical ? 'Longest path' : 'Baseline'}</td>
+                    </tr>
+                  `).join('')}</tbody>
+                </table>
+              </div>
+            </section>
+            <p class="phase-overview-note">${config.sourceNote}</p>
+          </div>
+        `;
+      }
+
+      function renderCriticalPathSubTab() {
+        return `<div id="narrativeReportRoot" class="section-stack">${renderSection4Milestones(state.narrative)}</div>`;
+      }
+
+      function renderBasisScheduleSubTab() {
+        const { meta, fundingComponents, wbsBreakdown, stageRates } = COST_NARRATIVE_DATA;
+        return `
+          <div class="section-stack">
+            <section class="narrative-sec-block" aria-labelledby="basis-title">
+              <div class="narrative-sec-title">
+                <span id="basis-title">${meta.title}</span>
+                <span class="meta-chip gold">${meta.revision}</span>
+              </div>
+              <p class="sub-card-body">Basis date: ${meta.basisDate}. Planned cash flow spans ${meta.periodsCount} periods (${meta.periodSpan}). Source total: ${meta.fundedTotal}.</p>
+              <div class="grid-4">
+                <article class="kpi-card"><div class="kpi-label">Baseline revision</div><div class="sub-card-title">${meta.revision}</div></article>
+                <article class="kpi-card"><div class="kpi-label">Basis date</div><div class="sub-card-title">${meta.basisDate}</div></article>
+                <article class="kpi-card"><div class="kpi-label">Planning periods</div><div class="sub-card-title">${meta.periodsCount} months</div><p class="sub-card-body">${meta.periodSpan}</p></article>
+                <article class="kpi-card"><div class="kpi-label">Peak planned month</div><div class="sub-card-title">${meta.peakMonth}</div><p class="sub-card-body">${meta.peakAmount} · ${meta.peakShare}</p></article>
+              </div>
+            </section>
+            <section class="sub-card" aria-labelledby="basis-wbs-title">
+              <h3 class="sub-card-title" id="basis-wbs-title">Approved WBS Allocation</h3>
+              <div class="phase-overview-table baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead><tr><th scope="col">Work Breakdown</th><th scope="col">Budget (AED)</th><th scope="col">Share</th></tr></thead>
+                  <tbody>${wbsBreakdown.map(row => `<tr><td class="text-col">${row.wbs}</td><td>${row.aed}</td><td>${row.share}</td></tr>`).join('')}</tbody>
+                </table>
+              </div>
+            </section>
+            <section class="sub-card" aria-labelledby="basis-funding-title">
+              <h3 class="sub-card-title" id="basis-funding-title">Funding Components &amp; Basis</h3>
+              <div class="phase-overview-table baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead><tr><th scope="col">Component</th><th scope="col">Amount (AED)</th><th scope="col">Basis</th></tr></thead>
+                  <tbody>${fundingComponents.map(row => `<tr><td class="text-col">${row.component}</td><td>${row.amount}</td><td class="text-col">${row.basis}</td></tr>`).join('')}</tbody>
+                </table>
+              </div>
+            </section>
+            <section class="sub-card" aria-labelledby="basis-stage-title">
+              <h3 class="sub-card-title" id="basis-stage-title">Stage Assumptions</h3>
+              <div class="phase-overview-table baseline-table-wrap">
+                <table class="baseline-table">
+                  <thead><tr><th scope="col">Stage</th><th scope="col">Project Share</th><th scope="col">Amount (AED)</th><th scope="col">Residual Rate</th></tr></thead>
+                  <tbody>${stageRates.map(row => `<tr><td class="text-col">${row.stage}</td><td>${row.projShare}</td><td>${row.aed}</td><td>${row.residualRate}</td></tr>`).join('')}</tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
       function renderApprovedBaselineView() {
         const currentSub = state.baselineSubTab;
         const isNarrativeSubTab = currentSub === NARRATIVE_TAB_LABEL;
         const isResourceSubTab = currentSub === 'Resource Loading';
         const isSummaryProgramSubTab = currentSub === 'Summary Program';
+        const isCriticalPathSubTab = currentSub === 'Critical Path & Milestones';
+        const isBasisSubTab = currentSub === 'Basis of Schedule & Assumptions';
 
         workspaceMain.innerHTML = `
           <section class="card card-pad">
@@ -5112,12 +5284,11 @@ window.initMaterialTab = function() {
                     ? renderResourceLoadingContainer()
                     : isSummaryProgramSubTab
                       ? renderSummaryProgramSubTab()
-                      : `
-                        <div class="empty-canvas" style="margin-top:20px;">
-                          <div class="empty-canvas-title">${currentSub} — Empty Shell</div>
-                          <div class="empty-canvas-sub">Clean empty container ready for step-by-step entry.</div>
-                        </div>
-                      `
+                      : isCriticalPathSubTab
+                        ? renderCriticalPathSubTab()
+                        : isBasisSubTab
+                          ? renderBasisScheduleSubTab()
+                          : ''
               }
             </div>
           </section>
@@ -5133,7 +5304,7 @@ window.initMaterialTab = function() {
           });
         });
 
-        if (isNarrativeSubTab) {
+        if (isNarrativeSubTab || isCriticalPathSubTab) {
           attachNarrativeReportListeners();
         } else if (isResourceSubTab) {
           attachResourceLoadingListeners();
