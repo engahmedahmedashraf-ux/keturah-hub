@@ -152,7 +152,7 @@
       <thead>
         <tr>
           <th>Plot</th><th>Asset</th><th>Activity</th><th>Procurement Category</th><th>Trade</th>
-          <th>Duration</th><th>BL Start</th><th>BL Finish</th><th>Late Finish</th><th>Cost (AED)</th><th>Float</th>
+          <th>Duration</th><th>BL Start</th><th>BL Finish</th><th>Late Start</th><th>Late Finish</th><th>Cost (AED)</th><th>Float</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -306,7 +306,7 @@ function render() {
     const cls = r.f <= 60 ? 'pill-crit' : (r.f <= 180 ? 'pill-mod' : 'pill-ok');
     return `<tr>
       <td>${r.plot}</td><td>${r.asset}</td><td>${r.act}</td><td>${r.procurementCategory || 'Program Total'}</td><td>${r.tr}</td>
-      <td>${r.d}d</td><td>${r.bs}</td><td>${r.bf}</td><td>${r.lf}</td>
+      <td>${r.d}d</td><td>${r.bs}</td><td>${r.bf}</td><td>${r.ls}</td><td>${r.lf}</td>
       <td>${Math.round(r.c).toLocaleString('en-US')}</td>
       <td><span class="pill ${cls}">${r.f}d</span></td>
     </tr>`;
@@ -315,9 +315,9 @@ function render() {
 
 function exportCSV() {
   const rows = getFiltered();
-  const header = ['Plot','Asset','Activity','Procurement_Category','Trade','Duration','BL_Start','BL_Finish','Late_Finish','Cost_AED','Float_Days'];
+  const header = ['Plot','Asset','Activity','Procurement_Category','Trade','Duration','BL_Start','BL_Finish','Late_Start','Late_Finish','Cost_AED','Float_Days'];
   const csv = [header.join(',')]
-    .concat(rows.map(r => [r.plot, r.asset, `"${r.act.replace(/"/g,'""')}"`, `"${r.procurementCategory}"`, r.tr, r.d, r.bs, r.bf, r.lf, r.c, r.f].join(',')))
+    .concat(rows.map(r => [r.plot, r.asset, `"${r.act.replace(/"/g,'""')}"`, `"${r.procurementCategory}"`, r.tr, r.d, r.bs, r.bf, r.ls, r.lf, r.c, r.f].join(',')))
     .join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
