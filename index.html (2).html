@@ -5099,13 +5099,20 @@ window.initMaterialTab = function() {
   
 };
       function renderSummaryPhaseOverview(phaseName) {
+        if (phaseName === 'Construction') {
+          return `
+            <section class="phase-overview" aria-labelledby="construction-empty-title">
+              <header class="phase-overview-header">
+                <div>
+                  <h2 class="phase-overview-title" id="construction-empty-title">Construction</h2>
+                  <p class="phase-overview-copy">This space is clear and ready to be rebuilt from scratch.</p>
+                </div>
+              </header>
+            </section>
+          `;
+        }
+
         const phaseConfig = {
-          Construction: {
-            wbsName: 'Construction',
-            categories: ['Mansions', 'Plot 16', 'Plot 14'],
-            description: 'Construction milestones and the approved WBS allocation from the Rev-09 baseline.',
-            sourceNote: 'The current source provides a WBS roll-up and key milestones, not an activity-level construction register.'
-          },
           Authorities: {
             wbsName: null,
             categories: ['Closeout'],
