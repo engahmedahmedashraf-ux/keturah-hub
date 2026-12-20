@@ -642,6 +642,62 @@
     .phase-overview-table { overflow-x: auto; }
     .phase-overview-table .baseline-table { min-width: 680px; }
 
+    .construction-dashboard { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .construction-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .construction-kicker { margin: 0; color: var(--accent-sky); font: 700 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+    .construction-title { margin: 4px 0; color: var(--text-primary); font-size: 22px; line-height: 1.3; }
+    .construction-copy { max-width: 76ch; margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
+    .construction-batch-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--accent-sky-border); border-radius: 999px; background: var(--accent-sky-soft); color: var(--accent-sky); font: 700 11px var(--font-mono); white-space: nowrap; }
+    .construction-mansion-strip { display: flex; gap: 8px; overflow-x: auto; padding: 1px 1px 5px; }
+    .construction-mansion-tab { display: flex; flex: 1 0 140px; flex-direction: column; gap: 3px; min-width: 140px; padding: 11px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); text-align: left; transition: border-color .15s ease, background-color .15s ease; }
+    .construction-mansion-tab:hover { border-color: var(--accent-sky-border); }
+    .construction-mansion-tab[aria-pressed="true"] { border-color: var(--accent-sky-border); background: var(--accent-sky-soft); color: var(--text-primary); }
+    .construction-mansion-name { font: 700 13px var(--font-mono); }
+    .construction-mansion-count { color: var(--text-muted); font-size: 11px; }
+    .construction-mansion-cost { color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+    .construction-metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .construction-metric { min-width: 0; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-inset); }
+    .construction-metric-label { display: block; color: var(--text-muted); font-size: 11px; }
+    .construction-metric-value { display: block; overflow: hidden; margin-top: 5px; color: var(--text-primary); font-size: 17px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .construction-metric-note { display: block; margin-top: 3px; color: var(--text-dim); font-size: 10px; }
+    .construction-source-note { font-size: 12px; }
+    .construction-card { overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }
+    .construction-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 16px; }
+    .construction-card-title { margin: 0; color: var(--text-primary); font-size: 15px; }
+    .construction-card-subtitle { margin: 3px 0 0; color: var(--text-muted); font-size: 11px; }
+    .construction-action { min-height: 36px; padding: 8px 11px; border: 1px solid var(--accent-sky-border); border-radius: var(--radius-sm); background: var(--accent-sky-soft); color: var(--accent-sky); font-size: 11px; font-weight: 700; }
+    .construction-action:hover { border-color: var(--accent-sky); }
+    .construction-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; padding: 0 16px 14px; }
+    .construction-filter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .construction-filter label { color: var(--text-muted); font-size: 10px; font-weight: 700; }
+    .construction-filter input, .construction-filter select { width: 100%; min-height: 36px; padding: 7px 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); outline: none; background: var(--bg-inset); color: var(--text-primary); font-size: 11px; }
+    .construction-filter input:focus, .construction-filter select:focus { border-color: var(--accent-sky); box-shadow: 0 0 0 2px var(--accent-sky-soft); }
+    .construction-results-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 11px; color: var(--text-muted); font-size: 11px; }
+    .construction-table-wrap { max-height: 610px; overflow: auto; border-top: 1px solid var(--border-subtle); }
+    .construction-table { width: 100%; min-width: 1220px; border-collapse: separate; border-spacing: 0; font-size: 11px; }
+    .construction-table caption { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-inset); color: var(--text-muted); font-size: 10px; text-align: left; }
+    .construction-table th { position: sticky; top: 0; z-index: 1; padding: 10px 9px; border-bottom: 1px solid var(--border-strong); background: var(--bg-surface-elevated); color: var(--text-muted); font-size: 9px; font-weight: 700; letter-spacing: .04em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+    .construction-table td { padding: 9px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); vertical-align: top; }
+    .construction-table tbody tr:hover { background: var(--accent-sky-soft); }
+    .construction-table .construction-id { color: var(--text-muted); font: 10px var(--font-mono); white-space: nowrap; }
+    .construction-table .construction-activity { min-width: 270px; color: var(--text-primary); font-weight: 600; }
+    .construction-table .construction-date, .construction-table .construction-number { font: 10px var(--font-mono); white-space: nowrap; }
+    .construction-table .construction-cost { color: var(--text-primary); font: 700 10px var(--font-mono); white-space: nowrap; }
+    .construction-scope-pill, .construction-float-pill { display: inline-flex; align-items: center; padding: 3px 7px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-inset); color: var(--text-secondary); font-size: 9px; white-space: nowrap; }
+    .construction-scope-pill.plot { border-color: var(--accent-violet-border); background: var(--accent-violet-soft); color: var(--accent-violet); }
+    .construction-float-pill.near { border-color: var(--accent-rose-border); background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .construction-float-pill.watch { border-color: var(--accent-amber-border); background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .construction-float-pill.comfortable { border-color: var(--accent-emerald-border); background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .construction-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; padding: 11px 16px; }
+    .construction-page-label { color: var(--text-muted); font-size: 10px; }
+    .construction-page-controls { display: flex; align-items: center; gap: 7px; }
+    .construction-page-controls button { min-height: 32px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--text-secondary); font-size: 10px; }
+    .construction-page-controls button:disabled { cursor: not-allowed; opacity: .45; }
+    .construction-empty, .construction-loading { padding: 28px 16px; color: var(--text-muted); text-align: center; }
+    .construction-retry { margin-top: 8px; }
+    @media (max-width: 900px) { .construction-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .construction-metric-grid { grid-template-columns: 1fr 1fr; } .construction-title { font-size: 19px; } .construction-card-head, .construction-pagination { align-items: flex-start; flex-direction: column; } .construction-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 12px; padding-left: 12px; } }
+
     .shell-slot-card {
       background: var(--bg-inset);
       border: 1px dashed var(--border-strong);
@@ -1644,7 +1700,8 @@
   
 </style>
 <link rel="stylesheet" href="./engineering-analytics.css" />
-<script src="./engineering-analytics.js"></script>
+  <script src="./engineering-analytics.js"></script>
+  <script src="./construction-dashboard.js"></script>
 </head>
 <body>
   <header class="mobile-header">
@@ -4977,6 +5034,9 @@
             phaseOverviewPanel.style.display = hasPhaseOverview ? 'flex' : 'none';
             if (hasPhaseOverview) phaseOverviewPanel.innerHTML = renderSummaryPhaseOverview(phaseName);
           }
+          if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
+            window.initConstructionTab();
+          }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5101,14 +5161,9 @@ window.initMaterialTab = function() {
       function renderSummaryPhaseOverview(phaseName) {
         if (phaseName === 'Construction') {
           return `
-            <section class="phase-overview" aria-labelledby="construction-empty-title">
-              <header class="phase-overview-header">
-                <div>
-                  <h2 class="phase-overview-title" id="construction-empty-title">Construction</h2>
-                  <p class="phase-overview-copy">This space is clear and ready to be rebuilt from scratch.</p>
-                </div>
-              </header>
-            </section>
+            <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register">
+              <div class="construction-loading" role="status">Loading M02–M06 activity schedule…</div>
+            </div>
           `;
         }
 
