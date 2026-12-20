@@ -35,16 +35,28 @@
     }).format(new Date(`${value}T00:00:00Z`));
   };
 
+  function prepareActivities(records) {
+    return records.map((item, index) => ({
+      ...item,
+      wbsMajor: getWbsGroup(item),
+      wbsSub: getWbsSubgroup(item),
+      wbsCode: getWbsCodePath(item),
+      recordKey: String(index),
+    })).sort((a, b) =>
+      a.baselineStart.localeCompare(b.baselineStart) || a.id.localeCompare(b.id) || a.activity.localeCompare(b.activity)
+    );
+  }
+
   function loadActivities() {
     if (!activitiesRequest) {
-      activitiesRequest = fetch('./construction-activities-m02-m13.json')
+      activitiesRequest = fetch('./construction-activities-m02-m13.json', { priority: 'low' })
         .then((response) => {
           if (!response.ok) throw new Error('Schedule data could not be loaded.');
           return response.json();
         })
         .then((payload) => {
           if (!Array.isArray(payload.activities)) throw new Error('Schedule data format is invalid.');
-          return payload.activities;
+          return prepareActivities(payload.activities);
         })
         .catch((error) => {
           activitiesRequest = null;
@@ -173,17 +185,7 @@
     `)].join('');
   }
 
-  function createDashboard(root, records) {
-    const orderedRecords = records.map((item, index) => ({
-      ...item,
-      wbsMajor: getWbsGroup(item),
-      wbsSub: getWbsSubgroup(item),
-      wbsCode: getWbsCodePath(item),
-      recordKey: String(index),
-    })).sort((a, b) =>
-      a.baselineStart.localeCompare(b.baselineStart) || a.id.localeCompare(b.id) || a.activity.localeCompare(b.activity)
-    );
-
+  function createDashboard(root, orderedRecords) {
     root.innerHTML = `
       <header class="construction-heading">
         <div>
@@ -191,10 +193,10 @@
           <h2 class="construction-title">Construction Activities</h2>
           <p class="construction-copy">Detailed construction register for Mansions 02–13, including baseline dates, late dates, total float and activity-level budget from both uploaded programmes.</p>
         </div>
-        <span class="construction-batch-pill">M02–M13 · ${records.length.toLocaleString('en-US')} activities</span>
+        <span class="construction-batch-pill">M02–M13 · ${orderedRecords.length.toLocaleString('en-US')} activities</span>
       </header>
       <div class="construction-mansion-strip" role="group" aria-label="Filter by villa">
-        ${renderMansionTabs(records)}
+        ${renderMansionTabs(orderedRecords)}
       </div>
       <section class="construction-wbs-panel" aria-labelledby="constructionWbsTitle">
         <div class="construction-wbs-heading">
@@ -226,7 +228,7 @@
         <div class="construction-filters">
           <div class="construction-filter"><label for="constructionSearch">Activity / ID</label><input id="constructionSearch" type="search" placeholder="Search activities…" autocomplete="off"></div>
           <div class="construction-filter"><label for="constructionScope">Scope</label><select id="constructionScope"><option value="all">All scopes</option><option value="General">General</option><option value="Plot-specific">Plot-specific</option></select></div>
-          <div class="construction-filter"><label for="constructionTrade">Work package</label><select id="constructionTrade">${renderTradeOptions(records)}</select></div>
+          <div class="construction-filter"><label for="constructionTrade">Work package</label><select id="constructionTrade">${renderTradeOptions(orderedRecords)}</select></div>
           <div class="construction-filter"><label for="constructionFloat">Total float</label><select id="constructionFloat"><option value="all">All float ranges</option><option value="near">Near-critical · 0–30 days</option><option value="watch">Watch · 31–60 days</option><option value="comfortable">Over 60 days</option></select></div>
           <div class="construction-filter"><label for="constructionFrom">Baseline window from</label><input id="constructionFrom" type="date"></div>
           <div class="construction-filter"><label for="constructionTo">Baseline window to</label><input id="constructionTo" type="date"></div>
@@ -478,6 +480,8 @@
     renderRows();
   }
 
+  window.preloadConstructionActivities = () => loadActivities().catch(() => undefined);
+
   window.initConstructionTab = async function initConstructionTab() {
     const root = document.getElementById('constructionTabRoot');
     if (!root) return;
@@ -496,4 +500,10 @@
       root.querySelector('#constructionRetry').addEventListener('click', window.initConstructionTab);
     }
   };
+
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(window.preloadConstructionActivities, { timeout: 1200 });
+  } else {
+    window.setTimeout(window.preloadConstructionActivities, 250);
+  }
 })();
