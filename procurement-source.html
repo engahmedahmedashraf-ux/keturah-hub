@@ -112,6 +112,14 @@
     <div class="field"><label>Search Activity</label><input id="fSearch" placeholder="MEP, FCU, Marble, Lift..." /></div>
     <div class="field"><label>Plot / Precinct</label><select id="fPlot"><option value="">All Plots</option></select></div>
     <div class="field"><label>Asset / Building / Villa</label><select id="fAsset"><option value="">All Assets</option></select></div>
+    <div class="field"><label>Procurement Category</label>
+      <select id="fCategory">
+        <option value="">All Procurement Categories</option>
+        <option value="Civil Procurement, Fabrication, Shipping and Delivery">Civil Procurement, Fabrication, Shipping and Delivery</option>
+        <option value="Architectural Procurement, Fabrication, Shipping and Delivery">Architectural Procurement, Fabrication, Shipping and Delivery</option>
+        <option value="Long Lead Items">Long Lead Items</option>
+      </select>
+    </div>
     <div class="field"><label>Work / Trade</label><select id="fTrade"><option value="">All Trades</option></select></div>
     <div class="field"><label>Float Health</label>
       <select id="fFloat">
@@ -151,7 +159,7 @@
     <table>
       <thead>
         <tr>
-          <th>Plot</th><th>Asset</th><th>Activity</th><th>Trade</th>
+          <th>Plot</th><th>Asset</th><th>Activity</th><th>Procurement Category</th><th>Trade</th>
           <th>Duration</th><th>BL Start</th><th>BL Finish</th><th>Late Finish</th><th>Cost (AED)</th><th>Float</th>
         </tr>
       </thead>
@@ -172,6 +180,30 @@ function normalizeActivityName(activity) {
 
 DATA.forEach(record => {
   record.act = normalizeActivityName(record.act);
+});
+
+const PROCUREMENT_CATEGORIES = {
+  civil: 'Civil Procurement, Fabrication, Shipping and Delivery',
+  architectural: 'Architectural Procurement, Fabrication, Shipping and Delivery',
+  longLead: 'Long Lead Items',
+};
+const procurementCategoryByAsset = new Map();
+
+DATA.forEach(record => {
+  const assetKey = `${record.plot}|${record.asset}`;
+  const activityName = record.act.toLowerCase();
+
+  if (activityName.startsWith(PROCUREMENT_CATEGORIES.civil.toLowerCase())) {
+    procurementCategoryByAsset.set(assetKey, PROCUREMENT_CATEGORIES.civil);
+  } else if (activityName.startsWith(PROCUREMENT_CATEGORIES.architectural.toLowerCase())) {
+    procurementCategoryByAsset.set(assetKey, PROCUREMENT_CATEGORIES.architectural);
+  } else if (record.s && activityName === 'mep works') {
+    procurementCategoryByAsset.set(assetKey, PROCUREMENT_CATEGORIES.architectural);
+  } else if (activityName === PROCUREMENT_CATEGORIES.longLead.toLowerCase()) {
+    procurementCategoryByAsset.set(assetKey, PROCUREMENT_CATEGORIES.longLead);
+  }
+
+  record.procurementCategory = procurementCategoryByAsset.get(assetKey) || '';
 });
 
 const OFFICIAL_PROCUREMENT_TOTAL = DATA.find(record => record.plot === 'General')?.c ?? 0;
@@ -205,6 +237,7 @@ function getFiltered() {
   const p = el('fPlot').value;
   const a = el('fAsset').value;
   const t = el('fTrade').value;
+  const category = el('fCategory').value;
   const fl = el('fFloat').value;
   const sumMode = el('fSummary').value;
 
@@ -212,11 +245,12 @@ function getFiltered() {
     if (sumMode === 'leaf' && d.s) return false;
     if (p && d.plot !== p) return false;
     if (a && d.asset !== a) return false;
+    if (category && d.procurementCategory !== category) return false;
     if (t && d.tr !== t) return false;
     if (fl === 'crit' && d.f > 60) return false;
     if (fl === 'mod' && (d.f <= 60 || d.f > 180)) return false;
     if (fl === 'ok' && d.f <= 180) return false;
-    if (q && !(`${d.act} ${d.asset} ${d.plot} ${d.tr}`.toLowerCase().includes(q))) return false;
+    if (q && !(`${d.act} ${d.asset} ${d.plot} ${d.tr} ${d.procurementCategory}`.toLowerCase().includes(q))) return false;
     return true;
   });
 }
@@ -279,7 +313,7 @@ function render() {
   el('tbody').innerHTML = rows.map(r => {
     const cls = r.f <= 60 ? 'pill-crit' : (r.f <= 180 ? 'pill-mod' : 'pill-ok');
     return `<tr>
-      <td>${r.plot}</td><td>${r.asset}</td><td>${r.act}</td><td>${r.tr}</td>
+      <td>${r.plot}</td><td>${r.asset}</td><td>${r.act}</td><td>${r.procurementCategory || 'Program Total'}</td><td>${r.tr}</td>
       <td>${r.d}d</td><td>${r.bs}</td><td>${r.bf}</td><td>${r.lf}</td>
       <td>${Math.round(r.c).toLocaleString('en-US')}</td>
       <td><span class="pill ${cls}">${r.f}d</span></td>
@@ -289,9 +323,9 @@ function render() {
 
 function exportCSV() {
   const rows = getFiltered();
-  const header = ['Plot','Asset','Activity','Trade','Duration','BL_Start','BL_Finish','Late_Finish','Cost_AED','Float_Days'];
+  const header = ['Plot','Asset','Activity','Procurement_Category','Trade','Duration','BL_Start','BL_Finish','Late_Finish','Cost_AED','Float_Days'];
   const csv = [header.join(',')]
-    .concat(rows.map(r => [r.plot, r.asset, `"${r.act.replace(/"/g,'""')}"`, r.tr, r.d, r.bs, r.bf, r.lf, r.c, r.f].join(',')))
+    .concat(rows.map(r => [r.plot, r.asset, `"${r.act.replace(/"/g,'""')}"`, `"${r.procurementCategory}"`, r.tr, r.d, r.bs, r.bf, r.lf, r.c, r.f].join(',')))
     .join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -301,10 +335,10 @@ function exportCSV() {
 }
 
 el('fSearch').addEventListener('input', render);
-['fAsset','fTrade','fFloat','fSummary'].forEach(id => el(id).addEventListener('change', render));
+['fAsset','fCategory','fTrade','fFloat','fSummary'].forEach(id => el(id).addEventListener('change', render));
 el('fPlot').addEventListener('change', () => { populateAssets(); render(); });
 el('btnReset').addEventListener('click', () => {
-  ['fSearch','fPlot','fAsset','fTrade','fFloat'].forEach(id => el(id).value = '');
+  ['fSearch','fPlot','fAsset','fCategory','fTrade','fFloat'].forEach(id => el(id).value = '');
   el('fSummary').value = 'leaf';
   populateAssets(); render();
 });
