@@ -4912,6 +4912,16 @@
           style="display:block;width:100%;height:calc(100vh - 240px);min-height:760px;border:0;border-radius:10px;background:#0b0f17;"
         ></iframe>
       </div>
+      <div id="procurementPanel" style="display:none;">
+        <iframe
+          class="procurement-frame"
+          src="./procurement-source.html"
+          title="Keturah Resort Procurement Intelligence Hub — Revision 09"
+          loading="lazy"
+          sandbox="allow-scripts allow-downloads"
+          style="display:block;width:100%;height:calc(100vh - 240px);min-height:760px;border:0;border-radius:10px;background:#0b101b;"
+        ></iframe>
+      </div>
     </section>`;
 
       function renderSummaryProgramSubTab() {
@@ -4930,6 +4940,7 @@
         const prequalificationPanel = root.querySelector('#engPrequalificationPanel');
         const methodStatementPanel = root.querySelector('#engMethodStatementPanel');
         const shopDrawingPanel = root.querySelector('#engShopDrawingPanel');
+        const procurementPanel = root.querySelector('#procurementPanel');
 
         let activeEngSub = 'Shop Drawing';
         engSubTabs.forEach(b => {
@@ -4946,12 +4957,14 @@
   const isPrequalification = isEng && activeEngSub === 'Prequalification & Nomination';
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
   const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
+  const isProcurement = phaseName === 'Procurement';
   if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
-  if (emptyCanvas) emptyCanvas.style.display = isMaterial || isPrequalification || isMethodStatement || isShopDrawing ? 'none' : '';
+  if (emptyCanvas) emptyCanvas.style.display = isMaterial || isPrequalification || isMethodStatement || isShopDrawing || isProcurement ? 'none' : '';
   if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
   if (shopDrawingPanel) shopDrawingPanel.style.display = isShopDrawing ? 'block' : 'none';
+  if (procurementPanel) procurementPanel.style.display = isProcurement ? 'block' : 'none';
           if (titleEl) titleEl.textContent = isEng ? activeEngSub : phaseName;
 
           if (isMaterial && !materialInitialized && typeof window.initMaterialTab === 'function') {
