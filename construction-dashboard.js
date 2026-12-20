@@ -1,6 +1,6 @@
 (() => {
   const PAGE_SIZE = 50;
-  const MANSIONS = ['M02', 'M03', 'M04', 'M05', 'M06'];
+  const MANSIONS = ['M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13'];
   const TRADE_LABELS = {
     BAC: 'Backfilling',
     DEW: 'Dewatering',
@@ -37,7 +37,7 @@
 
   function loadActivities() {
     if (!activitiesRequest) {
-      activitiesRequest = fetch('./construction-activities-m02-m06.json')
+      activitiesRequest = fetch('./construction-activities-m02-m13.json')
         .then((response) => {
           if (!response.ok) throw new Error('Schedule data could not be loaded.');
           return response.json();
@@ -107,15 +107,15 @@
         <div>
           <p class="construction-kicker">Approved baseline · Rev-09</p>
           <h2 class="construction-title">Construction Activities</h2>
-          <p class="construction-copy">Detailed construction register for Mansions 02–06, including baseline dates, late dates, total float and activity-level budget from the uploaded programme.</p>
+          <p class="construction-copy">Detailed construction register for Mansions 02–13, including baseline dates, late dates, total float and activity-level budget from both uploaded programmes.</p>
         </div>
-        <span class="construction-batch-pill">M02–M06 · ${records.length.toLocaleString('en-US')} activities</span>
+        <span class="construction-batch-pill">M02–M13 · ${records.length.toLocaleString('en-US')} activities</span>
       </header>
       <div class="construction-mansion-strip" role="group" aria-label="Filter by mansion">
         ${renderMansionTabs(records)}
       </div>
       <div class="construction-metric-grid" id="constructionMetrics" aria-label="Filtered activity summary"></div>
-      <p class="phase-overview-note construction-source-note">Source reconciliation: M02–M06 activity-line budgets sum to AED 346,131,714; the PDF program header reports AED 345,972,520, a difference of AED 159,194. Detailed rows are preserved as provided and are not adjusted to the header roll-up.</p>
+      <p class="phase-overview-note construction-source-note">Reconciliation: M02–M06 detailed rows total AED 346,131,714 vs source roll-up AED 345,972,520 (+AED 159,194); M07–M13 detailed rows total AED 485,702,284 vs source roll-up AED 485,722,001 (−AED 19,717). All source activity rows are preserved; no roll-up values were substituted.</p>
       <section class="construction-card" aria-labelledby="constructionRegisterTitle">
         <header class="construction-card-head">
           <div>
@@ -139,7 +139,7 @@
         </div>
         <div class="construction-table-wrap">
           <table class="construction-table">
-            <caption>Construction activities for Mansions M02 through M06</caption>
+            <caption>Construction activities for Mansions M02 through M13</caption>
             <thead><tr>
               <th scope="col">Activity ID</th><th scope="col">Activity</th><th scope="col">Mansion</th><th scope="col">Scope</th>
               <th scope="col">BL Start</th><th scope="col">BL Finish</th><th scope="col">Late Start</th><th scope="col">Late Finish</th>
@@ -251,7 +251,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'construction-m02-m06-filtered.csv';
+      link.download = 'construction-m02-m13-filtered.csv';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -307,7 +307,7 @@
       if (!root.isConnected) return;
       root.innerHTML = `
         <div class="construction-empty" role="alert">
-          The M02–M06 activity schedule could not be loaded.
+          The M02–M13 activity schedule could not be loaded.
           <div><button class="construction-action construction-retry" id="constructionRetry" type="button">Retry loading schedule</button></div>
         </div>
       `;

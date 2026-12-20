@@ -649,7 +649,7 @@
     .construction-copy { max-width: 76ch; margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
     .construction-batch-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--accent-sky-border); border-radius: 999px; background: var(--accent-sky-soft); color: var(--accent-sky); font: 700 11px var(--font-mono); white-space: nowrap; }
     .construction-mansion-strip { display: flex; gap: 8px; overflow-x: auto; padding: 1px 1px 5px; }
-    .construction-mansion-tab { display: flex; flex: 1 0 140px; flex-direction: column; gap: 3px; min-width: 140px; padding: 11px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); text-align: left; transition: border-color .15s ease, background-color .15s ease; }
+    .construction-mansion-tab { display: flex; flex: 1 0 112px; flex-direction: column; gap: 3px; min-width: 112px; padding: 11px 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); text-align: left; transition: border-color .15s ease, background-color .15s ease; }
     .construction-mansion-tab:hover { border-color: var(--accent-sky-border); }
     .construction-mansion-tab[aria-pressed="true"] { border-color: var(--accent-sky-border); background: var(--accent-sky-soft); color: var(--text-primary); }
     .construction-mansion-name { font: 700 13px var(--font-mono); }
@@ -5162,7 +5162,7 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register">
-              <div class="construction-loading" role="status">Loading M02–M06 activity schedule…</div>
+              <div class="construction-loading" role="status">Loading M02–M13 activity schedule…</div>
             </div>
           `;
         }
