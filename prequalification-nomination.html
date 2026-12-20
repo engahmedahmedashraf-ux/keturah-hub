@@ -87,6 +87,8 @@
   .drawer.open { right: 0; }
   .hidden { display: none; }
 </style>
+<link rel="stylesheet" href="./engineering-analytics.css" />
+<script src="./engineering-analytics.js"></script>
 </head>
 <body>
 <header>
@@ -165,9 +167,12 @@
         <select id="fPhase"><option value="">All Phases</option></select>
         <select id="fPackage"><option value="">All Packages / Activities</option></select>
         <select id="fSummary"><option value="">All Rows</option><option value="leaf">Leaf Activities Only</option><option value="summary">WBS Summaries Only</option></select>
+        <select id="fFloatHealthPQ" aria-label="Float Health"><option value="all">All Float Health</option><option value="critical">Critical (≤60d)</option><option value="moderate">Moderate (61–180d)</option><option value="comfortable">Comfortable (&gt;180d)</option></select>
         <button class="btn" id="exportCsv">Export CSV</button>
       </div>
     </div>
+
+    <div id="pqAnalytics"></div>
 
     <div class="table-wrap">
       <table>
@@ -263,16 +268,24 @@ function render() {
     }
     return true;
   });
+  const visibleRows = window.EngineeringAnalytics.filterRows(rows, document.getElementById('fFloatHealthPQ').value, r => r.tf);
+  window.EngineeringAnalytics.render(document.getElementById('pqAnalytics'), visibleRows, {
+    categoryTitle: 'Budget by Discipline / Phase (AED)',
+    category: r => r.discipline || r.phase,
+    asset: r => r.asset,
+    float: r => r.tf,
+    cost: r => r.cost,
+  });
 
-  document.getElementById('kpiCount').textContent = `${rows.length} records shown`;
-  const minTf = rows.length ? Math.min(...rows.map(r => r.tf)) : 0;
+  document.getElementById('kpiCount').textContent = `${visibleRows.length} records shown`;
+  const minTf = visibleRows.length ? Math.min(...visibleRows.map(r => r.tf)) : 0;
   document.getElementById('kpiFloat').textContent = `${minTf}d`;
 
-  const leafSum = rows.filter(r => !r.is_summary).reduce((acc, r) => acc + (r.cost || 0), 0);
+  const leafSum = visibleRows.filter(r => !r.is_summary).reduce((acc, r) => acc + (r.cost || 0), 0);
   document.getElementById('filteredCost').textContent = fmt(leafSum);
 
   const tbody = document.getElementById('tbody');
-  tbody.innerHTML = rows.map(r => `
+  tbody.innerHTML = visibleRows.map(r => `
     <tr data-id="${r.id}">
       <td>${r.id}</td>
       <td><span class="badge ${r.scope==='General'?'b-gen':'b-ps'}">${r.scope}</span></td>
@@ -356,7 +369,7 @@ document.querySelectorAll('.tab').forEach(btn => {
   });
 });
 
-['q','fScope','fAsset','fPhase','fPackage','fSummary'].forEach(id => {
+['q','fScope','fAsset','fPhase','fPackage','fSummary','fFloatHealthPQ'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
 });

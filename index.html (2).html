@@ -1630,6 +1630,8 @@
 #materialTabRoot .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
   
 </style>
+<link rel="stylesheet" href="./engineering-analytics.css" />
+<script src="./engineering-analytics.js"></script>
 </head>
 <body>
   <header class="mobile-header">
@@ -4869,8 +4871,10 @@
           <div class="filter-group"><label for="fFrom">From Date (BL Start)</label><input id="fFrom" type="date" value="2026-04-01" /></div>
           <div class="filter-group"><label for="fTo">To Date (BL Finish)</label><input id="fTo" type="date" value="2027-06-30" /></div>
           <div class="filter-group"><label for="fSearch">Keyword</label><input id="fSearch" type="search" placeholder="Concrete, MEP, M07..." /></div>
+          <div class="filter-group"><label for="fFloatHealthMat">Float Health</label><select id="fFloatHealthMat"><option value="all">All Float Health</option><option value="critical">Critical (≤60d)</option><option value="moderate">Moderate (61–180d)</option><option value="comfortable">Comfortable (&gt;180d)</option></select></div>
         </div>
         <div class="btn-row"><button class="action-btn" id="btnExport" type="button">Export Filtered CSV</button><button class="secondary-btn" id="btnReset" type="button">Reset Filters</button></div>
+        <div id="matAnalytics"></div>
         <div class="table-wrap"><table><thead><tr><th>ID</th><th>Scope</th><th>Mansion / Asset</th><th>Material Type</th><th>Material Package</th><th>BL Start</th><th>BL Finish</th><th>Late Start</th><th>Late Finish</th><th class="num">TF (d)</th><th class="num">Cost (AED)</th></tr></thead><tbody id="matTbody"></tbody></table></div>
       </div>
     </section>
@@ -5022,12 +5026,12 @@ window.initMaterialTab = function() {
         document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
       });
     });
-    const fScope = document.getElementById("fScope"), fMansion = document.getElementById("fMansion"), fMatType = document.getElementById("fMatType"), fFrom = document.getElementById("fFrom"), fTo = document.getElementById("fTo"), fSearch = document.getElementById("fSearch"), tbody = document.getElementById("matTbody");
+    const fScope = document.getElementById("fScope"), fMansion = document.getElementById("fMansion"), fMatType = document.getElementById("fMatType"), fFrom = document.getElementById("fFrom"), fTo = document.getElementById("fTo"), fSearch = document.getElementById("fSearch"), fFloatHealth = document.getElementById("fFloatHealthMat"), tbody = document.getElementById("matTbody");
     fMansion.innerHTML = ["ALL", ...Array.from(new Set(RECORDS.map(r => r.asset)))].map(m => `<option value="${m}">${m === "ALL" ? "All Mansions / Project-Wide" : m}</option>`).join("");
     fMatType.innerHTML = ["ALL", ...Array.from(new Set(RECORDS.map(r => r.discipline)))].map(t => `<option value="${t}">${t === "ALL" ? "All Material Types" : t}</option>`).join("");
     function getFiltered() {
       const sc = fScope.value, mn = fMansion.value, mt = fMatType.value, fromD = fFrom.value, toD = fTo.value, q = fSearch.value.trim().toLowerCase();
-      return RECORDS.filter(r => {
+      const rows = RECORDS.filter(r => {
         if (sc !== "ALL" && r.scope !== sc) return false;
         if (mn !== "ALL" && r.asset !== mn) return false;
         if (mt !== "ALL" && r.discipline !== mt) return false;
@@ -5036,9 +5040,17 @@ window.initMaterialTab = function() {
         if (q && !`${r.id} ${r.asset} ${r.discipline} ${r.material} ${r.scope} ${r.start} ${r.finish} ${r.lateStart} ${r.lateFinish} ${fmtDate(r.start)} ${fmtDate(r.finish)} ${fmtDate(r.lateStart)} ${fmtDate(r.lateFinish)}`.toLowerCase().includes(q)) return false;
         return true;
       });
+      return window.EngineeringAnalytics.filterRows(rows, fFloatHealth.value, r => r.tf);
     }
     function render() {
       const list = getFiltered();
+      window.EngineeringAnalytics.render(document.getElementById("matAnalytics"), list, {
+        categoryTitle: 'Budget by Material Discipline (AED)',
+        category: r => r.discipline,
+        asset: r => r.asset,
+        float: r => r.tf,
+        cost: r => r.cost,
+      });
       const total = list.reduce((s, r) => s + r.cost, 0);
       document.getElementById("kpiCost").textContent = (total / 1e6).toFixed(2) + "M";
       document.getElementById("kpiCount").textContent = `${list.length} packages · AED ${total.toLocaleString()}`;
@@ -5055,7 +5067,7 @@ window.initMaterialTab = function() {
       const minTF = rows.reduce((m, r) => r.tf < m ? r.tf : m, rows[0].tf);
       return `<tr><td class="mono"><strong>${a}</strong></td><td class="mono">${fmtDate(minStart)}</td><td class="mono">${fmtDate(maxFinish)}</td><td class="mono late-pill">${fmtDate(minLS)}</td><td class="mono late-pill">${fmtDate(maxLF)}</td><td class="num mono">${minTF}</td><td class="num mono">${rows.length} items</td></tr>`;
     }).join("");
-    document.getElementById("btnReset").addEventListener("click", () => { fScope.value="ALL"; fMansion.value="ALL"; fMatType.value="ALL"; fFrom.value="2026-04-01"; fTo.value="2027-06-30"; fSearch.value=""; render(); });
+    document.getElementById("btnReset").addEventListener("click", () => { fScope.value="ALL"; fMansion.value="ALL"; fMatType.value="ALL"; fFrom.value="2026-04-01"; fTo.value="2027-06-30"; fSearch.value=""; fFloatHealth.value="all"; render(); });
     document.getElementById("btnExport").addEventListener("click", () => {
       const list = getFiltered();
       const hdr = "ID,Scope,Mansion_Asset,Material_Type,Material,BL_Start,BL_Finish,Late_Start,Late_Finish,TF_Days,Cost_AED\n";
@@ -5065,7 +5077,7 @@ window.initMaterialTab = function() {
       a.download = "keturah-material-rev09-v11.csv";
       a.click();
     });
-    [fScope, fMansion, fMatType, fFrom, fTo, fSearch].forEach(el => { el.addEventListener("input", render); el.addEventListener("change", render); });
+    [fScope, fMansion, fMatType, fFrom, fTo, fSearch, fFloatHealth].forEach(el => { el.addEventListener("input", render); el.addEventListener("change", render); });
     render();
   
 };

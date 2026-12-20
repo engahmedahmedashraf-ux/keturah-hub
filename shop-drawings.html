@@ -127,6 +127,8 @@
   .float-low { color: #f87171; font-weight: 600; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>
+<link rel="stylesheet" href="./engineering-analytics.css" />
+<script src="./engineering-analytics.js"></script>
 </head>
 <body>
 <header>
@@ -169,6 +171,12 @@
       <option value="detail">Detail Only (No Double Counting)</option>
       <option value="summary">Summary Only</option>
     </select>
+    <select id="fFloatHealthShop" aria-label="Float Health">
+      <option value="all">All Float Health</option>
+      <option value="critical">Critical (≤60d)</option>
+      <option value="moderate">Moderate (61–180d)</option>
+      <option value="comfortable">Comfortable (&gt;180d)</option>
+    </select>
     <input id="fromDate" type="date" title="BL Start From" />
     <input id="toDate" type="date" title="BL Finish To" />
   </div>
@@ -182,6 +190,8 @@
       Note: Use "Detail Only" when summing costs to avoid double counting summary rows.
     </div>
   </div>
+
+  <div id="shopDrawingAnalytics"></div>
 
   <div class="table-wrap">
     <table>
@@ -235,6 +245,7 @@ function sortBy(k) {
 function resetFilters() {
   ["q","areaFilter","typeFilter","fromDate","toDate"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("rowMode").value = "all";
+  document.getElementById("fFloatHealthShop").value = "all";
   render();
 }
 
@@ -245,6 +256,7 @@ function getFiltered() {
   const mode = document.getElementById("rowMode").value;
   const fDate = document.getElementById("fromDate").value ? new Date(document.getElementById("fromDate").value) : null;
   const tDate = document.getElementById("toDate").value ? new Date(document.getElementById("toDate").value) : null;
+  const floatHealth = document.getElementById("fFloatHealthShop").value;
 
   return DATA.filter(d => {
     if (mode === "detail" && d.sum) return false;
@@ -255,6 +267,9 @@ function getFiltered() {
     const bs = parseD(d.bs), bf = parseD(d.bf);
     if (fDate && bs && bs < fDate) return false;
     if (tDate && bf && bf > tDate) return false;
+    if (floatHealth === "critical" && d.tf > 60) return false;
+    if (floatHealth === "moderate" && (d.tf <= 60 || d.tf > 180)) return false;
+    if (floatHealth === "comfortable" && d.tf <= 180) return false;
     return true;
   }).sort((a,b) => {
     const va = a[sortKey], vb = b[sortKey];
@@ -265,6 +280,13 @@ function getFiltered() {
 
 function render() {
   filtered = getFiltered();
+  window.EngineeringAnalytics.render(document.getElementById("shopDrawingAnalytics"), filtered, {
+    categoryTitle: 'Budget by Drawing Type (AED)',
+    category: d => d.type,
+    asset: d => d.area,
+    float: d => d.tf,
+    cost: d => d.cost,
+  });
   const tbody = document.getElementById("tbody");
   const frag = document.createDocumentFragment();
   let costSum = 0, floatSum = 0, sumCount = 0;
@@ -315,7 +337,7 @@ function exportCSV() {
   a.click();
 }
 
-["q","areaFilter","typeFilter","rowMode","fromDate","toDate"].forEach(id => {
+["q","areaFilter","typeFilter","rowMode","fromDate","toDate","fFloatHealthShop"].forEach(id => {
   document.getElementById(id).addEventListener("input", render);
   document.getElementById(id).addEventListener("change", render);
 });

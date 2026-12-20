@@ -80,6 +80,8 @@
   .tf-warn { color: var(--accent-2); font-weight: 700; }
   .tf-crit { color: var(--bad); font-weight: 700; }
 </style>
+<link rel="stylesheet" href="./engineering-analytics.css" />
+<script src="./engineering-analytics.js"></script>
 </head>
 <body>
   <div class="topbar">
@@ -131,15 +133,17 @@
       <label>BL Start To
         <input id="fStartTo" type="date" value="2027-06-30" />
       </label>
-      <label>Float Risk
-        <select id="fFloat">
-          <option value="ALL">All Float</option>
-          <option value="tight">&lt;= 120d (Tight)</option>
-          <option value="med">121d – 240d (Moderate)</option>
-          <option value="high">&gt; 240d (Comfortable)</option>
+      <label>Float Health
+        <select id="fFloat" aria-label="Float Health">
+          <option value="all">All Float Health</option>
+          <option value="critical">Critical (≤60d)</option>
+          <option value="moderate">Moderate (61–180d)</option>
+          <option value="comfortable">Comfortable (&gt;180d)</option>
         </select>
       </label>
     </div>
+
+    <div id="methodAnalytics"></div>
 
     <div class="table-wrap">
       <table>
@@ -199,9 +203,9 @@ function getFiltered() {
     if (disc !== 'ALL' && d.discipline !== disc) return false;
     if (from && d.bl_start_iso < from) return false;
     if (to && d.bl_start_iso > to) return false;
-    if (fl === 'tight' && d.float > 120) return false;
-    if (fl === 'med' && (d.float <= 120 || d.float > 240)) return false;
-    if (fl === 'high' && d.float <= 240) return false;
+    if (fl === 'critical' && d.float > 60) return false;
+    if (fl === 'moderate' && (d.float <= 60 || d.float > 180)) return false;
+    if (fl === 'comfortable' && d.float <= 180) return false;
     if (q) {
       const hay = `${d.id} ${d.scope} ${d.asset} ${d.discipline} ${d.name}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -220,6 +224,13 @@ function fmtMoney(n) {
 
 function render() {
   const rows = getFiltered();
+  window.EngineeringAnalytics.render(document.getElementById('methodAnalytics'), rows, {
+    categoryTitle: 'Budget by Discipline (AED)',
+    category: r => r.discipline,
+    asset: r => r.asset,
+    float: r => r.float,
+    cost: r => r.cost,
+  });
   const totalCount = rows.reduce((s, r) => s + r.count, 0);
   const minTf = rows.length ? Math.min(...rows.map(r => r.float)) : 0;
 
@@ -277,7 +288,7 @@ el('resetFilters').addEventListener('click', () => {
   el('fDisc').value = 'ALL';
   el('fStartFrom').value = '2026-04-01';
   el('fStartTo').value = '2027-06-30';
-  el('fFloat').value = 'ALL';
+  el('fFloat').value = 'all';
   render();
 });
 
