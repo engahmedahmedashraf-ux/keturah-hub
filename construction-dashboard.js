@@ -118,7 +118,7 @@
         { id: 'ALL', label: 'Combined view', note: 'Mansions + Plots 16 & 14' },
         { id: 'MANSIONS', label: 'Mansions 02–13', note: '12 assets' },
         { id: 'PLOT16', label: 'Plot 16', note: 'B02 · B01 · common' },
-        { id: 'PLOT14', label: 'Plot 14 · file 1', note: 'G01 · C02 · G02 · excavation' },
+        { id: 'PLOT14', label: 'Plot 14 · both files', note: '5 buildings · excavation · common basement' }
       ];
       return `
         <div class="construction-scope-switch" role="group" aria-label="Choose programme scope">
@@ -274,7 +274,7 @@
           <label for="construction-unit-filter">${escapeHtml(asset.label)} building / shared scope</label>
           <select id="construction-unit-filter">
             <option value="ALL" ${state.unit === 'ALL' ? 'selected' : ''}>All ${escapeHtml(asset.label)} scopes</option>
-            ${plot.units.map((unit) => `<option value="${unit.id}" ${state.unit === unit.id ? 'selected' : ''}>${escapeHtml(unit.label)}</option>`).join('')}
+            ${plot.units.map((unit) => `<option value="${unit.id}" ${state.unit === unit.id ? 'selected' : ''}>${escapeHtml(unit.label)} · ${unit.durationDays} days · ${formatAED(unit.budgetAED)}</option>`).join('')}
           </select>
         </div>`;
     }
@@ -336,27 +336,32 @@
       const summaryFinish = summaryEntities.reduce((value, entity) => entity.baselineFinish > value ? entity.baselineFinish : value, summaryEntities[0].baselineFinish);
       const summaryBudget = summaryEntities.reduce((sum, entity) => sum + entity.budgetAED, 0);
       const scopeTitle = unit ? unit.label : asset ? asset.label : state.scope === 'ALL' ? `${assets.length} assets` : state.scope === 'MANSIONS' ? '12 mansions' : 'Plot schedule';
-      const budgetNote = unit ? `Selected ${asset.label} source summary row` : asset ? 'Selected asset-level source summary row' : 'Sum of selected asset-level source rows';
-      const countNote = unit ? `Schedule lines for ${unit.label}` : asset ? `Schedule lines for ${asset.label}` : state.scope === 'ALL' ? 'Mansions 02–13 + Plot 16 + Plot 14 (file 1)' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Buildings B02, B01 + common basement' : 'Buildings G01, C02, G02 + plot-wide excavation';
-      const dateNote = unit ? `Selected ${asset.label} scope baseline window` : asset ? 'Selected asset baseline window' : 'Earliest start → latest finish in this scope';
+      const budgetNote = unit ? `Selected ${unit.label} source summary row` : asset ? asset.group === 'PLOT14' ? 'Sum of Plot 14 programme rows from both PDFs' : 'Selected asset-level source summary row' : 'Sum of selected asset source roll-ups';
+      const countNote = unit ? `Schedule lines for ${unit.label}` : asset ? `Schedule lines for ${asset.label}` : state.scope === 'ALL' ? 'Mansions 02–13 + Plot 16 + Plot 14 (both files)' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Buildings B02, B01 + common basement' : 'Buildings G01, C02, G02, C03, C04 + excavation and common basement';
+      const dateNote = unit ? `${unit.durationDays}-day source programme duration · ${unit.label}` : asset ? 'Selected asset baseline window' : 'Earliest start → latest finish in this scope';
       const dateValue = `${formatDate(summaryStart)} → ${formatDate(summaryFinish)}`;
       const updateDate = data.sources.map((source) => source.updateDate).sort().at(-1);
       const villaCheck = data.budgetVarianceAED === 0
         ? 'Mansion-level summary rows reconcile with their programme total.'
         : `Mansion-level summary rows differ from their PDF programme total by ${formatAED(Math.abs(data.budgetVarianceAED))}.`;
       const plotChecks = [data.plot16, data.plot14].filter(Boolean).map((plot) => {
+        if (plot.sourceReconciliations?.length) {
+          return plot.sourceReconciliations.map((source) => source.varianceAED === 0
+            ? `${source.sourceTitle} unit summary rows reconcile with its programme total.`
+            : `${source.sourceTitle} unit summary rows total ${formatAED(source.unitSummaryTotalAED)} versus its programme row ${formatAED(source.programBudgetAED)} (difference: ${formatAED(Math.abs(source.varianceAED))}).`).join(' ');
+        }
         const variance = plot.unitSummaryVarianceAED;
         return variance === 0
           ? `${plot.label} unit summary rows reconcile with the ${plot.label.toLocaleLowerCase()} programme total.`
-          : `${plot.label} unit summary rows total ${formatAED(plot.unitSummaryTotalAED)} versus the ${plot.label} programme row ${formatAED(plot.budgetAED)} (difference: ${formatAED(Math.abs(variance))}).`;
+          : `${plot.label} unit summary rows total ${formatAED(plot.unitSummaryTotalAED)} versus the ${plot.label.toLocaleLowerCase()} programme row ${formatAED(plot.budgetAED)} (difference: ${formatAED(Math.abs(variance))}).`;
       }).join(' ');
       const scopeSubcopy = state.scope === 'ALL'
-        ? 'Combined view across Mansions 02–13, Plot 16, and the first Plot 14 file (G01, C02, G02 + excavation).'
+        ? 'Combined view across Mansions 02–13, Plot 16, and both Plot 14 schedule files.'
         : state.scope === 'MANSIONS'
           ? 'Mansion schedule only: Villas 02–13, with both plot programmes kept separate.'
           : state.scope === 'PLOT16'
             ? 'Plot 16 schedule only: Building B02, Building B01, and the shared podium basement.'
-            : 'Plot 14 file 1 only: Buildings G01, C02, G02, and plot-wide excavation.';
+            : 'Plot 14 schedule: Buildings G01, C02, G02, C03, C04, plus plot-wide excavation and the common basement.';
 
       root.innerHTML = `
         <header class="construction-heading">
@@ -367,7 +372,7 @@
           </div>
           <span class="construction-batch-pill">PROGRAMME DATE · ${formatDate(updateDate)}</span>
         </header>
-        <div class="construction-scope-note"><strong>Scope boundary</strong><span>Combined sources: M02–M13, Plot 16, and Plot 14 file 1 only (G01, C02, G02 + excavation). The remaining Plot 14 file can be added separately when provided.</span></div>
+        <div class="construction-scope-note"><strong>Scope boundary</strong><span>Combined sources: M02–M13, Plot 16, and both Plot 14 PDFs (G01, C02, G02, C03, C04, plot-wide excavation, and common basement). Plot 14 program totals are summed across the two source files; each file&apos;s unit-summary reconciliation is shown below.</span></div>
         ${renderScopeSwitch()}
         <div class="construction-metric-grid" aria-label="Construction programme summary">
           ${metric('Assets in scope', scopeTitle, countNote)}
@@ -377,7 +382,7 @@
         </div>
         <div class="construction-source-warning" role="note"><strong>Source reconciliation</strong><span>${escapeHtml(villaCheck)} ${escapeHtml(plotChecks)} These parent-level values are preserved from the PDFs and are not combined with child activity budgets.</span><small>Schedule data date: ${formatDate(updateDate)} · Baseline dates are planned dates, not actual progress.</small></div>
         <section class="construction-card" aria-labelledby="construction-asset-selector-title">
-          <div class="construction-card-head"><div><h3 class="construction-card-title" id="construction-asset-selector-title">Construction asset selector</h3><p class="construction-card-subtitle">Choose the combined portfolio, a source group, or one asset to update every chart and filter together.</p></div><span class="construction-insight-unit">${escapeHtml(asset ? asset.label : state.scope === 'ALL' ? 'Combined portfolio' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Plot 16' : 'Plot 14 · file 1')}</span></div>
+          <div class="construction-card-head"><div><h3 class="construction-card-title" id="construction-asset-selector-title">Construction asset selector</h3><p class="construction-card-subtitle">Choose the combined portfolio, a source group, or one asset to update every chart and filter together.</p></div><span class="construction-insight-unit">${escapeHtml(asset ? asset.label : state.scope === 'ALL' ? 'Combined portfolio' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Plot 16' : 'Plot 14 · both files')}</span></div>
           ${renderAssetCards()}
         </section>
         <div class="construction-insight-grid">
