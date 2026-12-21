@@ -4945,6 +4945,7 @@
           <button type="button" role="tab" aria-selected="true" class="filter-btn active" data-summary-tab="Engineering">Engineering</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Procurement">Procurement</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction">Construction</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction for Try and Error">Construction for Try and Error</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Authorities">Authorities</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Handover & Deliveries">Handover &amp; Deliveries</button>
         </div>
@@ -5085,7 +5086,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             phaseOverviewPanel.style.display = hasPhaseOverview ? 'flex' : 'none';
@@ -5093,6 +5094,8 @@
           }
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
+          } else if (phaseName === 'Construction for Try and Error' && typeof window.initConstructionTab === 'function') {
+            window.initConstructionTab('constructionTryErrorTabRoot');
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
@@ -5219,6 +5222,11 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
+          `;
+        }
+        if (phaseName === 'Construction for Try and Error') {
+          return `
+            <div id="constructionTryErrorTabRoot" class="construction-dashboard" aria-label="Construction for Try and Error activity register"></div>
           `;
         }
 

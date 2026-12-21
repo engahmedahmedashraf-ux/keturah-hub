@@ -475,8 +475,8 @@
     render();
   }
 
-  window.initConstructionTab = async function initConstructionTab() {
-    const root = document.getElementById('constructionTabRoot');
+  window.initConstructionTab = async function initConstructionTab(rootId = 'constructionTabRoot') {
+    const root = document.getElementById(rootId);
     if (!root || root.dataset.loading === 'true' || root.dataset.loaded === 'true') return;
     root.dataset.loading = 'true';
     root.innerHTML = '<div class="construction-loading" role="status">Loading the combined construction schedules…</div>';
@@ -491,7 +491,7 @@
       root.innerHTML = '<div class="construction-empty"><strong>Construction schedules could not be loaded.</strong><p>Refresh this tab to retry the source data.</p><button type="button" class="construction-action construction-retry" data-retry>Retry loading</button></div>';
       root.querySelector('[data-retry]').addEventListener('click', () => {
         delete root.dataset.loaded;
-        window.initConstructionTab();
+        window.initConstructionTab(rootId);
       });
       console.error('[v0] Construction schedule load failed:', error);
     }
