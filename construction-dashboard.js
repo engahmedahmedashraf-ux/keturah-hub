@@ -10,6 +10,36 @@
     'Lift Works',
     'Staircase 1 & 2',
   ];
+  const TRY_ERROR_BUILDING_TYPES = [
+    { id: 'villa', label: 'Villa / mansion' },
+    { id: 'plot-building', label: 'Plot buildings' },
+    { id: 'shared', label: 'Common basement' },
+    { id: 'plot-wide', label: 'Plot-wide works' },
+  ];
+  const TRY_ERROR_STAGES = [
+    { id: 'raft', label: 'Raft & foundations', shortLabel: 'Raft', tone: 'raft' },
+    { id: 'basement', label: 'Basement & enabling', shortLabel: 'Basement', tone: 'basement' },
+    { id: 'structure', label: 'Structure · floor by floor', shortLabel: 'Structure', tone: 'structure' },
+    { id: 'finishes', label: 'Finishes · floor by floor', shortLabel: 'Finishes', tone: 'finishes' },
+    { id: 'services', label: 'MEP & services', shortLabel: 'MEP', tone: 'services' },
+    { id: 'external', label: 'Facade & external works', shortLabel: 'External', tone: 'external' },
+    { id: 'vertical', label: 'Lifts & staircases', shortLabel: 'Vertical', tone: 'vertical' },
+    { id: 'other', label: 'General / uncategorized', shortLabel: 'General', tone: 'other' },
+  ];
+  const TRY_ERROR_FLOORS = [
+    { id: 'b2', label: 'Basement 02' },
+    { id: 'b1', label: 'Basement 01' },
+    { id: 'ground', label: 'Ground floor' },
+    { id: 'first', label: 'First floor' },
+    { id: 'second', label: 'Second floor' },
+    { id: 'third', label: 'Third floor' },
+    { id: 'fourth', label: 'Fourth floor' },
+    { id: 'fifth', label: 'Fifth floor' },
+    { id: 'sixth', label: 'Sixth floor' },
+    { id: 'seventh', label: 'Seventh floor' },
+    { id: 'roof', label: 'Roof / terrace' },
+    { id: 'general', label: 'General / floor not stated' },
+  ];
   let datasetPromise;
 
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -37,6 +67,41 @@
   const floatBand = (days) => days <= 60 ? 'near' : days <= 180 ? 'watch' : 'comfortable';
   const floatLabel = (days) => days <= 60 ? 'Low · ≤60d' : days <= 180 ? 'Moderate · 61–180d' : 'Comfortable · >180d';
 
+  function tryErrorBuildingType(row) {
+    if (row.group === 'MANSIONS') return 'villa';
+    if (/common basement/i.test(row.unit || '')) return 'shared';
+    if (/plot-wide/i.test(row.unit || '')) return 'plot-wide';
+    return 'plot-building';
+  }
+
+  function tryErrorStage(row) {
+    const name = (row.name || '').toLocaleLowerCase();
+    if (/\braft\b|foundation|piling|pile cap/.test(name)) return 'raft';
+    if (/basement|retaining|excavat|dewater|backfill|sump|water tank|ramp wall|substructure/.test(name)) return 'basement';
+    if (/\bmep\b|hvac|electrical|plumbing|fire.?fighting|drainage|telecom|lighting|service room/.test(name)) return 'services';
+    if (/facade|elevation|external|landscape|interlock|swimming pool|parking|signage|glazing|bmu/.test(name)) return 'external';
+    if (/\blift\b|staircase|stair case|\bstairs\b|chute/.test(name)) return 'vertical';
+    if (/finish|painting|tiling|joinery|ceiling|plaster|flooring|waterproof/.test(name)) return 'finishes';
+    if (/structure|concrete|column|shear wall|core|beam|slab|floor|level|roof/.test(name)) return 'structure';
+    return 'other';
+  }
+
+  function tryErrorFloor(row) {
+    const name = (row.name || '').toLocaleLowerCase().replace(/fivth/g, 'fifth');
+    if (/\bbasement\s*\(?\s*0?2\s*\)?\b|\bb0?2\b/.test(name)) return 'b2';
+    if (/\bbasement\s*\(?\s*0?1\s*\)?\b|\bb0?1\b/.test(name)) return 'b1';
+    if (/\bground\b/.test(name)) return 'ground';
+    if (/\b(first|1st)\b|\blevel[\s-]*0?1\b|\blevel\s*one\b/.test(name)) return 'first';
+    if (/\b(second|2nd)\b|\blevel[\s-]*0?2\b|\blevel\s*two\b/.test(name)) return 'second';
+    if (/\b(third|3rd)\b|\blevel[\s-]*0?3\b/.test(name)) return 'third';
+    if (/\b(fourth|4th)\b|\blevel[\s-]*0?4\b/.test(name)) return 'fourth';
+    if (/\b(fifth|5th|fivth)\b|\blevel[\s-]*0?5\b/.test(name)) return 'fifth';
+    if (/\b(sixth|6th|six)\b|\blevel[\s-]*0?6\b/.test(name)) return 'sixth';
+    if (/\b(seventh|7th|seven)\b|\blevel[\s-]*0?7\b/.test(name)) return 'seventh';
+    if (/\broof\b|terrace|penthouse|top roof/.test(name)) return 'roof';
+    return 'general';
+  }
+
   function getDataset() {
     if (!datasetPromise) {
       datasetPromise = fetch(DATA_URL)
@@ -52,8 +117,12 @@
     return datasetPromise;
   }
 
-  function renderDashboard(root, data) {
-    const state = { scope: 'ALL', asset: 'ALL', unit: 'ALL', query: '', float: 'all', page: 1 };
+  function renderDashboard(root, data, options = {}) {
+    const enhanced = options.enhanced === true;
+    const state = {
+      scope: 'ALL', asset: 'ALL', unit: 'ALL', query: '', float: 'all', page: 1,
+      tryBuildingType: 'ALL', tryBuilding: 'ALL', tryStage: 'ALL', tryFloor: 'ALL',
+    };
     const assets = data.assets;
     const assetById = new Map(assets.map((asset) => [asset.id, asset]));
     const plotAssetsByGroup = new Map(assets.filter((asset) => asset.group.startsWith('PLOT')).map((asset) => [asset.group, asset]));
@@ -61,6 +130,18 @@
 
     function scopeData(group) {
       return group?.startsWith('PLOT') ? data[group.toLocaleLowerCase()] || null : null;
+    }
+
+    function analyticsActivities(excludedFilters = []) {
+      const excluded = new Set(excludedFilters);
+      return scopedActivities().filter((row) => {
+        if (!enhanced) return true;
+        if (!excluded.has('buildingType') && state.tryBuildingType !== 'ALL' && tryErrorBuildingType(row) !== state.tryBuildingType) return false;
+        if (!excluded.has('building') && state.tryBuilding !== 'ALL' && row.unit !== state.tryBuilding) return false;
+        if (!excluded.has('stage') && state.tryStage !== 'ALL' && tryErrorStage(row) !== state.tryStage) return false;
+        if (!excluded.has('floor') && state.tryFloor !== 'ALL' && tryErrorFloor(row) !== state.tryFloor) return false;
+        return true;
+      });
     }
 
     function assetsInScope() {
@@ -102,7 +183,7 @@
 
     function filteredActivities() {
       const query = state.query.trim().toLocaleLowerCase();
-      return scopedActivities().filter((row) => {
+      return analyticsActivities().filter((row) => {
         if (state.float !== 'all' && floatBand(row.totalFloatDays) !== state.float) return false;
         if (query && !`${row.name} ${row.asset} ${row.unit} ${row.baselineStart} ${row.baselineFinish} ${row.lateStart} ${row.lateFinish}`.toLocaleLowerCase().includes(query)) return false;
         return true;
@@ -111,6 +192,108 @@
 
     function metric(label, value, note) {
       return `<article class="construction-metric"><span class="construction-metric-label">${escapeHtml(label)}</span><strong class="construction-metric-value">${escapeHtml(value)}</strong><span class="construction-metric-note">${escapeHtml(note)}</span></article>`;
+    }
+
+    function renderTryErrorFilters() {
+      const scopedRows = scopedActivities();
+      const typeRows = state.tryBuildingType === 'ALL'
+        ? scopedRows
+        : scopedRows.filter((row) => tryErrorBuildingType(row) === state.tryBuildingType);
+      const buildings = [...new Set(typeRows.map((row) => row.unit || row.asset))].sort((left, right) => left.localeCompare(right));
+      const floors = TRY_ERROR_FLOORS.filter((floor) => scopedRows.some((row) => tryErrorFloor(row) === floor.id));
+      return `
+        <section class="try-analytics-filter-panel" aria-labelledby="try-analytics-filter-title">
+          <div class="try-analytics-panel-heading">
+            <div><p class="construction-kicker">ANALYSIS CONTROLS</p><h3 class="construction-card-title" id="try-analytics-filter-title">Slice the programme</h3><p class="construction-card-subtitle">Every selection updates the floor charts and schedule register.</p></div>
+            <button type="button" class="construction-action" data-try-reset>Clear analysis filters</button>
+          </div>
+          <div class="try-analytics-filters">
+            <div class="construction-filter"><label for="try-building-type">Building type</label><select id="try-building-type"><option value="ALL">All building types</option>${TRY_ERROR_BUILDING_TYPES.map((type) => `<option value="${type.id}" ${state.tryBuildingType === type.id ? 'selected' : ''}>${type.label}</option>`).join('')}</select></div>
+            <div class="construction-filter"><label for="try-building">Building / scope</label><select id="try-building"><option value="ALL">All buildings in selection</option>${buildings.map((building) => `<option value="${escapeHtml(building)}" ${state.tryBuilding === building ? 'selected' : ''}>${escapeHtml(building)}</option>`).join('')}</select></div>
+            <div class="construction-filter"><label for="try-stage">Activity / work package</label><select id="try-stage"><option value="ALL">All work packages</option>${TRY_ERROR_STAGES.map((stage) => `<option value="${stage.id}" ${state.tryStage === stage.id ? 'selected' : ''}>${stage.label}</option>`).join('')}</select></div>
+            <div class="construction-filter"><label for="try-floor">Floor / zone</label><select id="try-floor"><option value="ALL">All floors and zones</option>${floors.map((floor) => `<option value="${floor.id}" ${state.tryFloor === floor.id ? 'selected' : ''}>${floor.label}</option>`).join('')}</select></div>
+          </div>
+        </section>`;
+    }
+
+    function renderTryErrorMetrics(rows) {
+      const stageCounts = TRY_ERROR_STAGES.map((stage) => ({ ...stage, count: rows.filter((row) => tryErrorStage(row) === stage.id).length }));
+      const leadStage = stageCounts.reduce((leader, stage) => stage.count > leader.count ? stage : leader, { shortLabel: '—', count: 0 });
+      const buildingCount = new Set(rows.map((row) => row.unit || row.asset)).size;
+      const floorCount = new Set(rows.map(tryErrorFloor)).size;
+      return `
+        <div class="construction-metric-grid try-analytics-metrics" aria-label="Filtered construction analysis summary">
+          ${metric('WBS lines in view', rows.length.toLocaleString(), 'Parent and child rows are both retained')}
+          ${metric('Buildings represented', buildingCount.toLocaleString(), 'Based on named buildings / scopes')}
+          ${metric('Leading work package', leadStage.shortLabel, `${leadStage.count.toLocaleString()} matching schedule lines`)}
+          ${metric('Floor / zone bands', floorCount.toLocaleString(), 'Unstated floors remain visible as general')}
+        </div>`;
+    }
+
+    function renderTryErrorStageChart(rows) {
+      const counts = TRY_ERROR_STAGES.map((stage) => ({ ...stage, count: rows.filter((row) => tryErrorStage(row) === stage.id).length }));
+      const maxCount = Math.max(1, ...counts.map((stage) => stage.count));
+      const total = counts.reduce((sum, stage) => sum + stage.count, 0);
+      return `
+        <section class="try-chart-card" aria-labelledby="try-stage-chart-title">
+          <div class="try-chart-heading"><div><p class="construction-kicker">WORK PACKAGE MIX</p><h3 id="try-stage-chart-title">Where the schedule is concentrated</h3></div><span class="construction-insight-unit">${total.toLocaleString()} WBS lines</span></div>
+          <div class="try-chart-rows" role="group" aria-label="Filter charts by work package">
+            ${counts.map((stage) => `<button type="button" class="try-chart-row" data-try-stage="${stage.id}" aria-pressed="${state.tryStage === stage.id}" title="Filter by ${stage.label}"><span class="try-chart-row-label">${stage.label}</span><span class="try-chart-track" aria-hidden="true"><span class="try-chart-fill tone-${stage.tone}" style="width:${(stage.count / maxCount * 100).toFixed(2)}%"></span></span><strong>${stage.count.toLocaleString()}</strong></button>`).join('')}
+          </div>
+          <p class="construction-chart-footnote">Choose a row to cross-filter. Categories are inferred from source WBS wording, not progress status.</p>
+        </section>`;
+    }
+
+    function renderTryErrorFloorChart(rows) {
+      const floorRows = TRY_ERROR_FLOORS.map((floor) => ({
+        ...floor,
+        stages: TRY_ERROR_STAGES.map((stage) => ({ ...stage, count: rows.filter((row) => tryErrorFloor(row) === floor.id && tryErrorStage(row) === stage.id).length })),
+      })).map((floor) => ({ ...floor, total: floor.stages.reduce((sum, stage) => sum + stage.count, 0) })).filter((floor) => floor.total > 0);
+      const maxTotal = Math.max(1, ...floorRows.map((floor) => floor.total));
+      return `
+        <section class="try-chart-card" aria-labelledby="try-floor-chart-title">
+          <div class="try-chart-heading"><div><p class="construction-kicker">FLOOR-BY-FLOOR</p><h3 id="try-floor-chart-title">Structure, finishes &amp; services by level</h3></div><span class="construction-insight-unit">schedule-line count</span></div>
+          ${floorRows.length ? `<div class="try-floor-list" role="group" aria-label="Filter charts by floor or zone">${floorRows.map((floor) => `<button type="button" class="try-floor-row" data-try-floor="${floor.id}" aria-pressed="${state.tryFloor === floor.id}" aria-label="Filter to ${floor.label}, ${floor.total.toLocaleString()} schedule lines"><span class="try-floor-label">${floor.label}</span><span class="try-floor-track" aria-hidden="true">${floor.stages.filter((stage) => stage.count).map((stage) => `<span class="try-chart-fill tone-${stage.tone}" title="${stage.label}: ${stage.count}" style="width:${(stage.count / maxTotal * 100).toFixed(2)}%"></span>`).join('')}</span><strong>${floor.total.toLocaleString()}</strong></button>`).join('')}</div>` : '<p class="try-chart-empty">No floor or zone rows match these filters.</p>'}
+          <div class="try-chart-legend" aria-label="Work package legend">${TRY_ERROR_STAGES.filter((stage) => floorRows.some((floor) => floor.stages.some((item) => item.id === stage.id && item.count))).map((stage) => `<span><i class="tone-${stage.tone}" aria-hidden="true"></i>${stage.shortLabel}</span>`).join('')}</div>
+          <p class="construction-chart-footnote">Floor is read from the activity name. Rows without a stated level are grouped under General / floor not stated.</p>
+        </section>`;
+    }
+
+    function renderTryErrorBuildingTypeChart(rows) {
+      const counts = TRY_ERROR_BUILDING_TYPES.map((type) => ({ ...type, count: rows.filter((row) => tryErrorBuildingType(row) === type.id).length }));
+      const maxCount = Math.max(1, ...counts.map((type) => type.count));
+      return `
+        <section class="try-chart-card" aria-labelledby="try-building-type-chart-title">
+          <div class="try-chart-heading"><div><p class="construction-kicker">BUILDING TYPOLOGY</p><h3 id="try-building-type-chart-title">Schedule by building type</h3></div><span class="construction-insight-unit">WBS lines</span></div>
+          <div class="try-chart-rows" role="group" aria-label="Filter charts by building type">
+            ${counts.map((type) => `<button type="button" class="try-chart-row" data-try-building-type="${type.id}" aria-pressed="${state.tryBuildingType === type.id}" title="Filter by ${type.label}"><span class="try-chart-row-label">${type.label}</span><span class="try-chart-track" aria-hidden="true"><span class="try-chart-fill tone-${type.id === 'villa' ? 'structure' : type.id === 'plot-building' ? 'external' : type.id === 'shared' ? 'basement' : 'services'}" style="width:${(type.count / maxCount * 100).toFixed(2)}%"></span></span><strong>${type.count.toLocaleString()}</strong></button>`).join('')}
+          </div>
+          <p class="construction-chart-footnote">Typology is derived from the source group and building / scope label.</p>
+        </section>`;
+    }
+
+    function renderTryErrorBuildingChart(rows) {
+      const availableBuildings = [...new Set(scopedActivities()
+        .filter((row) => state.tryBuildingType === 'ALL' || tryErrorBuildingType(row) === state.tryBuildingType)
+        .map((row) => row.unit || row.asset))]
+        .sort((left, right) => left.localeCompare(right));
+      const counts = availableBuildings.map((building) => ({ building, count: rows.filter((row) => (row.unit || row.asset) === building).length }));
+      const maxCount = Math.max(1, ...counts.map((building) => building.count));
+      return `
+        <section class="try-chart-card" aria-labelledby="try-building-chart-title">
+          <div class="try-chart-heading"><div><p class="construction-kicker">BUILDING COMPARISON</p><h3 id="try-building-chart-title">Schedule lines by building</h3></div><span class="construction-insight-unit">${counts.length} buildings / scopes</span></div>
+          ${counts.length ? `<div class="try-building-list" role="group" aria-label="Filter by building">${counts.map((item) => `<button type="button" class="try-chart-row" data-try-building="${escapeHtml(item.building)}" aria-pressed="${state.tryBuilding === item.building}" title="Filter by ${escapeHtml(item.building)}"><span class="try-chart-row-label">${escapeHtml(item.building)}</span><span class="try-chart-track" aria-hidden="true"><span class="try-chart-fill tone-structure" style="width:${(item.count / maxCount * 100).toFixed(2)}%"></span></span><strong>${item.count.toLocaleString()}</strong></button>`).join('')}</div>` : '<p class="try-chart-empty">No building rows match these filters.</p>'}
+          <p class="construction-chart-footnote">Select a building to compare its floor bands and work packages.</p>
+        </section>`;
+    }
+
+    function renderTryErrorCharts() {
+      return `<div class="try-chart-grid">
+        ${renderTryErrorStageChart(analyticsActivities(['stage']))}
+        ${renderTryErrorFloorChart(analyticsActivities(['floor']))}
+        ${renderTryErrorBuildingTypeChart(analyticsActivities(['buildingType', 'building']))}
+        ${renderTryErrorBuildingChart(analyticsActivities(['building']))}
+      </div>`;
     }
 
     function renderScopeSwitch() {
@@ -279,7 +462,7 @@
         </div>`;
     }
 
-    function renderActivityTable(rows) {
+    function renderActivityTable(rows, advanced = false) {
       const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
       state.page = Math.min(state.page, pages);
       const startIndex = (state.page - 1) * PAGE_SIZE;
@@ -292,13 +475,14 @@
       return `
         <section class="construction-card" aria-labelledby="construction-register-title">
           <div class="construction-card-head">
-              <div><h3 class="construction-card-title" id="construction-register-title">Complete construction schedule register</h3><p class="construction-card-subtitle">Baseline and late dates, original duration, budgeted total cost, and total float from all supplied PDFs.</p></div>
-            <button type="button" class="construction-action" data-export>Export filtered CSV</button>
+              <div><h3 class="construction-card-title" id="construction-register-title">${advanced ? 'Filtered construction activity register' : 'Complete construction schedule register'}</h3><p class="construction-card-subtitle">Baseline and late dates, original duration, budgeted total cost, and total float from all supplied PDFs.</p></div>
+              <button type="button" class="construction-action" data-export>Export filtered CSV</button>
           </div>
           <div class="construction-filters" role="search" aria-label="Filter construction schedule rows">
             <div class="construction-filter"><label for="construction-search">Search activity, asset, or building</label><input id="construction-search" type="search" value="${escapeHtml(state.query)}" placeholder="e.g. MEP, raft, Plot 14" autocomplete="off"></div>
-            <div class="construction-filter"><label for="construction-asset-filter">Asset</label><select id="construction-asset-filter"><option value="ALL" ${state.asset === 'ALL' ? 'selected' : ''}>${scopeLabel}</option>${(state.scope.startsWith('PLOT') ? [] : scopeAssets).map((asset) => `<option value="${asset.id}" ${state.asset === asset.id ? 'selected' : ''}>${escapeHtml(asset.label)}</option>`).join('')}</select></div>
-            ${renderUnitFilter()}
+            ${advanced ? '' : `<div class="construction-filter"><label for="construction-asset-filter">Asset</label><select id="construction-asset-filter"><option value="ALL" ${state.asset === 'ALL' ? 'selected' : ''}>${scopeLabel}</option>${(state.scope.startsWith('PLOT') ? [] : scopeAssets).map((asset) => `<option value="${asset.id}" ${state.asset === asset.id ? 'selected' : ''}>${escapeHtml(asset.label)}</option>`).join('')}</select></div>`}
+            ${advanced ? '' : renderUnitFilter()}
+
             <div class="construction-filter"><label for="construction-float-filter">Total-float band</label><select id="construction-float-filter"><option value="all" ${state.float === 'all' ? 'selected' : ''}>All float bands</option><option value="near" ${state.float === 'near' ? 'selected' : ''}>Low · ≤60 days</option><option value="watch" ${state.float === 'watch' ? 'selected' : ''}>Moderate · 61–180 days</option><option value="comfortable" ${state.float === 'comfortable' ? 'selected' : ''}>Comfortable · &gt;180 days</option></select></div>
             <div class="construction-filter construction-reset-filter"><span class="construction-filter-spacer" aria-hidden="true"></span><button type="button" class="construction-action construction-reset-button" data-reset>Reset filters</button></div>
           </div>
@@ -330,6 +514,7 @@
       const asset = currentAsset();
       const unit = currentUnit();
       const activities = scopedActivities();
+      const analysisRows = enhanced ? analyticsActivities() : activities;
       const rows = filteredActivities();
       const summaryEntities = unit ? [unit] : asset ? [asset] : assetsInScope();
       const summaryStart = summaryEntities.reduce((value, entity) => entity.baselineStart < value ? entity.baselineStart : value, summaryEntities[0].baselineStart);
@@ -366,21 +551,23 @@
       root.innerHTML = `
         <header class="construction-heading">
           <div>
-            <p class="construction-kicker">KETURAH RESORT · MANSIONS + PLOTS 16 &amp; 14 · REV-09</p>
-            <h2 class="construction-title">Mansions, Plot 16 &amp; Plot 14 construction programme</h2>
-            <p class="construction-copy">${scopeSubcopy} Compare baseline dates, budget roll-ups, total-float bands, and the complete activity register from the selected scope.</p>
+            <p class="construction-kicker">${enhanced ? 'KETURAH RESORT · TRY &amp; ERROR · FLOOR-LEVEL ANALYSIS' : 'KETURAH RESORT · MANSIONS + PLOTS 16 &amp; 14 · REV-09'}</p>
+            <h2 class="construction-title">${enhanced ? 'Construction intelligence · floor by floor' : 'Mansions, Plot 16 &amp; Plot 14 construction programme'}</h2>
+            <p class="construction-copy">${enhanced ? `${scopeSubcopy} Cross-filter building type, named building, work package and floor against the baseline schedule.` : `${scopeSubcopy} Compare baseline dates, budget roll-ups, total-float bands, and the complete activity register from the selected scope.`}</p>
           </div>
           <span class="construction-batch-pill">PROGRAMME DATE · ${formatDate(updateDate)}</span>
         </header>
-        <div class="construction-scope-note"><strong>Scope boundary</strong><span>Combined sources: M02–M13, Plot 16, and both Plot 14 PDFs (G01, C02, G02, C03, C04, plot-wide excavation, and common basement). Plot 14 program totals are summed across the two source files; each file&apos;s unit-summary reconciliation is shown below.</span></div>
+        <div class="construction-scope-note"><strong>${enhanced ? 'Source boundary' : 'Scope boundary'}</strong><span>${enhanced ? 'Only source schedule wording is classified. The files contain baseline dates and WBS rows, not actual progress percentages; parent and child lines are both retained.' : 'Combined sources: M02–M13, Plot 16, and both Plot 14 PDFs (G01, C02, G02, C03, C04, plot-wide excavation, and common basement). Plot 14 program totals are summed across the two source files; each file&apos;s unit-summary reconciliation is shown below.'}</span></div>
         ${renderScopeSwitch()}
-        <div class="construction-metric-grid" aria-label="Construction programme summary">
+        ${enhanced ? renderTryErrorFilters() : ''}
+        ${enhanced ? renderTryErrorMetrics(analysisRows) : `<div class="construction-metric-grid" aria-label="Construction programme summary">
           ${metric('Assets in scope', scopeTitle, countNote)}
           ${metric('Source roll-up budget', formatAED(summaryBudget), budgetNote)}
           ${metric('Schedule rows', activities.length.toLocaleString(), countNote)}
           ${metric('Baseline window', dateValue, dateNote)}
-        </div>
+        </div>`}
         <div class="construction-source-warning" role="note"><strong>Source reconciliation</strong><span>${escapeHtml(villaCheck)} ${escapeHtml(plotChecks)} These parent-level values are preserved from the PDFs and are not combined with child activity budgets.</span><small>Schedule data date: ${formatDate(updateDate)} · Baseline dates are planned dates, not actual progress.</small></div>
+        ${enhanced ? renderTryErrorCharts() : `
         <section class="construction-card" aria-labelledby="construction-asset-selector-title">
           <div class="construction-card-head"><div><h3 class="construction-card-title" id="construction-asset-selector-title">Construction asset selector</h3><p class="construction-card-subtitle">Choose the combined portfolio, a source group, or one asset to update every chart and filter together.</p></div><span class="construction-insight-unit">${escapeHtml(asset ? asset.label : state.scope === 'ALL' ? 'Combined portfolio' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Plot 16' : 'Plot 14 · both files')}</span></div>
           ${renderAssetCards()}
@@ -391,16 +578,85 @@
         </div>
         ${renderFloatSummary()}
         <div class="construction-scope-note construction-reading-note"><strong>How to read these values</strong><span>BL = baseline. Original duration is in days. Late dates and total float are reproduced from the programme. WBS parent rows and child rows are both retained; their costs overlap and must not be added as independent line items.</span></div>
-        <div class="construction-package-anchor" aria-label="${escapeHtml(asset ? `Selected asset: ${asset.label}` : 'Asset work packages')}">${renderKeyPackages()}</div>
-        ${renderActivityTable(rows)}
+        <div class="construction-package-anchor" aria-label="${escapeHtml(asset ? `Selected asset: ${asset.label}` : 'Asset work packages')}">${renderKeyPackages()}</div>`}
+        ${enhanced ? '<div class="construction-scope-note try-analytics-note"><strong>Reading the charts</strong><span>Counts represent source WBS lines, including parent and child rows. They are not budget sums or percentage complete. Floor bands come from activity names; unspecific rows stay in General / floor not stated.</span></div>' : ''}
+        ${renderActivityTable(rows, enhanced)}
         <p class="construction-source-footnote">Sources: ${escapeHtml(data.sources.map((source) => `${source.title} · DD ${formatDate(source.updateDate)}`).join(' · '))} · Repeated PDF text and obvious spacing artifacts are normalized for readability; numeric schedule values are unchanged.</p>
       `;
 
+      if (enhanced) {
+        root.querySelector('#try-building-type').addEventListener('change', (event) => {
+          state.tryBuildingType = event.currentTarget.value;
+          state.tryBuilding = 'ALL';
+          state.page = 1;
+          render();
+        });
+        root.querySelector('#try-building').addEventListener('change', (event) => {
+          state.tryBuilding = event.currentTarget.value;
+          state.page = 1;
+          render();
+        });
+        root.querySelector('#try-stage').addEventListener('change', (event) => {
+          state.tryStage = event.currentTarget.value;
+          state.page = 1;
+          render();
+        });
+        root.querySelector('#try-floor').addEventListener('change', (event) => {
+          state.tryFloor = event.currentTarget.value;
+          state.page = 1;
+          render();
+        });
+        root.querySelectorAll('[data-try-stage]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const stage = button.getAttribute('data-try-stage');
+            state.tryStage = state.tryStage === stage ? 'ALL' : stage;
+            state.page = 1;
+            render();
+          });
+        });
+        root.querySelectorAll('[data-try-floor]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const floor = button.getAttribute('data-try-floor');
+            state.tryFloor = state.tryFloor === floor ? 'ALL' : floor;
+            state.page = 1;
+            render();
+          });
+        });
+        root.querySelectorAll('[data-try-building-type]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const type = button.getAttribute('data-try-building-type');
+            state.tryBuildingType = state.tryBuildingType === type ? 'ALL' : type;
+            state.tryBuilding = 'ALL';
+            state.page = 1;
+            render();
+          });
+        });
+        root.querySelectorAll('[data-try-building]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const building = button.getAttribute('data-try-building');
+            state.tryBuilding = state.tryBuilding === building ? 'ALL' : building;
+            state.page = 1;
+            render();
+          });
+        });
+        root.querySelector('[data-try-reset]').addEventListener('click', () => {
+          state.tryBuildingType = 'ALL';
+          state.tryBuilding = 'ALL';
+          state.tryStage = 'ALL';
+          state.tryFloor = 'ALL';
+          state.page = 1;
+          render();
+        });
+      }
       root.querySelectorAll('[data-scope]').forEach((button) => {
         button.addEventListener('click', () => {
           state.scope = button.getAttribute('data-scope') || 'ALL';
           state.asset = 'ALL';
           state.unit = 'ALL';
+          state.tryBuildingType = 'ALL';
+          state.tryBuilding = 'ALL';
+          state.tryStage = 'ALL';
+          state.tryFloor = 'ALL';
           state.page = 1;
           render();
         });
@@ -423,12 +679,15 @@
         search.focus();
         search.setSelectionRange(selectionStart, selectionEnd);
       });
-      root.querySelector('#construction-asset-filter').addEventListener('change', (event) => {
-        state.asset = event.currentTarget.value;
-        state.unit = 'ALL';
-        state.page = 1;
-        render();
-      });
+      const assetFilter = root.querySelector('#construction-asset-filter');
+      if (assetFilter) {
+        assetFilter.addEventListener('change', (event) => {
+          state.asset = event.currentTarget.value;
+          state.unit = 'ALL';
+          state.page = 1;
+          render();
+        });
+      }
       const unitFilter = root.querySelector('#construction-unit-filter');
       if (unitFilter) {
         unitFilter.addEventListener('change', (event) => {
@@ -448,6 +707,10 @@
         state.unit = 'ALL';
         state.query = '';
         state.float = 'all';
+        state.tryBuildingType = 'ALL';
+        state.tryBuilding = 'ALL';
+        state.tryStage = 'ALL';
+        state.tryFloor = 'ALL';
         state.page = 1;
         render();
       });
@@ -475,7 +738,7 @@
     render();
   }
 
-  window.initConstructionTab = async function initConstructionTab(rootId = 'constructionTabRoot') {
+  window.initConstructionTab = async function initConstructionTab(rootId = 'constructionTabRoot', options = {}) {
     const root = document.getElementById(rootId);
     if (!root || root.dataset.loading === 'true' || root.dataset.loaded === 'true') return;
     root.dataset.loading = 'true';
@@ -485,13 +748,13 @@
       if (!root.isConnected) return;
       root.dataset.loading = 'false';
       root.dataset.loaded = 'true';
-      renderDashboard(root, data);
+      renderDashboard(root, data, options);
     } catch (error) {
       root.dataset.loading = 'false';
       root.innerHTML = '<div class="construction-empty"><strong>Construction schedules could not be loaded.</strong><p>Refresh this tab to retry the source data.</p><button type="button" class="construction-action construction-retry" data-retry>Retry loading</button></div>';
       root.querySelector('[data-retry]').addEventListener('click', () => {
         delete root.dataset.loaded;
-        window.initConstructionTab(rootId);
+        window.initConstructionTab(rootId, options);
       });
       console.error('[v0] Construction schedule load failed:', error);
     }
