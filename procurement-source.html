@@ -135,7 +135,6 @@
 
   <div class="kpis">
     <div class="kpi"><div class="label">Official Procurement Total</div><div class="val" id="kpiOfficialBudget">AED 0</div><div class="sub">PDF Rev 09 • procurement only</div></div>
-    <div class="kpi"><div class="label">Visible Activity Sum</div><div class="val" id="kpiCost">AED 0</div><div class="sub" id="kpiCostSub">PDF activity rows; not the official total</div></div>
     <div class="kpi"><div class="label">Active Packages</div><div class="val" id="kpiCount">0</div><div class="sub" id="kpiAssetsSub">Across 0 assets</div></div>
     <div class="kpi"><div class="label">Avg. Total Float</div><div class="val" id="kpiFloat">0d</div><div class="sub" id="kpiCritSub">0 critical items</div></div>
     <div class="kpi"><div class="label">Avg. Duration</div><div class="val" id="kpiDur">0d</div><div class="sub">BL Start &rarr; Late Finish</div></div>
@@ -284,15 +283,12 @@ function renderCharts(rows) {
 
 function render() {
   const rows = getFiltered();
-  const totalCost = rows.reduce((s, r) => s + r.c, 0);
   const avgFloat = rows.length ? Math.round(rows.reduce((s, r) => s + r.f, 0) / rows.length) : 0;
   const avgDur = rows.length ? Math.round(rows.reduce((s, r) => s + r.d, 0) / rows.length) : 0;
   const critCount = rows.filter(r => r.f <= 60).length;
   const uniqAssets = new Set(rows.map(r => r.asset)).size;
 
   el('kpiOfficialBudget').textContent = fmtAED(OFFICIAL_PROCUREMENT_TOTAL);
-  el('kpiCost').textContent = fmtAED(totalCost);
-  el('kpiCostSub').textContent = el('fSummary').value === 'leaf' ? 'Activity rows excluding rollups' : 'Activity rows including rollups; not the official total';
   el('kpiCount').textContent = rows.length.toLocaleString('en-US');
   el('kpiAssetsSub').textContent = `Across ${uniqAssets} assets`;
   el('kpiFloat').textContent = `${avgFloat}d`;
