@@ -211,7 +211,10 @@
         ? scopedRows
         : scopedRows.filter((row) => tryErrorBuildingType(row) === state.tryBuildingType);
       const buildings = [...new Set(typeRows.map((row) => row.unit || row.asset))].sort((left, right) => left.localeCompare(right));
-      const floors = TRY_ERROR_FLOORS.filter((floor) => scopedRows.some((row) => tryErrorFloor(row) === floor.id));
+      const selectedBuildingRows = state.tryBuilding === 'ALL'
+        ? typeRows
+        : typeRows.filter((row) => (row.unit || row.asset) === state.tryBuilding);
+      const floors = TRY_ERROR_FLOORS.filter((floor) => selectedBuildingRows.some((row) => tryErrorFloor(row) === floor.id));
       const assetGroups = state.tryAssetGroup === 'ALL' ? ['MANSIONS', 'PLOT16', 'PLOT14'] : [state.tryAssetGroup];
       const assetOptions = assetGroups.map((group) => {
         if (group === 'MANSIONS') {
@@ -225,7 +228,7 @@
       return `
         <section class="try-analytics-filter-panel" aria-labelledby="try-analytics-filter-title">
           <div class="try-analytics-panel-heading">
-            <div><p class="construction-kicker">ANALYSIS CONTROLS</p><h3 class="construction-card-title" id="try-analytics-filter-title">Filter by asset and level</h3><p class="construction-card-subtitle">Choose a portfolio, then a villa, building, or shared scope. Every selection updates the charts and schedule register.</p></div>
+            <div><p class="construction-kicker">ANALYSIS CONTROLS</p><h3 class="construction-card-title" id="try-analytics-filter-title">Filter by asset, building and floor</h3><p class="construction-card-subtitle">Choose an asset first; the floor list then shows only levels available for that asset and building type. Filters update the charts and schedule register together.</p></div>
             <button type="button" class="construction-action" data-try-reset>Clear analysis filters</button>
           </div>
           <div class="try-analytics-filters">
@@ -234,7 +237,7 @@
             <div class="construction-filter"><label for="try-building-type">Building type</label><select id="try-building-type"><option value="ALL">All building types</option>${TRY_ERROR_BUILDING_TYPES.map((type) => `<option value="${type.id}" ${state.tryBuildingType === type.id ? 'selected' : ''}>${type.label}</option>`).join('')}</select></div>
             <div class="construction-filter"><label for="try-building">Building / scope detail</label><select id="try-building"><option value="ALL">All matching scopes</option>${buildings.map((building) => `<option value="${escapeHtml(building)}" ${state.tryBuilding === building ? 'selected' : ''}>${escapeHtml(building)}</option>`).join('')}</select></div>
             <div class="construction-filter"><label for="try-stage">Activity / work package</label><select id="try-stage"><option value="ALL">All work packages</option>${TRY_ERROR_STAGES.map((stage) => `<option value="${stage.id}" ${state.tryStage === stage.id ? 'selected' : ''}>${stage.label}</option>`).join('')}</select></div>
-            <div class="construction-filter"><label for="try-floor">Floor / zone</label><select id="try-floor"><option value="ALL">All floors and zones</option>${floors.map((floor) => `<option value="${floor.id}" ${state.tryFloor === floor.id ? 'selected' : ''}>${floor.label}</option>`).join('')}</select></div>
+            <div class="construction-filter"><label for="try-floor">Floor / zone (${floors.length} available)</label><select id="try-floor"><option value="ALL">All floors and zones</option>${floors.map((floor) => `<option value="${floor.id}" ${state.tryFloor === floor.id ? 'selected' : ''}>${floor.label}</option>`).join('')}</select></div>
           </div>
         </section>`;
     }
@@ -635,11 +638,13 @@
         root.querySelector('#try-building-type').addEventListener('change', (event) => {
           state.tryBuildingType = event.currentTarget.value;
           state.tryBuilding = 'ALL';
+          state.tryFloor = 'ALL';
           state.page = 1;
           render();
         });
         root.querySelector('#try-building').addEventListener('change', (event) => {
           state.tryBuilding = event.currentTarget.value;
+          state.tryFloor = 'ALL';
           state.page = 1;
           render();
         });
@@ -674,6 +679,7 @@
             const type = button.getAttribute('data-try-building-type');
             state.tryBuildingType = state.tryBuildingType === type ? 'ALL' : type;
             state.tryBuilding = 'ALL';
+            state.tryFloor = 'ALL';
             state.page = 1;
             render();
           });
@@ -682,6 +688,7 @@
           button.addEventListener('click', () => {
             const building = button.getAttribute('data-try-building');
             state.tryBuilding = state.tryBuilding === building ? 'ALL' : building;
+            state.tryFloor = 'ALL';
             state.page = 1;
             render();
           });
