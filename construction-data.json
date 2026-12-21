@@ -5,6 +5,16 @@
     "scope": "Mansions 02–13 and Plot 16",
     "extractionNote": "Schedule values follow the supplied PDF. Obvious text-extraction spacing and spelling artifacts in activity labels are normalized for display; schedule values are not changed. Plot 14 source totals are retained per file; part 2 unit summary costs total AED 302,816,256 versus its program summary AED 513,268,442 (difference AED 210,452,186). This source discrepancy is surfaced in the dashboard rather than silently adjusted."
   },
+  "projectWbsSummary": {
+    "label": "Keturah Resort Program Rev 09",
+    "durationDays": 997,
+    "baselineStart": "2026-05-05",
+    "baselineFinish": "2029-01-26",
+    "lateStart": "2026-06-11",
+    "lateFinish": "2029-02-17",
+    "budgetAED": 2043560564,
+    "totalFloatDays": 22
+  },
   "programSummary": {
     "durationDays": 883,
     "baselineStart": "2026-05-05",

@@ -1,0 +1,350 @@
+(() => {
+  const PAGE_SIZE = 24;
+  const GROUPS = [
+    { id: 'ALL', label: 'All assets', note: 'Complete PDF WBS' },
+    { id: 'MANSIONS', label: 'Plots for Villas', note: 'Villas 02–13' },
+    { id: 'PLOT16', label: 'Plot 16', note: 'Buildings and shared scope' },
+    { id: 'PLOT14', label: 'Plot 14', note: 'Buildings and shared scope' },
+  ];
+
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+
+  const numberFormat = new Intl.NumberFormat('en-AE', { maximumFractionDigits: 0 });
+  const formatNumber = (value) => value == null ? '—' : numberFormat.format(value);
+  const formatAED = (value) => value == null ? '—' : `AED ${formatNumber(value)}`;
+  const formatDate = (value) => {
+    if (!value) return '—';
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${value}T00:00:00Z`));
+  };
+  const formatShortDate = (value) => {
+    if (!value) return '—';
+    return new Intl.DateTimeFormat('en-GB', {
+      month: 'short',
+      year: '2-digit',
+      timeZone: 'UTC',
+    }).format(new Date(`${value}T00:00:00Z`));
+  };
+  const dayValue = (value) => Date.parse(`${value}T00:00:00Z`);
+
+  function createDashboard(root, data) {
+    const state = { group: 'ALL', asset: 'ALL', query: '', page: 1 };
+    const plotGroups = {
+      PLOT16: data.plot16,
+      PLOT14: data.plot14,
+    };
+    const plotUnits = Object.entries(plotGroups).flatMap(([group, plot]) =>
+      (plot?.units || []).map((unit) => ({ ...unit, group, isUnit: true })),
+    );
+    const allEntities = [...data.assets, ...plotUnits];
+    const entityById = new Map(allEntities.map((entity) => [entity.id, entity]));
+    root.classList.add('try-wbs-dashboard');
+
+    function rowsInScope() {
+      const selected = entityById.get(state.asset);
+      return data.activities.filter((row) => {
+        if (state.group !== 'ALL' && row.group !== state.group) return false;
+        if (!selected) return true;
+        return selected.isUnit ? row.unitId === selected.id : row.assetId === selected.id;
+      });
+    }
+
+    function filteredRows() {
+      const query = state.query.trim().toLocaleLowerCase();
+      if (!query) return rowsInScope();
+      return rowsInScope().filter((row) => [
+        row.name,
+        row.asset,
+        row.unit,
+        row.baselineStart,
+        row.baselineFinish,
+        row.lateStart,
+        row.lateFinish,
+      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query)));
+    }
+
+    function optionsForGroup(group) {
+      if (group === 'ALL') {
+        return [
+          { label: 'Plots for Villas', rows: data.assets.filter((entity) => entity.group === 'MANSIONS') },
+          { label: 'Plot 16', rows: [data.assets.find((entity) => entity.group === 'PLOT16'), ...plotUnits.filter((entity) => entity.group === 'PLOT16')].filter(Boolean) },
+          { label: 'Plot 14', rows: [data.assets.find((entity) => entity.group === 'PLOT14'), ...plotUnits.filter((entity) => entity.group === 'PLOT14')].filter(Boolean) },
+        ];
+      }
+      if (group === 'MANSIONS') {
+        return [{ label: 'Villas 02–13', rows: data.assets.filter((entity) => entity.group === group) }];
+      }
+      const plot = plotGroups[group];
+      const plotAsset = data.assets.find((entity) => entity.group === group);
+      return [{ label: plot?.label || group, rows: [plotAsset, ...plotUnits.filter((entity) => entity.group === group)].filter(Boolean) }];
+    }
+
+    function chartEntities() {
+      const selected = entityById.get(state.asset);
+      if (selected) return rowsInScope();
+      if (state.group === 'ALL') return data.assets;
+      if (state.group === 'MANSIONS') return data.assets.filter((entity) => entity.group === state.group);
+      return plotUnits.filter((entity) => entity.group === state.group);
+    }
+
+    function summaryEntity() {
+      const selected = entityById.get(state.asset);
+      if (selected) return selected;
+      if (state.group === 'MANSIONS') return data.programSummary;
+      if (state.group === 'PLOT16') return data.plot16;
+      if (state.group === 'PLOT14') return data.plot14;
+      return data.projectWbsSummary;
+    }
+
+    function groupLabel() {
+      return GROUPS.find((group) => group.id === state.group)?.label || 'All assets';
+    }
+
+    function metric(label, value, note) {
+      return `<article class="try-wbs-metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(note)}</small></article>`;
+    }
+
+    function renderAssetSelect() {
+      const groups = optionsForGroup(state.group);
+      const options = groups.map((group) => `
+        <optgroup label="${escapeHtml(group.label)}">
+          ${group.rows.map((entity) => `<option value="${escapeHtml(entity.id)}" ${state.asset === entity.id ? 'selected' : ''}>${escapeHtml(entity.label)}</option>`).join('')}
+        </optgroup>`).join('');
+      return `
+        <div class="try-wbs-field">
+          <label for="try-wbs-asset">Asset / WBS scope</label>
+          <select id="try-wbs-asset">
+            <option value="ALL" ${state.asset === 'ALL' ? 'selected' : ''}>All rows in ${escapeHtml(groupLabel())}</option>
+            ${options}
+          </select>
+        </div>`;
+    }
+
+    function cardEntities() {
+      if (state.group === 'ALL') return data.assets;
+      if (state.group === 'MANSIONS') return data.assets.filter((entity) => entity.group === state.group);
+      return plotUnits.filter((entity) => entity.group === state.group);
+    }
+
+    function renderAssetCards() {
+      const rows = cardEntities();
+      return `
+        <section class="try-wbs-card try-wbs-assets" aria-labelledby="try-wbs-assets-title">
+          <div class="try-wbs-section-head">
+            <div><p class="try-wbs-eyebrow">SOURCE ASSET ROWS</p><h3 id="try-wbs-assets-title">${escapeHtml(state.group === 'ALL' ? 'Assets in the PDF' : `${groupLabel()} · asset rows`)}</h3></div>
+            <span class="try-wbs-section-meta">${rows.length} ${rows.length === 1 ? 'row' : 'rows'}</span>
+          </div>
+          <div class="try-wbs-asset-grid">
+            ${rows.map((entity) => {
+              const selected = state.asset === entity.id;
+              const duration = entity.durationDays == null ? 'Duration not shown' : `${formatNumber(entity.durationDays)} days`;
+              return `<button type="button" class="try-wbs-asset-card${selected ? ' is-selected' : ''}" data-try-asset="${escapeHtml(entity.id)}" aria-pressed="${selected}">
+                <span class="try-wbs-asset-name">${escapeHtml(entity.label)}</span>
+                <span class="try-wbs-asset-value">${formatAED(entity.budgetAED)}</span>
+                <span class="try-wbs-asset-dates">${formatDate(entity.baselineStart)} <span aria-hidden="true">→</span> ${formatDate(entity.baselineFinish)}</span>
+                <span class="try-wbs-asset-duration">${escapeHtml(duration)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </section>`;
+    }
+
+    function renderBudgetChart(records) {
+      const budgetRows = records
+        .filter((row) => Number.isFinite(Number(row.budgetAED)) && Number(row.budgetAED) > 0)
+        .sort((left, right) => right.budgetAED - left.budgetAED)
+        .slice(0, 9);
+      if (!budgetRows.length) return '<p class="try-wbs-empty">No budget values are shown for this selection.</p>';
+      const maxBudget = Math.max(...budgetRows.map((row) => row.budgetAED));
+      return `
+        <div class="try-wbs-chart-rows" role="list">
+          ${budgetRows.map((row) => `
+            <div class="try-wbs-chart-row" role="listitem">
+              <span class="try-wbs-chart-label" title="${escapeHtml(row.name || row.label)}">${escapeHtml(row.name || row.label)}</span>
+              <span class="try-wbs-chart-track" aria-hidden="true"><span style="width:${(row.budgetAED / maxBudget * 100).toFixed(1)}%"></span></span>
+              <strong>${formatAED(row.budgetAED)}</strong>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function renderTimeline(records) {
+      const timelineRows = records
+        .filter((row) => row.baselineStart && row.baselineFinish)
+        .sort((left, right) => (right.durationDays || 0) - (left.durationDays || 0))
+        .slice(0, 9);
+      if (!timelineRows.length) return '<p class="try-wbs-empty">No baseline dates are shown for this selection.</p>';
+      const start = Math.min(...timelineRows.map((row) => dayValue(row.baselineStart)));
+      const finish = Math.max(...timelineRows.map((row) => dayValue(row.baselineFinish)));
+      const total = Math.max(1, finish - start);
+      const marks = [0, 0.5, 1].map((fraction) => {
+        const date = new Date(start + total * fraction).toISOString().slice(0, 10);
+        return `<span style="left:${fraction * 100}%">${formatShortDate(date)}</span>`;
+      }).join('');
+      return `
+        <div class="try-wbs-timeline-rows" role="list">
+          ${timelineRows.map((row) => {
+            const left = ((dayValue(row.baselineStart) - start) / total) * 100;
+            const width = Math.max(0.7, ((dayValue(row.baselineFinish) - dayValue(row.baselineStart)) / total) * 100);
+            return `<div class="try-wbs-timeline-row" role="listitem">
+              <span class="try-wbs-timeline-name" title="${escapeHtml(row.name || row.label)}">${escapeHtml(row.name || row.label)}</span>
+              <span class="try-wbs-timeline-track" role="img" aria-label="${escapeHtml(row.name || row.label)}: ${formatDate(row.baselineStart)} to ${formatDate(row.baselineFinish)}"><span style="left:${left.toFixed(1)}%;width:${Math.min(width, 100 - left).toFixed(1)}%"></span></span>
+              <span class="try-wbs-timeline-finish">${formatDate(row.baselineFinish)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="try-wbs-timeline-axis" aria-hidden="true">${marks}</div>`;
+    }
+
+    function renderTable(rows) {
+      const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      state.page = Math.min(state.page, pages);
+      const startIndex = (state.page - 1) * PAGE_SIZE;
+      const pageRows = rows.slice(startIndex, startIndex + PAGE_SIZE);
+      const first = rows.length ? startIndex + 1 : 0;
+      const last = Math.min(startIndex + PAGE_SIZE, rows.length);
+      return `
+        <section class="try-wbs-card try-wbs-register" aria-labelledby="try-wbs-register-title">
+          <div class="try-wbs-section-head try-wbs-register-head">
+            <div><p class="try-wbs-eyebrow">PDF SCHEDULE REGISTER</p><h3 id="try-wbs-register-title">WBS rows</h3><p>WBS descriptions and schedule values are kept in the source order.</p></div>
+            <button type="button" class="try-wbs-export" data-try-export>Export CSV</button>
+          </div>
+          <div class="try-wbs-register-tools">
+            <label for="try-wbs-search">Search this WBS scope</label>
+            <input id="try-wbs-search" type="search" value="${escapeHtml(state.query)}" placeholder="Search WBS description or asset" autocomplete="off">
+          </div>
+          <div class="try-wbs-results" role="status" aria-live="polite">Showing ${formatNumber(first)}–${formatNumber(last)} of ${formatNumber(rows.length)} WBS rows</div>
+          <div class="try-wbs-table-wrap" role="region" aria-label="PDF WBS schedule rows" tabindex="0">
+            <table class="try-wbs-table">
+              <caption>Construction PDF · Rev 09 · Costs in AED. Parent and child WBS values are both retained; do not add them together.</caption>
+              <thead><tr><th scope="col">Asset / scope</th><th scope="col">WBS description</th><th scope="col">Duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted total cost</th><th scope="col">Total float</th></tr></thead>
+              <tbody>${pageRows.length ? pageRows.map((row) => `
+                <tr>
+                  <td><span class="try-wbs-table-asset">${escapeHtml(row.asset)}${row.unit && row.unit !== row.asset ? `<small>${escapeHtml(row.unit)}</small>` : ''}</span></td>
+                  <td class="try-wbs-table-name">${escapeHtml(row.name)}</td>
+                  <td>${formatNumber(row.durationDays)} days</td>
+                  <td>${formatDate(row.baselineStart)}</td>
+                  <td>${formatDate(row.baselineFinish)}</td>
+                  <td>${formatDate(row.lateStart)}</td>
+                  <td>${formatDate(row.lateFinish)}</td>
+                  <td class="try-wbs-table-money">${formatAED(row.budgetAED)}</td>
+                  <td>${row.totalFloatDays == null ? '—' : `${formatNumber(row.totalFloatDays)} days`}</td>
+                </tr>`).join('') : '<tr><td colspan="9" class="try-wbs-empty">No WBS rows match this search.</td></tr>'}</tbody>
+            </table>
+          </div>
+          <div class="try-wbs-pagination"><span>Page ${state.page} of ${pages}</span><div><button type="button" data-try-page="prev" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">Previous</button><button type="button" data-try-page="next" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">Next</button></div></div>
+        </section>`;
+    }
+
+    function render() {
+      const allScopeRows = rowsInScope();
+      const rows = filteredRows();
+      const selected = entityById.get(state.asset);
+      const summary = summaryEntity();
+      const chartRows = chartEntities();
+      const valueLabel = state.asset === 'ALL' && state.group === 'ALL' ? 'PDF programme summary row' : selected ? 'Selected source WBS summary row' : 'Source programme summary row';
+      const rowCountNote = selected ? `WBS rows for ${selected.label}` : `${groupLabel()} · source order`;
+      const programWindow = `${formatDate(summary.baselineStart)} → ${formatDate(summary.baselineFinish)}`;
+      const updateDate = data.sources?.[0]?.updateDate || data.source?.updateDate;
+      const assetGroupMarkup = GROUPS.map((group) => `<button type="button" class="try-wbs-group${state.group === group.id ? ' is-selected' : ''}" data-try-group="${group.id}" aria-pressed="${state.group === group.id}"><strong>${escapeHtml(group.label)}</strong><small>${escapeHtml(group.note)}</small></button>`).join('');
+      const assetSummaryNote = state.group === 'ALL'
+        ? 'Each card is a source summary row; values are not combined.'
+        : 'Values are copied from the matching asset summary rows in the PDF.';
+
+      root.innerHTML = `
+        <div class="try-wbs-page">
+          <header class="try-wbs-hero">
+            <div><p class="try-wbs-eyebrow">KETURAH RESORT · CONSTRUCTION · REV 09</p><h2>WBS programme explorer</h2><p>Explore the assets, WBS schedule rows, and baseline values exactly as listed in the construction PDF.</p></div>
+            <span class="try-wbs-source-chip">PDF data date · ${formatDate(updateDate)}</span>
+          </header>
+          <section class="try-wbs-metrics" aria-label="Selected source summary">
+            ${metric('Budgeted total cost', formatAED(summary.budgetAED), valueLabel)}
+            ${metric('Baseline duration', summary.durationDays == null ? 'Not shown' : `${formatNumber(summary.durationDays)} days`, 'As listed in the source summary row')}
+            ${metric('WBS schedule rows', formatNumber(allScopeRows.length), rowCountNote)}
+            ${metric('Baseline window', programWindow, 'BL project start → finish')}
+          </section>
+          <div class="try-wbs-source-note" role="note"><strong>Source-only view</strong><span>Baseline and late dates, duration, budgeted cost, and total float come from the PDF. WBS parent and child rows overlap; the chart does not add them together, and no actual-progress values are inferred.</span></div>
+          <section class="try-wbs-controls" aria-labelledby="try-wbs-controls-title">
+            <div class="try-wbs-section-head"><div><p class="try-wbs-eyebrow">NAVIGATE THE SOURCE</p><h3 id="try-wbs-controls-title">Choose a WBS scope</h3></div><span class="try-wbs-section-meta">${formatNumber(allScopeRows.length)} rows in view</span></div>
+            <div class="try-wbs-group-list" role="group" aria-label="Filter by PDF asset group">${assetGroupMarkup}</div>
+            <div class="try-wbs-select-row">${renderAssetSelect()}<span class="try-wbs-scope-copy">${escapeHtml(assetSummaryNote)}</span></div>
+          </section>
+          ${renderAssetCards()}
+          <section class="try-wbs-chart-grid" aria-label="WBS charts">
+            <article class="try-wbs-card try-wbs-chart-card"><div class="try-wbs-section-head"><div><p class="try-wbs-eyebrow">SOURCE COST ROWS</p><h3>Budgeted cost by WBS row</h3></div><span class="try-wbs-section-meta">AED · source values</span></div>${renderBudgetChart(chartRows)}<p class="try-wbs-chart-note">Bars compare individual source rows. Parent and child rows overlap and are not additive.</p></article>
+            <article class="try-wbs-card try-wbs-chart-card"><div class="try-wbs-section-head"><div><p class="try-wbs-eyebrow">BASELINE DATES</p><h3>WBS programme windows</h3></div><span class="try-wbs-section-meta">BL start → finish</span></div>${renderTimeline(chartRows)}<p class="try-wbs-chart-note">Showing source summary rows or the longest WBS windows in this selection; no progress is implied.</p></article>
+          </section>
+          ${renderTable(rows)}
+          <p class="try-wbs-footnote">Source: Keturah Resort Program Rev 09 · Construction PDF · Data date ${formatDate(updateDate)}. WBS names and values are displayed from the supplied schedule data.</p>
+        </div>`;
+
+      root.querySelectorAll('[data-try-group]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.group = button.getAttribute('data-try-group') || 'ALL';
+          state.asset = 'ALL';
+          state.page = 1;
+          render();
+        });
+      });
+      root.querySelector('#try-wbs-asset').addEventListener('change', (event) => {
+        state.asset = event.currentTarget.value;
+        const selectedEntity = entityById.get(state.asset);
+        if (selectedEntity) state.group = selectedEntity.group;
+        state.page = 1;
+        render();
+      });
+      root.querySelectorAll('[data-try-asset]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const entity = entityById.get(button.getAttribute('data-try-asset'));
+          if (!entity) return;
+          state.group = entity.group;
+          state.asset = entity.id;
+          state.page = 1;
+          render();
+        });
+      });
+      root.querySelector('#try-wbs-search').addEventListener('input', (event) => {
+        const start = event.currentTarget.selectionStart;
+        const end = event.currentTarget.selectionEnd;
+        state.query = event.currentTarget.value;
+        state.page = 1;
+        render();
+        const search = root.querySelector('#try-wbs-search');
+        search.focus();
+        search.setSelectionRange(start, end);
+      });
+      root.querySelectorAll('[data-try-page]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.page += button.getAttribute('data-try-page') === 'next' ? 1 : -1;
+          render();
+        });
+      });
+      root.querySelector('[data-try-export]').addEventListener('click', () => {
+        const exportRows = [
+          ['Asset', 'WBS scope', 'WBS description', 'Duration (days)', 'BL start', 'BL finish', 'Late start', 'Late finish', 'Budgeted total cost (AED)', 'Total float (days)'],
+          ...filteredRows().map((row) => [row.asset, row.unit || '', row.name, row.durationDays ?? '', row.baselineStart || '', row.baselineFinish || '', row.lateStart || '', row.lateFinish || '', row.budgetAED ?? '', row.totalFloatDays ?? '']),
+        ];
+        const csv = '\uFEFF' + exportRows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `keturah-construction-wbs-${state.group.toLocaleLowerCase()}-${state.asset === 'ALL' ? 'all' : state.asset}.csv`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      });
+    }
+
+    render();
+  }
+
+  window.renderConstructionTryErrorDashboard = createDashboard;
+})();

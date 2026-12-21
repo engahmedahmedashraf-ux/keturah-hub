@@ -768,7 +768,14 @@
       if (!root.isConnected) return;
       root.dataset.loading = 'false';
       root.dataset.loaded = 'true';
-      renderDashboard(root, data, options);
+      if (options.enhanced) {
+        if (typeof window.renderConstructionTryErrorDashboard !== 'function') {
+          throw new Error('Construction WBS renderer is unavailable.');
+        }
+        window.renderConstructionTryErrorDashboard(root, data);
+      } else {
+        renderDashboard(root, data, options);
+      }
     } catch (error) {
       root.dataset.loading = 'false';
       root.innerHTML = '<div class="construction-empty"><strong>Construction schedules could not be loaded.</strong><p>Refresh this tab to retry the source data.</p><button type="button" class="construction-action construction-retry" data-retry>Retry loading</button></div>';
