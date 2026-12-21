@@ -467,6 +467,20 @@
         </div>`;
     }
 
+    function renderScheduleFilters(advanced = false) {
+      const scopeAssets = assetsInScope();
+      const plot = scopeData(state.scope);
+      const scopeLabel = state.scope === 'ALL' ? `All ${scopeAssets.length} assets` : state.scope === 'MANSIONS' ? 'All 12 mansions' : `All ${plot.label} scopes`;
+      return `
+        <div class="construction-filters" role="search" aria-label="Filter construction schedule rows">
+          <div class="construction-filter"><label for="construction-search">Search activity, asset, or building</label><input id="construction-search" type="search" value="${escapeHtml(state.query)}" placeholder="e.g. MEP, raft, Plot 14" autocomplete="off"></div>
+          ${advanced ? '' : `<div class="construction-filter"><label for="construction-asset-filter">Asset</label><select id="construction-asset-filter"><option value="ALL" ${state.asset === 'ALL' ? 'selected' : ''}>${scopeLabel}</option>${(state.scope.startsWith('PLOT') ? [] : scopeAssets).map((asset) => `<option value="${asset.id}" ${state.asset === asset.id ? 'selected' : ''}>${escapeHtml(asset.label)}</option>`).join('')}</select></div>`}
+          ${advanced ? '' : renderUnitFilter()}
+          <div class="construction-filter"><label for="construction-float-filter">Total-float band</label><select id="construction-float-filter"><option value="all" ${state.float === 'all' ? 'selected' : ''}>All float bands</option><option value="near" ${state.float === 'near' ? 'selected' : ''}>Low · ≤60 days</option><option value="watch" ${state.float === 'watch' ? 'selected' : ''}>Moderate · 61–180 days</option><option value="comfortable" ${state.float === 'comfortable' ? 'selected' : ''}>Comfortable · &gt;180 days</option></select></div>
+          <div class="construction-filter construction-reset-filter"><span class="construction-filter-spacer" aria-hidden="true"></span><button type="button" class="construction-action construction-reset-button" data-reset>Reset filters</button></div>
+        </div>`;
+    }
+
     function renderActivityTable(rows, advanced = false) {
       const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
       state.page = Math.min(state.page, pages);
@@ -474,23 +488,13 @@
       const pageRows = rows.slice(startIndex, startIndex + PAGE_SIZE);
       const visibleStart = rows.length ? startIndex + 1 : 0;
       const visibleEnd = Math.min(startIndex + PAGE_SIZE, rows.length);
-      const scopeAssets = assetsInScope();
-      const plot = scopeData(state.scope);
-      const scopeLabel = state.scope === 'ALL' ? `All ${scopeAssets.length} assets` : state.scope === 'MANSIONS' ? 'All 12 mansions' : `All ${plot.label} scopes`;
       return `
         <section class="construction-card" aria-labelledby="construction-register-title">
           <div class="construction-card-head">
               <div><h3 class="construction-card-title" id="construction-register-title">${advanced ? 'Filtered construction activity register' : 'Complete construction schedule register'}</h3><p class="construction-card-subtitle">Baseline and late dates, original duration, budgeted total cost, and total float from all supplied PDFs.</p></div>
               <button type="button" class="construction-action" data-export>Export filtered CSV</button>
           </div>
-          <div class="construction-filters" role="search" aria-label="Filter construction schedule rows">
-            <div class="construction-filter"><label for="construction-search">Search activity, asset, or building</label><input id="construction-search" type="search" value="${escapeHtml(state.query)}" placeholder="e.g. MEP, raft, Plot 14" autocomplete="off"></div>
-            ${advanced ? '' : `<div class="construction-filter"><label for="construction-asset-filter">Asset</label><select id="construction-asset-filter"><option value="ALL" ${state.asset === 'ALL' ? 'selected' : ''}>${scopeLabel}</option>${(state.scope.startsWith('PLOT') ? [] : scopeAssets).map((asset) => `<option value="${asset.id}" ${state.asset === asset.id ? 'selected' : ''}>${escapeHtml(asset.label)}</option>`).join('')}</select></div>`}
-            ${advanced ? '' : renderUnitFilter()}
-
-            <div class="construction-filter"><label for="construction-float-filter">Total-float band</label><select id="construction-float-filter"><option value="all" ${state.float === 'all' ? 'selected' : ''}>All float bands</option><option value="near" ${state.float === 'near' ? 'selected' : ''}>Low · ≤60 days</option><option value="watch" ${state.float === 'watch' ? 'selected' : ''}>Moderate · 61–180 days</option><option value="comfortable" ${state.float === 'comfortable' ? 'selected' : ''}>Comfortable · &gt;180 days</option></select></div>
-            <div class="construction-filter construction-reset-filter"><span class="construction-filter-spacer" aria-hidden="true"></span><button type="button" class="construction-action construction-reset-button" data-reset>Reset filters</button></div>
-          </div>
+          ${advanced ? renderScheduleFilters(true) : ''}
           <div class="construction-results-line"><span role="status" aria-live="polite">Showing ${visibleStart.toLocaleString()}–${visibleEnd.toLocaleString()} of ${rows.length.toLocaleString()} matching schedule rows</span><span>25 rows per page · sorted by baseline start</span></div>
           <div class="construction-table-wrap" role="region" aria-label="Construction activity register" tabindex="0">
             <table class="construction-table">
@@ -583,6 +587,10 @@
         <section class="construction-card" aria-labelledby="construction-asset-selector-title">
           <div class="construction-card-head"><div><h3 class="construction-card-title" id="construction-asset-selector-title">Construction asset selector</h3><p class="construction-card-subtitle">Choose the combined portfolio, a source group, or one asset to update every chart and filter together.</p></div><span class="construction-insight-unit">${escapeHtml(asset ? asset.label : state.scope === 'ALL' ? 'Combined portfolio' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Plot 16' : 'Plot 14 · both files')}</span></div>
           ${renderAssetCards()}
+          <div class="construction-register-filter-panel" role="group" aria-labelledby="construction-register-filter-title">
+            <div class="construction-register-filter-heading"><h3 class="construction-card-title" id="construction-register-filter-title">Schedule register filters</h3><p class="construction-card-subtitle">Narrow the activity register by search, asset, building, or total float.</p></div>
+            ${renderScheduleFilters()}
+          </div>
         </section>
         <div class="construction-insight-grid">
           ${renderBudgetChart()}
