@@ -121,6 +121,7 @@
     const enhanced = options.enhanced === true;
     const state = {
       scope: 'ALL', asset: 'ALL', unit: 'ALL', query: '', float: 'all', page: 1,
+      tryAssetGroup: 'ALL', tryAsset: 'ALL',
       tryBuildingType: 'ALL', tryBuilding: 'ALL', tryStage: 'ALL', tryFloor: 'ALL',
     };
     const assets = data.assets;
@@ -171,6 +172,16 @@
     }
 
     function scopedActivities() {
+      if (enhanced) {
+        return data.activities.filter((row) => {
+          if (state.tryAssetGroup !== 'ALL' && row.group !== state.tryAssetGroup) return false;
+          if (state.tryAsset !== 'ALL') {
+            const isPortfolioAsset = assetById.has(state.tryAsset);
+            if (isPortfolioAsset ? row.assetId !== state.tryAsset : row.unitId !== state.tryAsset) return false;
+          }
+          return true;
+        });
+      }
       const selectedAsset = currentAsset();
       const selectedUnit = currentUnit();
       const allowedAssetIds = new Set(selectedAsset ? [selectedAsset.id] : assetsInScope().map((asset) => asset.id));
@@ -201,15 +212,27 @@
         : scopedRows.filter((row) => tryErrorBuildingType(row) === state.tryBuildingType);
       const buildings = [...new Set(typeRows.map((row) => row.unit || row.asset))].sort((left, right) => left.localeCompare(right));
       const floors = TRY_ERROR_FLOORS.filter((floor) => scopedRows.some((row) => tryErrorFloor(row) === floor.id));
+      const assetGroups = state.tryAssetGroup === 'ALL' ? ['MANSIONS', 'PLOT16', 'PLOT14'] : [state.tryAssetGroup];
+      const assetOptions = assetGroups.map((group) => {
+        if (group === 'MANSIONS') {
+          return { label: 'Mansions 02–13', options: assets.filter((asset) => asset.group === group).map((asset) => ({ id: asset.id, label: asset.label })) };
+        }
+        const plot = scopeData(group);
+        return { label: group === 'PLOT16' ? 'Plot 16' : 'Plot 14', options: (plot?.units || []).map((unit) => ({ id: unit.id, label: unit.label })) };
+      });
+      const assetOptionMarkup = assetOptions.map((group) => `<optgroup label="${group.label}">${group.options.map((option) => `<option value="${option.id}" ${state.tryAsset === option.id ? 'selected' : ''}>${escapeHtml(option.label)}</option>`).join('')}</optgroup>`).join('');
+      const assetSelectionLabel = state.tryAssetGroup === 'ALL' ? 'All assets and building scopes' : state.tryAssetGroup === 'MANSIONS' ? 'All mansions in selection' : `All ${state.tryAssetGroup === 'PLOT16' ? 'Plot 16' : 'Plot 14'} scopes`;
       return `
         <section class="try-analytics-filter-panel" aria-labelledby="try-analytics-filter-title">
           <div class="try-analytics-panel-heading">
-            <div><p class="construction-kicker">ANALYSIS CONTROLS</p><h3 class="construction-card-title" id="try-analytics-filter-title">Slice the programme</h3><p class="construction-card-subtitle">Every selection updates the floor charts and schedule register.</p></div>
+            <div><p class="construction-kicker">ANALYSIS CONTROLS</p><h3 class="construction-card-title" id="try-analytics-filter-title">Filter by asset and level</h3><p class="construction-card-subtitle">Choose a portfolio, then a villa, building, or shared scope. Every selection updates the charts and schedule register.</p></div>
             <button type="button" class="construction-action" data-try-reset>Clear analysis filters</button>
           </div>
           <div class="try-analytics-filters">
+            <div class="construction-filter"><label for="try-asset-group">Asset portfolio</label><select id="try-asset-group"><option value="ALL" ${state.tryAssetGroup === 'ALL' ? 'selected' : ''}>All assets</option><option value="MANSIONS" ${state.tryAssetGroup === 'MANSIONS' ? 'selected' : ''}>Mansions 02–13</option><option value="PLOT16" ${state.tryAssetGroup === 'PLOT16' ? 'selected' : ''}>Plot 16</option><option value="PLOT14" ${state.tryAssetGroup === 'PLOT14' ? 'selected' : ''}>Plot 14</option></select></div>
+            <div class="construction-filter"><label for="try-asset">Asset / building</label><select id="try-asset"><option value="ALL">${assetSelectionLabel}</option>${assetOptionMarkup}</select></div>
             <div class="construction-filter"><label for="try-building-type">Building type</label><select id="try-building-type"><option value="ALL">All building types</option>${TRY_ERROR_BUILDING_TYPES.map((type) => `<option value="${type.id}" ${state.tryBuildingType === type.id ? 'selected' : ''}>${type.label}</option>`).join('')}</select></div>
-            <div class="construction-filter"><label for="try-building">Building / scope</label><select id="try-building"><option value="ALL">All buildings in selection</option>${buildings.map((building) => `<option value="${escapeHtml(building)}" ${state.tryBuilding === building ? 'selected' : ''}>${escapeHtml(building)}</option>`).join('')}</select></div>
+            <div class="construction-filter"><label for="try-building">Building / scope detail</label><select id="try-building"><option value="ALL">All matching scopes</option>${buildings.map((building) => `<option value="${escapeHtml(building)}" ${state.tryBuilding === building ? 'selected' : ''}>${escapeHtml(building)}</option>`).join('')}</select></div>
             <div class="construction-filter"><label for="try-stage">Activity / work package</label><select id="try-stage"><option value="ALL">All work packages</option>${TRY_ERROR_STAGES.map((stage) => `<option value="${stage.id}" ${state.tryStage === stage.id ? 'selected' : ''}>${stage.label}</option>`).join('')}</select></div>
             <div class="construction-filter"><label for="try-floor">Floor / zone</label><select id="try-floor"><option value="ALL">All floors and zones</option>${floors.map((floor) => `<option value="${floor.id}" ${state.tryFloor === floor.id ? 'selected' : ''}>${floor.label}</option>`).join('')}</select></div>
           </div>
@@ -540,13 +563,21 @@
           ? `${plot.label} unit summary rows reconcile with the ${plot.label.toLocaleLowerCase()} programme total.`
           : `${plot.label} unit summary rows total ${formatAED(plot.unitSummaryTotalAED)} versus the ${plot.label.toLocaleLowerCase()} programme row ${formatAED(plot.budgetAED)} (difference: ${formatAED(Math.abs(variance))}).`;
       }).join(' ');
-      const scopeSubcopy = state.scope === 'ALL'
-        ? 'Combined view across Mansions 02–13, Plot 16, and both Plot 14 schedule files.'
-        : state.scope === 'MANSIONS'
-          ? 'Mansion schedule only: Villas 02–13, with both plot programmes kept separate.'
-          : state.scope === 'PLOT16'
-            ? 'Plot 16 schedule only: Building B02, Building B01, and the shared podium basement.'
-            : 'Plot 14 schedule: Buildings G01, C02, G02, C03, C04, plus plot-wide excavation and the common basement.';
+      const scopeSubcopy = enhanced
+        ? state.tryAssetGroup === 'ALL'
+          ? 'Combined view across Mansions 02–13, Plot 16, and both Plot 14 schedule files.'
+          : state.tryAssetGroup === 'MANSIONS'
+            ? 'Mansion schedule only: Villas 02–13.'
+            : state.tryAssetGroup === 'PLOT16'
+              ? 'Plot 16 schedule only: Buildings B02 and B01, plus the common basement.'
+              : 'Plot 14 schedule only: buildings, plot-wide works, and the common basement.'
+        : state.scope === 'ALL'
+          ? 'Combined view across Mansions 02–13, Plot 16, and both Plot 14 schedule files.'
+          : state.scope === 'MANSIONS'
+            ? 'Mansion schedule only: Villas 02–13, with both plot programmes kept separate.'
+            : state.scope === 'PLOT16'
+              ? 'Plot 16 schedule only: Building B02, Building B01, and the shared podium basement.'
+              : 'Plot 14 schedule: Buildings G01, C02, G02, C03, C04, plus plot-wide excavation and the common basement.';
 
       root.innerHTML = `
         <header class="construction-heading">
@@ -558,8 +589,7 @@
           <span class="construction-batch-pill">PROGRAMME DATE · ${formatDate(updateDate)}</span>
         </header>
         <div class="construction-scope-note"><strong>${enhanced ? 'Source boundary' : 'Scope boundary'}</strong><span>${enhanced ? 'Only source schedule wording is classified. The files contain baseline dates and WBS rows, not actual progress percentages; parent and child lines are both retained.' : 'Combined sources: M02–M13, Plot 16, and both Plot 14 PDFs (G01, C02, G02, C03, C04, plot-wide excavation, and common basement). Plot 14 program totals are summed across the two source files; each file&apos;s unit-summary reconciliation is shown below.'}</span></div>
-        ${renderScopeSwitch()}
-        ${enhanced ? renderTryErrorFilters() : ''}
+        ${enhanced ? renderTryErrorFilters() : renderScopeSwitch()}
         ${enhanced ? renderTryErrorMetrics(analysisRows) : `<div class="construction-metric-grid" aria-label="Construction programme summary">
           ${metric('Assets in scope', scopeTitle, countNote)}
           ${metric('Source roll-up budget', formatAED(summaryBudget), budgetNote)}
@@ -585,6 +615,23 @@
       `;
 
       if (enhanced) {
+        root.querySelector('#try-asset-group').addEventListener('change', (event) => {
+          state.tryAssetGroup = event.currentTarget.value;
+          state.tryAsset = 'ALL';
+          state.tryBuildingType = 'ALL';
+          state.tryBuilding = 'ALL';
+          state.tryFloor = 'ALL';
+          state.page = 1;
+          render();
+        });
+        root.querySelector('#try-asset').addEventListener('change', (event) => {
+          state.tryAsset = event.currentTarget.value;
+          state.tryBuildingType = 'ALL';
+          state.tryBuilding = 'ALL';
+          state.tryFloor = 'ALL';
+          state.page = 1;
+          render();
+        });
         root.querySelector('#try-building-type').addEventListener('change', (event) => {
           state.tryBuildingType = event.currentTarget.value;
           state.tryBuilding = 'ALL';
@@ -640,6 +687,8 @@
           });
         });
         root.querySelector('[data-try-reset]').addEventListener('click', () => {
+          state.tryAssetGroup = 'ALL';
+          state.tryAsset = 'ALL';
           state.tryBuildingType = 'ALL';
           state.tryBuilding = 'ALL';
           state.tryStage = 'ALL';
@@ -707,6 +756,8 @@
         state.unit = 'ALL';
         state.query = '';
         state.float = 'all';
+        state.tryAssetGroup = 'ALL';
+        state.tryAsset = 'ALL';
         state.tryBuildingType = 'ALL';
         state.tryBuilding = 'ALL';
         state.tryStage = 'ALL';
