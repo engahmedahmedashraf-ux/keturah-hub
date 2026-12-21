@@ -102,6 +102,86 @@
     return 'general';
   }
 
+  function normalizePlot14BuildingF(data) {
+    const plot = data.plot14;
+    const c03 = plot?.units?.find((unit) => unit.id === 'plot14-c03');
+    if (!plot || !c03 || plot.units.some((unit) => unit.id === 'plot14-f')) return data;
+
+    const startIndex = data.activities.findIndex((row) =>
+      row.group === 'PLOT14' && row.unitId === c03.id && row.name === 'Building F',
+    );
+    if (startIndex < 0) return data;
+
+    const existingUnitLabels = new Set(plot.units.filter((unit) => unit.id !== c03.id).map((unit) => unit.label));
+    const boundaryIndex = data.activities.findIndex((row, index) =>
+      index > startIndex && row.group === 'PLOT14' && existingUnitLabels.has(row.name),
+    );
+    const endIndex = boundaryIndex < 0 ? data.activities.length : boundaryIndex;
+    const buildingRows = data.activities.slice(startIndex, endIndex).filter((row) =>
+      row.group === 'PLOT14' && row.unitId === c03.id,
+    );
+    const summary = buildingRows[0];
+    if (!summary) return data;
+
+    const buildingF = {
+      id: 'plot14-f',
+      label: 'Building F',
+      name: 'Building F',
+      durationDays: summary.durationDays,
+      baselineStart: summary.baselineStart,
+      baselineFinish: summary.baselineFinish,
+      lateStart: summary.lateStart,
+      lateFinish: summary.lateFinish,
+      budgetAED: summary.budgetAED,
+      totalFloatDays: summary.totalFloatDays,
+      scheduleLineCount: buildingRows.length,
+      sourceId: summary.sourceId,
+    };
+    const activities = data.activities.map((row, index) =>
+      index >= startIndex && index < endIndex && row.group === 'PLOT14' && row.unitId === c03.id
+        ? { ...row, unitId: buildingF.id, unit: buildingF.label }
+        : row,
+    );
+    const c03Count = activities.filter((row) => row.group === 'PLOT14' && row.unitId === c03.id).length;
+    const units = plot.units.map((unit) => unit.id === c03.id
+      ? { ...unit, scheduleLineCount: c03Count }
+      : unit);
+    const c04Index = units.findIndex((unit) => unit.id === 'plot14-c04');
+    units.splice(c04Index < 0 ? units.length : c04Index, 0, buildingF);
+
+    const unitSourceId = (unit) => activities.find((row) => row.group === 'PLOT14' && row.unitId === unit.id)?.sourceId;
+    const unitSummaryTotalAED = units.reduce((sum, unit) => sum + (unit.budgetAED || 0), 0);
+    const sourceReconciliations = (plot.sourceReconciliations || []).map((source) => {
+      const sourceTotal = units.reduce((sum, unit) =>
+        unitSourceId(unit) === source.sourceId ? sum + (unit.budgetAED || 0) : sum,
+      0);
+      return {
+        ...source,
+        unitSummaryTotalAED: sourceTotal,
+        varianceAED: sourceTotal - source.programBudgetAED,
+      };
+    });
+    const normalizedPlot = {
+      ...plot,
+      units,
+      unitSummaryTotalAED,
+      unitSummaryVarianceAED: unitSummaryTotalAED - plot.budgetAED,
+      sourceReconciliations,
+    };
+    const fileTwo = sourceReconciliations.find((source) => source.sourceId === 'plot-14-part2');
+    const extractionNote = data.source?.extractionNote?.replace(
+      /Plot 14 source totals are retained per file;.*$/,
+      `Plot 14 source totals are retained per file, and Building F is listed separately from Building C03. File 2 unit summary costs total AED ${fileTwo?.unitSummaryTotalAED?.toLocaleString('en-AE')} versus its program summary AED ${fileTwo?.programBudgetAED?.toLocaleString('en-AE')} (difference AED ${Math.abs(fileTwo?.varianceAED || 0).toLocaleString('en-AE')}). This source discrepancy is surfaced in the dashboard rather than silently adjusted.`,
+    );
+
+    return {
+      ...data,
+      source: data.source ? { ...data.source, extractionNote } : data.source,
+      plot14: normalizedPlot,
+      activities,
+    };
+  }
+
   function getDataset() {
     if (!datasetPromise) {
       datasetPromise = fetch(DATA_URL)
@@ -109,6 +189,7 @@
           if (!response.ok) throw new Error(`Schedule data request failed (${response.status})`);
           return response.json();
         })
+        .then(normalizePlot14BuildingF)
         .catch((error) => {
           datasetPromise = null;
           throw error;
@@ -531,7 +612,7 @@
       const summaryBudget = summaryEntities.reduce((sum, entity) => sum + entity.budgetAED, 0);
       const scopeTitle = unit ? unit.label : asset ? asset.label : state.scope === 'ALL' ? `${assets.length} assets` : state.scope === 'MANSIONS' ? '12 mansions' : 'Plot schedule';
       const budgetNote = unit ? `Selected ${unit.label} source summary row` : asset ? asset.group === 'PLOT14' ? 'Sum of Plot 14 programme rows from both PDFs' : 'Selected asset-level source summary row' : 'Sum of selected asset source roll-ups';
-      const countNote = unit ? `Schedule lines for ${unit.label}` : asset ? `Schedule lines for ${asset.label}` : state.scope === 'ALL' ? 'Mansions 02–13 + Plot 16 + Plot 14 (both files)' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Buildings B02, B01 + common basement' : 'Buildings G01, C02, G02, C03, C04 + excavation and common basement';
+      const countNote = unit ? `Schedule lines for ${unit.label}` : asset ? `Schedule lines for ${asset.label}` : state.scope === 'ALL' ? 'Mansions 02–13 + Plot 16 + Plot 14 (both files)' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Buildings B02, B01 + common basement' : 'Buildings G01, C02, G02, C03, F, C04 + plot-wide and common-basement scopes';
       const dateNote = unit ? `${unit.durationDays}-day source programme duration · ${unit.label}` : asset ? 'Selected asset baseline window' : 'Earliest start → latest finish in this scope';
       const dateValue = `${formatDate(summaryStart)} → ${formatDate(summaryFinish)}`;
       const updateDate = data.sources.map((source) => source.updateDate).sort().at(-1);
@@ -563,7 +644,7 @@
             ? 'Mansion schedule only: Villas 02–13, with both plot programmes kept separate.'
             : state.scope === 'PLOT16'
               ? 'Plot 16 schedule only: Building B02, Building B01, and the shared podium basement.'
-              : 'Plot 14 schedule: Buildings G01, C02, G02, C03, C04, plus plot-wide excavation and the common basement.';
+              : 'Plot 14 schedule: Buildings G01, C02, G02, C03, F, and C04, with plot-wide works and the common basement kept separate.';
 
       root.innerHTML = `
         <header class="construction-heading">
@@ -574,7 +655,7 @@
           </div>
           <span class="construction-batch-pill">PROGRAMME DATE · ${formatDate(updateDate)}</span>
         </header>
-        <div class="construction-scope-note"><strong>${enhanced ? 'Source boundary' : 'Scope boundary'}</strong><span>${enhanced ? 'Only source schedule wording is classified. The files contain baseline dates and WBS rows, not actual progress percentages; parent and child lines are both retained.' : 'Combined sources: M02–M13, Plot 16, and both Plot 14 PDFs (G01, C02, G02, C03, C04, plot-wide excavation, and common basement). Plot 14 program totals are summed across the two source files; each file&apos;s unit-summary reconciliation is shown below.'}</span></div>
+        <div class="construction-scope-note"><strong>${enhanced ? 'Source boundary' : 'Scope boundary'}</strong><span>${enhanced ? 'Only source schedule wording is classified. The files contain baseline dates and WBS rows, not actual progress percentages; parent and child lines are both retained.' : 'Combined sources: M02–M13, Plot 16, and both Plot 14 PDFs (G01, C02, G02, C03, F, C04, plot-wide works, and common basement). Plot 14 program totals are summed across the two source files; each file&apos;s unit-summary reconciliation is shown below.'}</span></div>
         ${enhanced ? renderTryErrorFilters() : renderScopeSwitch()}
         ${enhanced ? renderTryErrorMetrics() : `<div class="construction-metric-grid" aria-label="Construction programme summary">
           ${metric('Assets in scope', scopeTitle, countNote)}

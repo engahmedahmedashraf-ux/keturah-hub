@@ -1,9 +1,9 @@
 (() => {
   const GROUPS = [
     { id: 'ALL', label: 'All assets', note: 'Complete PDF WBS' },
-    { id: 'MANSIONS', label: 'Plots for Villas', note: 'Villas 02–13' },
-    { id: 'PLOT16', label: 'Plot 16', note: 'Buildings and shared scope' },
-    { id: 'PLOT14', label: 'Plot 14', note: 'Buildings and shared scope' },
+    { id: 'MANSIONS', label: 'Mansions', note: '12 separate villas · 02–13' },
+    { id: 'PLOT16', label: 'Plot 16', note: 'Buildings B01 and B02 · shared scope separate' },
+    { id: 'PLOT14', label: 'Plot 14', note: 'Six buildings · plot-wide and shared scopes separate' },
   ];
 
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -39,8 +39,8 @@
   function createDashboard(root, data) {
     const state = { group: 'ALL', asset: 'ALL', query: '', collapsed: new Set() };
     const hierarchyLevels = [
-      new Set(['concrete structure works', 'internal finishing', 'external works', 'external facade finishing', 'mep works', 'excavation', 'building g01', 'building c02', 'building g02', 'building f']),
-      new Set(['substructure works', 'superstructure works', 'raft stage', 'ground slab stage', 'external finishes', 'swimming pool', 'landscape works', 'signage works', 'exterior lounge', 'lift works', 'aluminium glazing works', 'aluminuim glazing works', 'facade lighting works', 'mep shaft risers', 'pre testing commissioning works', 'linen chute works', 'staircase 1 2', 'installation', 'civil mep finishes']),
+      new Set(['concrete structure works', 'internal finishing', 'internal finishing mep', 'external works', 'external facade finishing', 'mep works', 'excavation', 'building g01', 'building c02', 'building g02', 'building f']),
+      new Set(['substructure', 'substructure works', 'superstructure', 'superstructure works', 'raft stage', 'ground slab stage', 'external finishes', 'swimming pool', 'landscape works', 'signage works', 'exterior lounge', 'lift works', 'aluminium glazing works', 'aluminuim glazing works', 'facade lighting works', 'mep shaft risers', 'pre testing commissioning works', 'linen chute works', 'staircase 1 2', 'installation', 'civil mep finishes']),
       new Set(['basement 01', 'basement 1', 'basement 02 floor', 'basement 01 floor', 'basement 1 floor', 'basement 1 slab', 'penthouse roof']),
       new Set(['internal finishes', 'foh', 'boh', 'general works', 'parking area', 'lift lobby corridor area', 'service rooms', 'water tanks pump room', 'podium area', 'common area plot 16', 'roads inside the plot', 'wet area bathrooms kitchens', 'dry area flats rooms reception internal corridor']),
     ];
@@ -49,7 +49,7 @@
 
     function hierarchyLevel(row, parentLevel) {
       const label = normalizeWbsLabel(row.name);
-      if (['raft stage', 'ground slab stage'].includes(label)) return Math.max(2, parentLevel + 1);
+      if (['raft stage', 'ground slab stage'].includes(label)) return 3;
       const knownLevel = hierarchyLevels.findIndex((labels) => labels.has(label));
       if (knownLevel >= 0) {
         const level = knownLevel + 1;
@@ -130,24 +130,51 @@
       collect(scope);
 
       const packageNodes = nodes.filter((node) => node.level === 1 && !node.row.isScope);
-      const phaseNodes = nodes.filter((node) => ['substructure works', 'superstructure works'].includes(normalizeWbsLabel(node.row.name)));
-      phaseNodes.forEach((phase) => moveHierarchyNode(phase, bestDateContainer(packageNodes, phase.row)));
-
-      const superstructureNodes = nodes.filter((node) => normalizeWbsLabel(node.row.name) === 'superstructure works');
-      const floorLabel = /^(?:ground floor|first floor(?: level (?:0?\d+|one))?|second floor(?: level (?:0?\d+|two))?|third floor(?: level (?:0?\d+|three))?|fourth floor(?: level (?:0?\d+|four))?|fifth floor(?: level (?:0?\d+|five))?|sixth floor(?: level (?:0?\d+|six))?|seventh floor(?: level (?:0?\d+|seven))?|level \d+|level one|level two|level three|level four|level five|level six|level seven|roof|roof floor)$/;
-      nodes.filter((node) => floorLabel.test(normalizeWbsLabel(node.row.name))).forEach((floor) => {
-        moveHierarchyNode(floor, bestDateContainer(superstructureNodes, floor.row));
+      const packageFor = (node) => {
+        for (let ancestor = node.parent; ancestor && ancestor !== scope; ancestor = ancestor.parent) {
+          if (ancestor.level === 1 && !ancestor.row.isScope) return ancestor;
+        }
+        return null;
+      };
+      const packageForDates = (node) => bestDateContainer(packageNodes, node.row) || packageFor(node);
+      const phaseNames = new Set(['substructure', 'substructure works', 'superstructure', 'superstructure works']);
+      const phaseNodes = nodes.filter((node) => phaseNames.has(normalizeWbsLabel(node.row.name)));
+      phaseNodes.forEach((phase) => {
+        const packageNode = packageForDates(phase);
+        moveHierarchyNode(phase, packageNode);
       });
 
-      const sortChildrenBySchedule = (node) => {
-        node.children.sort((left, right) => {
-          const leftStart = hierarchyDateWindow(left.row)?.start ?? Number.POSITIVE_INFINITY;
-          const rightStart = hierarchyDateWindow(right.row)?.start ?? Number.POSITIVE_INFINITY;
-          return leftStart - rightStart || left.sourceOrder - right.sourceOrder;
-        });
-        node.children.forEach(sortChildrenBySchedule);
+      const matchingPhases = (node, phaseName) => {
+        const packageNode = packageForDates(node);
+        const candidates = phaseNodes.filter((phase) =>
+          normalizeWbsLabel(phase.row.name).startsWith(phaseName)
+          && (!packageNode || packageFor(phase) === packageNode),
+        );
+        return candidates.length ? candidates : phaseNodes.filter((phase) => normalizeWbsLabel(phase.row.name).startsWith(phaseName));
       };
-      sortChildrenBySchedule(scope);
+      const structuralStages = nodes.filter((node) => ['raft stage', 'ground slab stage'].includes(normalizeWbsLabel(node.row.name)));
+      structuralStages.forEach((stage) => {
+        const candidates = matchingPhases(stage, 'substructure');
+        moveHierarchyNode(stage, bestDateContainer(candidates, stage.row));
+      });
+
+      const basementLabel = /^(?:basement (?:0?1|0?2|1|2)(?: floor)?|b0?1|b0?2)$/;
+      nodes.filter((node) => basementLabel.test(normalizeWbsLabel(node.row.name))).forEach((floor) => {
+        const candidates = matchingPhases(floor, 'substructure');
+        moveHierarchyNode(floor, bestDateContainer(candidates, floor.row));
+      });
+
+      const floorLabel = /^(?:ground floor|first floor(?: level (?:0?\d+|one))?|second floor(?: level (?:0?\d+|two))?|third floor(?: level (?:0?\d+|three))?|fourth floor(?: level (?:0?\d+|four))?|fifth floor(?: level (?:0?\d+|five))?|sixth floor(?: level (?:0?\d+|six))?|seventh floor(?: level (?:0?\d+|seven))?|level \d+|level one|level two|level three|level four|level five|level six|level seven|penthouse(?: and| &) roof|roof|roof floor)$/;
+      nodes.filter((node) => floorLabel.test(normalizeWbsLabel(node.row.name))).forEach((floor) => {
+        const candidates = matchingPhases(floor, 'superstructure');
+        moveHierarchyNode(floor, bestDateContainer(candidates, floor.row));
+      });
+
+      const sortChildrenBySource = (node) => {
+        node.children.sort((left, right) => left.sourceOrder - right.sourceOrder);
+        node.children.forEach(sortChildrenBySource);
+      };
+      sortChildrenBySource(scope);
 
       const assignLevels = (node, level) => {
         node.level = Math.min(level, 5);
@@ -190,6 +217,10 @@
 
         const level = row.wbsLevel ?? 5;
         const stack = stacks.get(scopeKey);
+        if (level === 0 && scope.children.length === 0 && !scope.row.isSourceRow) {
+          scope.row = { ...row, name: scope.row.name, isScope: true, isSourceRow: true };
+          return;
+        }
         while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
         const parent = stack[stack.length - 1];
         const node = { id: `wbs-${scopes.indexOf(scope)}-${rowIndex}`, level, row, sourceOrder: rowIndex, parent, children: [] };
@@ -224,7 +255,7 @@
     }
 
     function countActivityRows(nodes) {
-      return nodes.reduce((count, node) => count + (node.row.isScope ? 0 : 1) + countActivityRows(node.children), 0);
+      return nodes.reduce((count, node) => count + (node.row.isScope && !node.row.isSourceRow ? 0 : 1) + countActivityRows(node.children), 0);
     }
 
     function expandableHierarchyIds(nodes) {
@@ -241,6 +272,24 @@
     const plotUnits = Object.entries(plotGroups).flatMap(([group, plot]) =>
       (plot?.units || []).map((unit) => ({ ...unit, group, isUnit: true })),
     );
+    function plotUnitGroups(group) {
+      const units = plotUnits.filter((entity) => entity.group === group);
+      const buildings = units.filter((entity) => /^building\b/i.test(entity.label));
+      const sharedScopes = units.filter((entity) => !/^building\b/i.test(entity.label));
+      const plot = plotGroups[group];
+      return [
+        { label: `${plot?.label || group} · Buildings (${buildings.length})`, rows: buildings },
+        { label: `${plot?.label || group} · Shared scopes (${sharedScopes.length})`, rows: sharedScopes },
+      ].filter((section) => section.rows.length);
+    }
+    function plotAssetGroups(group) {
+      const plot = plotGroups[group];
+      const plotAsset = data.assets.find((entity) => entity.group === group);
+      return [
+        ...(plotAsset ? [{ label: `${plot?.label || group} · programme summary`, rows: [plotAsset] }] : []),
+        ...plotUnitGroups(group),
+      ];
+    }
     const allEntities = [...data.assets, ...plotUnits];
     const entityById = new Map(allEntities.map((entity) => [entity.id, entity]));
     root.classList.add('try-wbs-dashboard');
@@ -271,17 +320,15 @@
     function optionsForGroup(group) {
       if (group === 'ALL') {
         return [
-          { label: 'Plots for Villas', rows: data.assets.filter((entity) => entity.group === 'MANSIONS') },
-          { label: 'Plot 16', rows: [data.assets.find((entity) => entity.group === 'PLOT16'), ...plotUnits.filter((entity) => entity.group === 'PLOT16')].filter(Boolean) },
-          { label: 'Plot 14', rows: [data.assets.find((entity) => entity.group === 'PLOT14'), ...plotUnits.filter((entity) => entity.group === 'PLOT14')].filter(Boolean) },
+          { label: 'Mansions · Villas 02–13', rows: data.assets.filter((entity) => entity.group === 'MANSIONS') },
+          ...plotAssetGroups('PLOT16'),
+          ...plotAssetGroups('PLOT14'),
         ];
       }
       if (group === 'MANSIONS') {
-        return [{ label: 'Villas 02–13', rows: data.assets.filter((entity) => entity.group === group) }];
+        return [{ label: 'Mansions · Villas 02–13', rows: data.assets.filter((entity) => entity.group === group) }];
       }
-      const plot = plotGroups[group];
-      const plotAsset = data.assets.find((entity) => entity.group === group);
-      return [{ label: plot?.label || group, rows: [plotAsset, ...plotUnits.filter((entity) => entity.group === group)].filter(Boolean) }];
+      return plotAssetGroups(group);
     }
 
     function chartEntities() {
@@ -325,31 +372,46 @@
         </div>`;
     }
 
-    function cardEntities() {
-      if (state.group === 'ALL') return data.assets;
-      if (state.group === 'MANSIONS') return data.assets.filter((entity) => entity.group === state.group);
-      return plotUnits.filter((entity) => entity.group === state.group);
+    function assetCardGroups() {
+      if (state.group === 'ALL') {
+        return [
+          { label: 'Mansions · Villas 02–13', rows: data.assets.filter((entity) => entity.group === 'MANSIONS') },
+          ...plotAssetGroups('PLOT16'),
+          ...plotAssetGroups('PLOT14'),
+        ];
+      }
+      if (state.group === 'MANSIONS') {
+        return [{ label: 'Mansions · Villas 02–13', rows: data.assets.filter((entity) => entity.group === state.group) }];
+      }
+      return plotAssetGroups(state.group);
     }
 
     function renderAssetCards() {
-      const rows = cardEntities();
+      const groups = assetCardGroups();
+      const assetCount = groups.reduce((count, group) => count + group.rows.length, 0);
       return `
         <section class="try-wbs-card try-wbs-assets" aria-labelledby="try-wbs-assets-title">
           <div class="try-wbs-section-head">
             <div><p class="try-wbs-eyebrow">SOURCE ASSET ROWS</p><h3 id="try-wbs-assets-title">${escapeHtml(state.group === 'ALL' ? 'Assets in the PDF' : `${groupLabel()} · asset rows`)}</h3></div>
-            <span class="try-wbs-section-meta">${rows.length} ${rows.length === 1 ? 'row' : 'rows'}</span>
+            <span class="try-wbs-section-meta">${assetCount} separate rows / scopes</span>
           </div>
-          <div class="try-wbs-asset-grid">
-            ${rows.map((entity) => {
-              const selected = state.asset === entity.id;
-              const duration = entity.durationDays == null ? 'Duration not shown' : `${formatNumber(entity.durationDays)} days`;
-              return `<button type="button" class="try-wbs-asset-card${selected ? ' is-selected' : ''}" data-try-asset="${escapeHtml(entity.id)}" aria-pressed="${selected}">
-                <span class="try-wbs-asset-name">${escapeHtml(entity.label)}</span>
-                <span class="try-wbs-asset-value">${formatAED(entity.budgetAED)}</span>
-                <span class="try-wbs-asset-dates">${formatDate(entity.baselineStart)} <span aria-hidden="true">→</span> ${formatDate(entity.baselineFinish)}</span>
-                <span class="try-wbs-asset-duration">${escapeHtml(duration)}</span>
-              </button>`;
-            }).join('')}
+          <div class="try-wbs-asset-sections">
+            ${groups.map((group) => `
+              <section class="try-wbs-asset-section" aria-label="${escapeHtml(group.label)}">
+                <h4>${escapeHtml(group.label)}</h4>
+                <div class="try-wbs-asset-grid">
+                  ${group.rows.map((entity) => {
+                    const selected = state.asset === entity.id;
+                    const duration = entity.durationDays == null ? 'Duration not shown' : `${formatNumber(entity.durationDays)} days`;
+                    return `<button type="button" class="try-wbs-asset-card${selected ? ' is-selected' : ''}" data-try-asset="${escapeHtml(entity.id)}" aria-pressed="${selected}">
+                      <span class="try-wbs-asset-name">${escapeHtml(entity.label)}</span>
+                      <span class="try-wbs-asset-value">${formatAED(entity.budgetAED)}</span>
+                      <span class="try-wbs-asset-dates">${formatDate(entity.baselineStart)} <span aria-hidden="true">→</span> ${formatDate(entity.baselineFinish)}</span>
+                      <span class="try-wbs-asset-duration">${escapeHtml(duration)}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              </section>`).join('')}
           </div>
         </section>`;
     }
@@ -400,39 +462,52 @@
         <div class="try-wbs-timeline-axis" aria-hidden="true">${marks}</div>`;
     }
 
+    function hierarchyGroupHeading(group) {
+      if (group === 'MANSIONS') return 'Mansions · Villas 02–13';
+      if (group === 'PLOT16') return 'Plot 16 · Buildings B01 and B02 · common basement separate';
+      if (group === 'PLOT14') return 'Plot 14 · Buildings G01, C02, G02, C03, F, and C04 · shared scopes separate';
+      return 'Source WBS';
+    }
+
     function renderTable(nodes, totalRows, allNodes) {
       const visibleNodes = flattenVisibleHierarchy(nodes);
-      const visibleActivityRows = visibleNodes.reduce((count, { node }) => count + (node.row.isScope ? 0 : 1), 0);
-      const allExpandableIds = expandableHierarchyIds(allNodes);
-      const rowsMarkup = visibleNodes.map(({ node }) => {
-        const row = node.row;
-        const level = node.level;
-        const hasChildren = node.children.length > 0;
-        const isExpanded = !state.collapsed.has(node.id);
-        const branchCount = row.isScope ? countActivityRows(node.children) : node.children.length;
-        const rowClass = row.isScope ? 'try-wbs-scope-row' : `try-wbs-level-${level}`;
-        const toggle = hasChildren
-          ? `<button type="button" class="try-wbs-toggle" data-wbs-toggle="${node.id}" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'Collapse' : 'Expand'} ${escapeHtml(row.name)}" title="${isExpanded ? 'Collapse' : 'Expand'} ${escapeHtml(row.name)}"><span aria-hidden="true">${isExpanded ? '−' : '+'}</span></button>`
-          : '<span class="try-wbs-toggle-spacer" aria-hidden="true"></span>';
-        return `
-          <tr class="try-wbs-tree-row ${rowClass}" data-level="${level}" data-wbs-level="${level}">
-            <td><span class="try-wbs-table-asset">${escapeHtml(row.asset)}${row.unit && row.unit !== row.asset ? `<small>${escapeHtml(row.unit)}</small>` : ''}</span></td>
-            <td class="try-wbs-table-name" style="padding-left: ${8 + Math.max(0, level - 1) * 14}px">${toggle}<span class="try-wbs-level-badge ${level === 0 ? 'scope' : `level-${level}`}" aria-label="${level === 0 ? 'Asset or scope' : `Level ${level}`}">${level === 0 ? 'Scope' : `L${level}`}</span><span class="try-wbs-tree-name">${escapeHtml(row.name)}${row.isScope ? `<small class="try-wbs-scope-summary">${formatNumber(branchCount)} WBS rows</small>` : ''}</span></td>
-            <td>${formatNumber(row.durationDays)} days</td>
-            <td>${formatDate(row.baselineStart)}</td>
-            <td>${formatDate(row.baselineFinish)}</td>
-            <td>${formatDate(row.lateStart)}</td>
-            <td>${formatDate(row.lateFinish)}</td>
-            <td class="try-wbs-table-money">${formatAED(row.budgetAED)}</td>
-            <td>${row.totalFloatDays == null ? '—' : `${formatNumber(row.totalFloatDays)} days`}</td>
-          </tr>`;
-      }).join('');
+      const visibleActivityRows = visibleNodes.reduce((count, { node }) => count + (node.row.isScope && !node.row.isSourceRow ? 0 : 1), 0);
+      const rowsMarkup = (() => {
+        let activeGroup = null;
+        return visibleNodes.map(({ node }) => {
+          const row = node.row;
+          const level = node.level;
+          const hasChildren = node.children.length > 0;
+          const isExpanded = !state.collapsed.has(node.id);
+          const branchCount = row.isScope ? countActivityRows(node.children) + (row.isSourceRow ? 1 : 0) : node.children.length;
+          const rowClass = row.isScope ? 'try-wbs-scope-row' : `try-wbs-level-${level}`;
+          const groupHeading = row.isScope && row.group !== activeGroup
+            ? `<tr class="try-wbs-group-divider"><th colspan="9" scope="colgroup">${escapeHtml(hierarchyGroupHeading(row.group))}</th></tr>`
+            : '';
+          if (row.isScope) activeGroup = row.group;
+          const toggle = hasChildren
+            ? `<button type="button" class="try-wbs-toggle" data-wbs-toggle="${node.id}" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'Collapse' : 'Expand'} ${escapeHtml(row.name)}" title="${isExpanded ? 'Collapse' : 'Expand'} ${escapeHtml(row.name)}"><span aria-hidden="true">${isExpanded ? '−' : '+'}</span></button>`
+            : '<span class="try-wbs-toggle-spacer" aria-hidden="true"></span>';
+          return `${groupHeading}
+            <tr class="try-wbs-tree-row ${rowClass}" data-level="${level}" data-wbs-level="${level}">
+              <td><span class="try-wbs-table-asset">${escapeHtml(row.asset)}${row.unit && row.unit !== row.asset ? `<small>${escapeHtml(row.unit)}</small>` : ''}</span></td>
+              <td class="try-wbs-table-name" style="padding-left: ${8 + Math.max(0, level - 1) * 14}px">${toggle}<span class="try-wbs-level-badge ${level === 0 ? 'scope' : `level-${level}`}" aria-label="${level === 0 ? 'Asset or scope' : `Level ${level}`}">${level === 0 ? 'Scope' : `L${level}`}</span><span class="try-wbs-tree-name">${escapeHtml(row.name)}${row.isScope ? `<small class="try-wbs-scope-summary">${formatNumber(branchCount)} WBS rows</small>` : ''}</span></td>
+              <td>${formatNumber(row.durationDays)} days</td>
+              <td>${formatDate(row.baselineStart)}</td>
+              <td>${formatDate(row.baselineFinish)}</td>
+              <td>${formatDate(row.lateStart)}</td>
+              <td>${formatDate(row.lateFinish)}</td>
+              <td class="try-wbs-table-money">${formatAED(row.budgetAED)}</td>
+              <td>${row.totalFloatDays == null ? '—' : `${formatNumber(row.totalFloatDays)} days`}</td>
+            </tr>`;
+        }).join('');
+      })();
       const emptyState = '<tr><td colspan="9" class="try-wbs-empty">No WBS rows match this search.</td></tr>';
 
       return `
         <section class="try-wbs-card try-wbs-register" aria-labelledby="try-wbs-register-title">
           <div class="try-wbs-section-head try-wbs-register-head">
-            <div><p class="try-wbs-eyebrow">PDF SCHEDULE REGISTER</p><h3 id="try-wbs-register-title">WBS hierarchy</h3><p>Expand or collapse each asset and its schedule branches. All matching rows remain in one continuous hierarchy.</p></div>
+            <div><p class="try-wbs-eyebrow">PDF SCHEDULE REGISTER</p><h3 id="try-wbs-register-title">WBS hierarchy</h3><p>Every source row stays under its separate villa, Plot 16 building, or Plot 14 building and shared scope.</p></div>
             <div class="try-wbs-tree-actions" role="group" aria-label="WBS hierarchy controls">
               <button type="button" class="try-wbs-tree-action" data-wbs-expand="all">Expand all</button>
               <button type="button" class="try-wbs-tree-action" data-wbs-expand="none">Collapse all</button>

@@ -820,6 +820,10 @@
     .try-wbs-field select:focus, .try-wbs-register-tools input:focus { border-color: var(--accent-sky); box-shadow: 0 0 0 2px var(--accent-sky-soft); }
     .try-wbs-scope-copy { flex: 1 1 220px; padding-bottom: 3px; color: var(--text-muted); font-size: 10px; line-height: 1.45; }
     .try-wbs-asset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 7px; }
+    .try-wbs-asset-sections { display: flex; flex-direction: column; gap: 14px; }
+    .try-wbs-asset-section { display: flex; flex-direction: column; gap: 7px; }
+    .try-wbs-asset-section h4 { margin: 0; color: var(--text-secondary); font-size: 10px; font-weight: 750; }
+    .try-wbs-group-divider th { position: static; padding: 10px; border-bottom: 1px solid var(--border-strong); background: var(--bg-canvas); color: var(--accent-sky); font-size: 10px; font-weight: 800; letter-spacing: .04em; }
     .try-wbs-asset-card { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding: 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--text-secondary); text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
     .try-wbs-asset-card:hover, .try-wbs-asset-card.is-selected { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
     .try-wbs-asset-name { color: var(--text-primary); font-size: 11px; font-weight: 700; }
