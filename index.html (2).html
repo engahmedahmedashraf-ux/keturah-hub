@@ -812,7 +812,7 @@
     .try-wbs-group strong { color: var(--text-primary); font-size: 11px; }
     .try-wbs-group small { color: var(--text-muted); font-size: 9px; }
     .try-wbs-group:hover, .try-wbs-group.is-selected { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
-    .try-wbs-group:focus-visible, .try-wbs-asset-card:focus-visible, .try-wbs-export:focus-visible, .try-wbs-pagination button:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
+    .try-wbs-group:focus-visible, .try-wbs-asset-card:focus-visible, .try-wbs-export:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
     .try-wbs-select-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 11px; }
     .try-wbs-field { display: flex; flex: 1 1 280px; flex-direction: column; gap: 5px; min-width: 0; }
     .try-wbs-field label, .try-wbs-register-tools label { color: var(--text-muted); font-size: 10px; font-weight: 700; }
@@ -842,8 +842,9 @@
     .try-wbs-register-head { align-items: center; padding: 14px 14px 0; }
     .try-wbs-export { min-height: 34px; padding: 7px 10px; border: 1px solid var(--accent-sky-border); border-radius: var(--radius-sm); background: var(--accent-sky-soft); color: var(--accent-sky); font-size: 10px; font-weight: 700; cursor: pointer; }
     .try-wbs-register-tools { display: flex; flex-direction: column; gap: 5px; max-width: 360px; padding: 0 14px 11px; }
-    .try-wbs-results { padding: 0 14px 10px; color: var(--text-muted); font-size: 10px; }
-    .try-wbs-table-wrap { max-height: 620px; overflow: auto; border-top: 1px solid var(--border-subtle); }
+    .try-wbs-level-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; padding: 0 14px 10px; color: var(--text-muted); font-size: 10px; }
+    .try-wbs-level-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+    .try-wbs-table-wrap { overflow-x: auto; border-top: 1px solid var(--border-subtle); }
     .try-wbs-table { width: 100%; min-width: 1140px; border-collapse: separate; border-spacing: 0; font-size: 10px; }
     .try-wbs-table caption { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-inset); color: var(--text-muted); font-size: 9px; text-align: left; }
     .try-wbs-table th { position: sticky; top: 0; z-index: 1; padding: 9px 8px; border-bottom: 1px solid var(--border-strong); background: var(--bg-surface-elevated); color: var(--text-muted); font-size: 9px; text-align: left; white-space: nowrap; }
@@ -851,12 +852,21 @@
     .try-wbs-table tbody tr:hover { background: var(--accent-sky-soft); }
     .try-wbs-table-asset { display: flex; flex-direction: column; gap: 2px; color: var(--text-primary); font-weight: 650; }
     .try-wbs-table-asset small { color: var(--text-muted); font-size: 9px; font-weight: 400; }
-    .try-wbs-table .try-wbs-table-name { min-width: 250px; color: var(--text-primary); white-space: normal; }
+    .try-wbs-table .try-wbs-table-name { display: flex; align-items: flex-start; gap: 7px; min-width: 250px; color: var(--text-primary); white-space: normal; }
+    .try-wbs-scope-row .try-wbs-table-name, .try-wbs-level-1 .try-wbs-table-name { padding-left: 8px; }
+    .try-wbs-level-2 .try-wbs-table-name { padding-left: 22px; }
+    .try-wbs-level-3 .try-wbs-table-name { padding-left: 36px; }
+    .try-wbs-level-4 .try-wbs-table-name { padding-left: 50px; }
+    .try-wbs-level-5 .try-wbs-table-name { padding-left: 64px; }
+    .try-wbs-level-badge { display: inline-flex; flex: 0 0 25px; align-items: center; justify-content: center; min-height: 18px; border: 1px solid transparent; border-radius: 3px; font: 700 8px var(--font-mono); line-height: 1; }
+    .try-wbs-level-badge.scope { flex-basis: 44px; border-color: var(--border-strong); background: var(--bg-inset); color: var(--text-muted); }
+    .try-wbs-level-badge.level-1 { border-color: var(--accent-sky-border); background: var(--accent-sky-soft); color: var(--accent-sky); }
+    .try-wbs-level-badge.level-2 { border-color: var(--accent-emerald-border); background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .try-wbs-level-badge.level-3 { border-color: var(--accent-amber-border); background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .try-wbs-level-badge.level-4 { border-color: var(--accent-violet-border); background: var(--accent-violet-soft); color: var(--accent-violet); }
+    .try-wbs-level-badge.level-5 { border-color: var(--accent-rose-border); background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .try-wbs-tree-name { min-width: 0; }
     .try-wbs-table .try-wbs-table-money { color: var(--text-primary); font: 700 10px var(--font-mono); }
-    .try-wbs-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; color: var(--text-muted); font-size: 10px; }
-    .try-wbs-pagination > div { display: flex; gap: 6px; }
-    .try-wbs-pagination button { min-height: 30px; padding: 6px 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--text-secondary); font-size: 10px; cursor: pointer; }
-    .try-wbs-pagination button:disabled { cursor: not-allowed; opacity: .45; }
     .try-wbs-footnote { margin: 0; color: var(--text-muted); font-size: 9px; line-height: 1.5; }
     @media (max-width: 900px) { .try-wbs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .try-wbs-chart-grid { grid-template-columns: 1fr; } .try-wbs-group-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .try-wbs-hero { flex-direction: column; } .try-wbs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .try-wbs-metric:nth-child(1), .try-wbs-metric:nth-child(4) { grid-column: 1 / -1; } .try-wbs-metric { padding: 10px; } .try-wbs-metric strong { font-size: 14px; } .try-wbs-controls, .try-wbs-card { padding: 11px; } .try-wbs-asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .try-wbs-asset-card { padding: 8px; } .try-wbs-chart-row { grid-template-columns: minmax(72px, 1fr) minmax(38px, 1fr) minmax(82px, .9fr); gap: 5px; } .try-wbs-timeline-row { grid-template-columns: minmax(70px, .9fr) minmax(38px, 1fr) 62px; gap: 5px; } .try-wbs-chart-row strong { font-size: 8px; } .try-wbs-timeline-axis { margin-left: calc(37% + 5px); font-size: 8px; } .try-wbs-register-head { align-items: flex-start; flex-direction: column; } }

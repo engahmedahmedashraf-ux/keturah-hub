@@ -1,5 +1,4 @@
 (() => {
-  const PAGE_SIZE = 24;
   const GROUPS = [
     { id: 'ALL', label: 'All assets', note: 'Complete PDF WBS' },
     { id: 'MANSIONS', label: 'Plots for Villas', note: 'Villas 02–13' },
@@ -38,7 +37,52 @@
   const dayValue = (value) => Date.parse(`${value}T00:00:00Z`);
 
   function createDashboard(root, data) {
-    const state = { group: 'ALL', asset: 'ALL', query: '', page: 1 };
+    const state = { group: 'ALL', asset: 'ALL', query: '' };
+    const hierarchyLevels = [
+      new Set(['concrete structure works', 'internal finishing', 'external works', 'external facade finishing', 'mep works', 'excavation', 'building g01', 'building c02', 'building g02', 'building f']),
+      new Set(['substructure works', 'superstructure works', 'raft stage', 'ground slab stage', 'external finishes', 'swimming pool', 'landscape works', 'signage works', 'exterior lounge', 'lift works', 'aluminium glazing works', 'aluminuim glazing works', 'facade lighting works', 'mep shaft risers', 'pre testing commissioning works', 'linen chute works', 'staircase 1 2', 'installation', 'civil mep finishes']),
+      new Set(['basement 01', 'basement 1', 'basement 02 floor', 'basement 01 floor', 'basement 1 floor', 'basement 1 slab', 'penthouse roof']),
+      new Set(['internal finishes', 'foh', 'boh', 'general works', 'parking area', 'lift lobby corridor area', 'service rooms', 'water tanks pump room', 'podium area', 'common area plot 16', 'roads inside the plot', 'wet area bathrooms kitchens', 'dry area flats rooms reception internal corridor']),
+    ];
+    const normalizeWbsLabel = (value) => String(value ?? '').toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const nestedZoneLabels = new Set(['foh', 'boh', 'general works', 'parking area', 'lift lobby corridor area', 'service rooms', 'water tanks pump room']);
+
+    function hierarchyLevel(row, parentLevel) {
+      const label = normalizeWbsLabel(row.name);
+      if (['raft stage', 'ground slab stage'].includes(label)) return Math.max(2, parentLevel + 1);
+      const knownLevel = hierarchyLevels.findIndex((labels) => labels.has(label));
+      if (knownLevel >= 0) {
+        const level = knownLevel + 1;
+        return level === 4 && parentLevel >= 4 && nestedZoneLabels.has(label) ? 5 : level;
+      }
+      if (/^(?:ground floor|first floor|second floor|third floor|fourth floor|fifth floor|sixth floor|seventh floor|level \d+|roof(?: floor)?|front elevation|rear elevation|north east elevation|south west elevation|left side elevation|right side elevation)\b/.test(label)) return 3;
+      if (/^(?:\(mep\)|dry area|wet area|service rooms area|corridor|balcony area|roof terrace|roof canopy|roof finishes)\b/.test(label)) return 4;
+      return null;
+    }
+
+    function addHierarchyLevels(rows) {
+      let currentScope = '';
+      let currentParentLevel = 1;
+      let hasScopeHeader = false;
+      let isFirstScopeRow = true;
+      return rows.map((row) => {
+        const scope = `${row.assetId || row.asset}:${row.unitId || row.unit || ''}`;
+        if (scope !== currentScope) {
+          currentScope = scope;
+          isFirstScopeRow = true;
+          hasScopeHeader = row.group !== 'MANSIONS' && row.unit && normalizeWbsLabel(row.name) === normalizeWbsLabel(row.unit);
+          currentParentLevel = 1;
+        }
+        const isScopeHeader = isFirstScopeRow && hasScopeHeader && normalizeWbsLabel(row.name) === normalizeWbsLabel(row.unit);
+        isFirstScopeRow = false;
+        if (isScopeHeader) return { ...row, wbsLevel: 0 };
+        const explicitLevel = hierarchyLevel(row, currentParentLevel);
+        const level = explicitLevel ?? Math.min(currentParentLevel + 1, 5);
+        if (explicitLevel !== null) currentParentLevel = level;
+        return { ...row, wbsLevel: level };
+      });
+    }
+
     const plotGroups = {
       PLOT16: data.plot16,
       PLOT14: data.plot14,
@@ -52,11 +96,11 @@
 
     function rowsInScope() {
       const selected = entityById.get(state.asset);
-      return data.activities.filter((row) => {
+      return addHierarchyLevels(data.activities.filter((row) => {
         if (state.group !== 'ALL' && row.group !== state.group) return false;
         if (!selected) return true;
         return selected.isUnit ? row.unitId === selected.id : row.assetId === selected.id;
-      });
+      }));
     }
 
     function filteredRows() {
@@ -206,31 +250,35 @@
     }
 
     function renderTable(rows) {
-      const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-      state.page = Math.min(state.page, pages);
-      const startIndex = (state.page - 1) * PAGE_SIZE;
-      const pageRows = rows.slice(startIndex, startIndex + PAGE_SIZE);
-      const first = rows.length ? startIndex + 1 : 0;
-      const last = Math.min(startIndex + PAGE_SIZE, rows.length);
       return `
         <section class="try-wbs-card try-wbs-register" aria-labelledby="try-wbs-register-title">
           <div class="try-wbs-section-head try-wbs-register-head">
-            <div><p class="try-wbs-eyebrow">PDF SCHEDULE REGISTER</p><h3 id="try-wbs-register-title">WBS rows</h3><p>WBS descriptions and schedule values are kept in the source order.</p></div>
+            <div><p class="try-wbs-eyebrow">PDF SCHEDULE REGISTER</p><h3 id="try-wbs-register-title">WBS hierarchy</h3><p>Every matching row is shown in one continuous, source-ordered hierarchy.</p></div>
             <button type="button" class="try-wbs-export" data-try-export>Export CSV</button>
           </div>
           <div class="try-wbs-register-tools">
             <label for="try-wbs-search">Search this WBS scope</label>
             <input id="try-wbs-search" type="search" value="${escapeHtml(state.query)}" placeholder="Search WBS description or asset" autocomplete="off">
           </div>
-          <div class="try-wbs-results" role="status" aria-live="polite">Showing ${formatNumber(first)}–${formatNumber(last)} of ${formatNumber(rows.length)} WBS rows</div>
-          <div class="try-wbs-table-wrap" role="region" aria-label="PDF WBS schedule rows" tabindex="0">
+          <div class="try-wbs-level-legend" aria-label="WBS hierarchy level colors">
+            <span><i class="try-wbs-level-badge scope">Scope</i>Asset / scope</span>
+            <span><i class="try-wbs-level-badge level-1">L1</i>Package</span>
+            <span><i class="try-wbs-level-badge level-2">L2</i>Phase</span>
+            <span><i class="try-wbs-level-badge level-3">L3</i>Area</span>
+            <span><i class="try-wbs-level-badge level-4">L4</i>Zone</span>
+            <span><i class="try-wbs-level-badge level-5">L5</i>Activity</span>
+          </div>
+          <div class="try-wbs-results" role="status" aria-live="polite">Showing all ${formatNumber(rows.length)} WBS rows</div>
+          <div class="try-wbs-table-wrap" role="region" aria-label="PDF WBS schedule hierarchy" tabindex="0">
             <table class="try-wbs-table">
               <caption>Construction PDF · Rev 09 · Costs in AED. Parent and child WBS values are both retained; do not add them together.</caption>
-              <thead><tr><th scope="col">Asset / scope</th><th scope="col">WBS description</th><th scope="col">Duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted total cost</th><th scope="col">Total float</th></tr></thead>
-              <tbody>${pageRows.length ? pageRows.map((row) => `
-                <tr>
+              <thead><tr><th scope="col">Asset / scope</th><th scope="col">WBS description · hierarchy level</th><th scope="col">Duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted total cost</th><th scope="col">Total float</th></tr></thead>
+              <tbody>${rows.length ? rows.map((row) => {
+                const level = row.wbsLevel ?? 5;
+                return `
+                <tr class="${level === 0 ? 'try-wbs-scope-row' : `try-wbs-level-${level}`}" data-wbs-level="${level}">
                   <td><span class="try-wbs-table-asset">${escapeHtml(row.asset)}${row.unit && row.unit !== row.asset ? `<small>${escapeHtml(row.unit)}</small>` : ''}</span></td>
-                  <td class="try-wbs-table-name">${escapeHtml(row.name)}</td>
+                  <td class="try-wbs-table-name"><span class="try-wbs-level-badge ${level === 0 ? 'scope' : `level-${level}`}" aria-label="${level === 0 ? 'Asset or scope' : `Level ${level}`}">${level === 0 ? 'Scope' : `L${level}`}</span><span class="try-wbs-tree-name">${escapeHtml(row.name)}</span></td>
                   <td>${formatNumber(row.durationDays)} days</td>
                   <td>${formatDate(row.baselineStart)}</td>
                   <td>${formatDate(row.baselineFinish)}</td>
@@ -238,10 +286,10 @@
                   <td>${formatDate(row.lateFinish)}</td>
                   <td class="try-wbs-table-money">${formatAED(row.budgetAED)}</td>
                   <td>${row.totalFloatDays == null ? '—' : `${formatNumber(row.totalFloatDays)} days`}</td>
-                </tr>`).join('') : '<tr><td colspan="9" class="try-wbs-empty">No WBS rows match this search.</td></tr>'}</tbody>
+                </tr>`;
+              }).join('') : '<tr><td colspan="9" class="try-wbs-empty">No WBS rows match this search.</td></tr>'}</tbody>
             </table>
           </div>
-          <div class="try-wbs-pagination"><span>Page ${state.page} of ${pages}</span><div><button type="button" data-try-page="prev" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">Previous</button><button type="button" data-try-page="next" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">Next</button></div></div>
         </section>`;
     }
 
@@ -291,7 +339,6 @@
         button.addEventListener('click', () => {
           state.group = button.getAttribute('data-try-group') || 'ALL';
           state.asset = 'ALL';
-          state.page = 1;
           render();
         });
       });
@@ -308,7 +355,6 @@
           if (!entity) return;
           state.group = entity.group;
           state.asset = entity.id;
-          state.page = 1;
           render();
         });
       });
@@ -321,12 +367,6 @@
         const search = root.querySelector('#try-wbs-search');
         search.focus();
         search.setSelectionRange(start, end);
-      });
-      root.querySelectorAll('[data-try-page]').forEach((button) => {
-        button.addEventListener('click', () => {
-          state.page += button.getAttribute('data-try-page') === 'next' ? 1 : -1;
-          render();
-        });
       });
       root.querySelector('[data-try-export]').addEventListener('click', () => {
         const exportRows = [
