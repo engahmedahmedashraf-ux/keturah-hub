@@ -102,6 +102,15 @@
     return 'general';
   }
 
+  function tryErrorScopeLabel(row) {
+    if (row.group === 'MANSIONS') return 'Mansions 02–13';
+    return row.group === 'PLOT16' ? 'Plot 16' : 'Plot 14';
+  }
+
+  function tryErrorAssetLabel(row) {
+    return row.group === 'MANSIONS' ? row.asset : row.unit || row.asset;
+  }
+
   function normalizePlot14BuildingF(data) {
     const plot = data.plot14;
     const c03 = plot?.units?.find((unit) => unit.id === 'plot14-c03');
@@ -309,7 +318,7 @@
       return `
         <section class="try-analytics-filter-panel" aria-labelledby="try-analytics-filter-title">
           <div class="try-analytics-panel-heading">
-            <div><p class="construction-kicker">ANALYSIS CONTROLS</p><h3 class="construction-card-title" id="try-analytics-filter-title">Choose an asset and schedule detail</h3><p class="construction-card-subtitle">Select one asset to see its value, baseline start, finish, and duration. Choose All assets to compare each asset side by side.</p></div>
+            <div><p class="construction-kicker">ANALYSIS CONTROLS</p><h3 class="construction-card-title" id="try-analytics-filter-title">Filter programme scope and WBS detail</h3><p class="construction-card-subtitle">Narrow the charts and schedule register by portfolio, asset, building type, work package, floor, keyword, or float band.</p></div>
             <button type="button" class="construction-action" data-try-reset>Clear analysis filters</button>
           </div>
           <div class="try-analytics-filters">
@@ -323,63 +332,84 @@
         </section>`;
     }
 
-    function tryErrorAssetRows() {
-      const mansionAssets = data.assets.filter((asset) => asset.group === 'MANSIONS');
-      const plotAssets = ['plot16', 'plot14'].flatMap((key) => (data[key]?.units || []).map((asset) => ({ ...asset, group: key.toLocaleUpperCase() })));
-      const assetsForGroup = [...mansionAssets, ...plotAssets].filter((asset) => state.tryAssetGroup === 'ALL' || asset.group === state.tryAssetGroup);
-      return state.tryAsset === 'ALL' ? assetsForGroup : assetsForGroup.filter((asset) => asset.id === state.tryAsset);
+    function summarizeTryErrorStages(rows) {
+      return TRY_ERROR_STAGES.map((stage) => {
+        const stageRows = rows.filter((row) => tryErrorStage(row) === stage.id);
+        if (!stageRows.length) return null;
+        return {
+          ...stage,
+          rows: stageRows,
+          budgetAED: stageRows.reduce((sum, row) => sum + Number(row.budgetAED || 0), 0),
+          baselineStart: stageRows.reduce((date, row) => row.baselineStart < date ? row.baselineStart : date, stageRows[0].baselineStart),
+          baselineFinish: stageRows.reduce((date, row) => row.baselineFinish > date ? row.baselineFinish : date, stageRows[0].baselineFinish),
+        };
+      }).filter(Boolean);
     }
 
-    function renderTryErrorMetrics() {
-      const selectedAsset = state.tryAsset === 'ALL' ? null : tryErrorAssetRows()[0];
-      if (!selectedAsset) return '';
-      const duration = selectedAsset.durationDays == null ? 'Not provided' : `${formatNumber(selectedAsset.durationDays)} days`;
+    function renderTryErrorMetrics(rows, data) {
+      const filteredBudget = rows.reduce((sum, row) => sum + Number(row.budgetAED || 0), 0);
+      const minFloat = rows.reduce((min, row) => Math.min(min, Number(row.totalFloatDays)), Number.POSITIVE_INFINITY);
       return `
-        <div class="construction-metric-grid try-analytics-metrics try-asset-selected-metrics" aria-label="Selected asset baseline details">
-          ${metric('Source programme value', formatAED(selectedAsset.budgetAED), 'Asset-level source summary')}
-          ${metric('Baseline start', formatDate(selectedAsset.baselineStart), 'Planned start date')}
-          ${metric('Baseline finish', formatDate(selectedAsset.baselineFinish), 'Planned finish date')}
-          ${metric('Planned duration', duration, 'As provided in the source schedule')}
+        <div class="construction-metric-grid try-analytics-metrics" aria-label="Construction programme summary">
+          ${metric('Program budget', formatAED(data.projectWbsSummary.budgetAED), 'Keturah Resort Rev 09 source summary')}
+          ${metric('Filtered WBS row sum', formatAED(filteredBudget), 'Matching rows; parent and child values overlap')}
+          ${metric('Rows matched', formatNumber(rows.length), 'After all selected filters')}
+          ${metric('Min total float', Number.isFinite(minFloat) ? `${formatNumber(minFloat)} days` : '—', 'Lowest float among matching rows')}
         </div>`;
     }
 
-    function renderTryErrorCharts() {
-      const assetsToShow = tryErrorAssetRows();
-      if (!assetsToShow.length) return '<section class="try-asset-panel"><p class="try-chart-empty">No asset summary matches these filters.</p></section>';
-      const startTimes = assetsToShow.map((asset) => Date.parse(`${asset.baselineStart}T00:00:00Z`));
-      const finishTimes = assetsToShow.map((asset) => Date.parse(`${asset.baselineFinish}T00:00:00Z`));
-      const rangeStart = Math.min(...startTimes);
-      const rangeEnd = Math.max(...finishTimes);
-      const range = Math.max(1, rangeEnd - rangeStart);
-      const axisMarks = [0, 1 / 3, 2 / 3, 1].map((fraction) => {
-        const date = new Date(rangeStart + range * fraction).toISOString().slice(0, 10);
+    function renderTryErrorCharts(rows) {
+      if (!rows.length) {
+        return `<div class="construction-insight-grid"><section class="construction-insight-card"><p class="try-chart-empty">No schedule rows match these filters.</p></section><section class="construction-insight-card"><p class="try-chart-empty">Clear or adjust the filters to view baseline windows.</p></section></div>`;
+      }
+      const stages = summarizeTryErrorStages(rows);
+      const budgetStages = [...stages].sort((left, right) => right.budgetAED - left.budgetAED);
+      const maxBudget = Math.max(1, ...budgetStages.map((stage) => stage.budgetAED));
+      const rangeStart = rows.reduce((date, row) => row.baselineStart < date ? row.baselineStart : date, rows[0].baselineStart);
+      const rangeEnd = rows.reduce((date, row) => row.baselineFinish > date ? row.baselineFinish : date, rows[0].baselineFinish);
+      const rangeDays = Math.max(1, daysBetween(rangeStart, rangeEnd));
+      const axisMarks = [0, 0.5, 1].map((fraction) => {
+        const date = new Date(Date.parse(`${rangeStart}T00:00:00Z`) + rangeDays * fraction * 86400000).toISOString().slice(0, 10);
         return `<span style="left:${(fraction * 100).toFixed(2)}%">${formatShortDate(date)}</span>`;
       }).join('');
-      const assetRows = assetsToShow.map((asset) => {
-        const start = Date.parse(`${asset.baselineStart}T00:00:00Z`);
-        const finish = Date.parse(`${asset.baselineFinish}T00:00:00Z`);
-        const left = ((start - rangeStart) / range) * 100;
-        const width = Math.max(((finish - start) / range) * 100, 0.35);
-        const duration = asset.durationDays == null ? 'Not provided' : `${formatNumber(asset.durationDays)} days`;
-        const label = escapeHtml(asset.label);
-        const selected = state.tryAsset === asset.id;
-        return `<button type="button" class="try-asset-row${selected ? ' is-selected' : ''}" data-try-select-asset="${escapeHtml(asset.id)}" aria-pressed="${selected}" aria-label="Select ${label}: ${formatAED(asset.budgetAED)}, from ${formatDate(asset.baselineStart)} to ${formatDate(asset.baselineFinish)}, duration ${duration}">
-          <span class="try-asset-name"><strong>${label}</strong><small class="try-asset-mobile-duration">${duration}</small></span>
-          <span class="try-asset-budget">${formatAED(asset.budgetAED)}</span>
-          <span class="try-asset-schedule"><span class="try-asset-dates"><span>${formatDate(asset.baselineStart)}</span><span>${formatDate(asset.baselineFinish)}</span></span><span class="try-asset-timeline-track" role="img" aria-label="Baseline duration from ${formatDate(asset.baselineStart)} to ${formatDate(asset.baselineFinish)}"><span class="try-asset-timeline-bar" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></span></span></span>
-          <span class="try-asset-duration">${duration}</span>
-        </button>`;
+      const budgetRows = budgetStages.map((stage) => `
+        <div class="construction-budget-row" role="listitem">
+          <span class="construction-budget-label">${escapeHtml(stage.label)}</span>
+          <span class="construction-budget-track" aria-hidden="true"><span class="construction-budget-fill" style="width:${(stage.budgetAED / maxBudget * 100).toFixed(2)}%"></span></span>
+          <strong class="construction-budget-value">${(stage.budgetAED / 1000000).toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}M</strong>
+        </div>`).join('');
+      const timelineRows = [...stages].sort((left, right) => left.baselineStart.localeCompare(right.baselineStart)).map((stage) => {
+        const left = daysBetween(rangeStart, stage.baselineStart) / rangeDays * 100;
+        const width = Math.max(0.7, daysBetween(stage.baselineStart, stage.baselineFinish) / rangeDays * 100);
+        return `
+          <div class="construction-timeline-row" role="listitem">
+            <span class="construction-timeline-label">${escapeHtml(stage.shortLabel)}</span>
+            <div class="construction-timeline-track" role="img" aria-label="${escapeHtml(stage.label)}: ${formatDate(stage.baselineStart)} to ${formatDate(stage.baselineFinish)}">
+              <span class="construction-timeline-bar" style="left:${left.toFixed(2)}%;width:${Math.min(width, 100 - left).toFixed(2)}%"></span>
+            </div>
+            <span class="construction-timeline-date">${formatDate(stage.baselineFinish)}</span>
+          </div>`;
       }).join('');
       return `
-        <section class="try-asset-panel" aria-labelledby="try-asset-chart-title">
-          <div class="try-chart-heading">
-            <div><p class="construction-kicker">ASSET VALUE &amp; BASELINE</p><h3 id="try-asset-chart-title">${state.tryAsset === 'ALL' ? 'Asset-by-asset schedule' : escapeHtml(assetsToShow[0].label)}</h3><p class="construction-card-subtitle">Compare each asset&apos;s source value, baseline dates, and planned duration. Select a row to focus that asset.</p></div>
-            <span class="construction-insight-unit">${assetsToShow.length} ${assetsToShow.length === 1 ? 'asset' : 'assets'}</span>
-          </div>
-          <div class="try-asset-axis" aria-hidden="true"><span>ASSET</span><span>SOURCE VALUE</span><span>BASELINE TIMELINE</span><span>DURATION</span></div>
-          <div class="try-asset-axis-dates" aria-hidden="true"><span></span><span></span><span>${axisMarks}</span><span></span></div>
-          <div class="try-asset-list" role="group" aria-label="Select an asset to view its baseline details">${assetRows}</div>
-        </section>`;
+        <div class="construction-insight-grid try-analytics-chart-grid">
+          <section class="construction-insight-card" aria-labelledby="try-budget-chart-title">
+            <div class="construction-insight-heading">
+              <div><p class="construction-kicker">BUDGET PROFILE</p><h3 class="construction-insight-title" id="try-budget-chart-title">Budgeted cost by work package</h3></div>
+              <span class="construction-insight-unit">AED · matched WBS rows</span>
+            </div>
+            <div class="construction-budget-list" role="list">${budgetRows}</div>
+            <p class="construction-chart-footnote">Work-package categories are inferred from activity wording. Parent and child WBS costs overlap and must not be added together.</p>
+          </section>
+          <section class="construction-insight-card" aria-labelledby="try-timeline-title">
+            <div class="construction-insight-heading">
+              <div><p class="construction-kicker">BASELINE DATES</p><h3 class="construction-insight-title" id="try-timeline-title">WBS programme windows</h3></div>
+              <span class="construction-insight-unit">${formatShortDate(rangeStart)} — ${formatShortDate(rangeEnd)}</span>
+            </div>
+            <div class="construction-timeline-list" role="list">${timelineRows}</div>
+            <div class="construction-timeline-axis" aria-hidden="true">${axisMarks}</div>
+            <p class="construction-chart-footnote">Bars span the earliest baseline start to latest baseline finish in each matching work-package category.</p>
+          </section>
+        </div>`;
     }
 
     function renderScopeSwitch() {
@@ -569,6 +599,24 @@
       const pageRows = rows.slice(startIndex, startIndex + PAGE_SIZE);
       const visibleStart = rows.length ? startIndex + 1 : 0;
       const visibleEnd = Math.min(startIndex + PAGE_SIZE, rows.length);
+      const headers = advanced
+        ? '<th scope="col">Scope</th><th scope="col">Asset / building</th><th scope="col">Work package</th><th scope="col">Level / WBS item</th><th scope="col">Original duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted total cost</th><th scope="col">Total float</th><th scope="col">Source</th>'
+        : '<th scope="col">Asset</th><th scope="col">Building / scope</th><th scope="col">Activity / WBS row</th><th scope="col">Original duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted total cost</th><th scope="col">Total float</th>';
+      const rowsMarkup = pageRows.map((row) => {
+        const commonCells = `
+          <td class="construction-number">${row.durationDays} days</td>
+          <td class="construction-date">${formatDate(row.baselineStart)}</td>
+          <td class="construction-date">${formatDate(row.baselineFinish)}</td>
+          <td class="construction-date">${formatDate(row.lateStart)}</td>
+          <td class="construction-date">${formatDate(row.lateFinish)}</td>
+          <td class="construction-cost">${formatAED(row.budgetAED)}</td>
+          <td><span class="construction-float-pill ${floatBand(row.totalFloatDays)}">${row.totalFloatDays}d · ${floatLabel(row.totalFloatDays)}</span></td>`;
+        const identityCells = advanced
+          ? `<td><span class="construction-scope-pill plot">${escapeHtml(tryErrorScopeLabel(row))}</span></td><td>${escapeHtml(tryErrorAssetLabel(row))}</td><td>${escapeHtml(TRY_ERROR_STAGES.find((stage) => stage.id === tryErrorStage(row))?.label || 'General / uncategorized')}</td><td class="construction-activity">${escapeHtml(row.name)}</td>`
+          : `<td><span class="construction-scope-pill ${row.group.startsWith('PLOT') ? 'plot' : ''}">${escapeHtml(row.asset)}</span></td><td>${escapeHtml(row.group.startsWith('PLOT') ? row.unit : '—')}</td><td class="construction-activity">${escapeHtml(row.name)}</td>`;
+        const sourceCell = advanced ? `<td>${escapeHtml(sourceById.get(row.sourceId)?.title || '')}</td>` : '';
+        return `<tr>${identityCells}${commonCells}${sourceCell}</tr>`;
+      }).join('');
       return `
         <section class="construction-card" aria-labelledby="construction-register-title">
           <div class="construction-card-head">
@@ -580,20 +628,8 @@
           <div class="construction-table-wrap" role="region" aria-label="Construction activity register" tabindex="0">
             <table class="construction-table">
               <caption>Sources: ${escapeHtml(data.sources.map((source) => source.title).join(' · '))} · All costs in AED · WBS parent and child rows are both retained and must not be summed together.</caption>
-              <thead><tr><th scope="col">Asset</th><th scope="col">Building / scope</th><th scope="col">Activity / WBS row</th><th scope="col">Original duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted total cost</th><th scope="col">Total float</th></tr></thead>
-              <tbody>${pageRows.length ? pageRows.map((row) => `
-                <tr>
-                  <td><span class="construction-scope-pill ${row.group.startsWith('PLOT') ? 'plot' : ''}">${escapeHtml(row.asset)}</span></td>
-                  <td>${escapeHtml(row.group.startsWith('PLOT') ? row.unit : '—')}</td>
-                  <td class="construction-activity">${escapeHtml(row.name)}</td>
-                  <td class="construction-number">${row.durationDays} days</td>
-                  <td class="construction-date">${formatDate(row.baselineStart)}</td>
-                  <td class="construction-date">${formatDate(row.baselineFinish)}</td>
-                  <td class="construction-date">${formatDate(row.lateStart)}</td>
-                  <td class="construction-date">${formatDate(row.lateFinish)}</td>
-                  <td class="construction-cost">${formatAED(row.budgetAED)}</td>
-                  <td><span class="construction-float-pill ${floatBand(row.totalFloatDays)}">${row.totalFloatDays}d · ${floatLabel(row.totalFloatDays)}</span></td>
-                </tr>`).join('') : '<tr><td colspan="10" class="construction-empty">No schedule rows match these filters.</td></tr>'}</tbody>
+              <thead><tr>${headers}</tr></thead>
+              <tbody>${rowsMarkup || `<tr><td colspan="${advanced ? 12 : 10}" class="construction-empty">No schedule rows match these filters.</td></tr>`}</tbody>
             </table>
           </div>
           <div class="construction-pagination"><span class="construction-page-label">Page ${state.page} of ${pages}</span><div class="construction-page-controls"><button type="button" data-page="prev" ${state.page <= 1 ? 'disabled' : ''} aria-label="Previous page">Previous</button><button type="button" data-page="next" ${state.page >= pages ? 'disabled' : ''} aria-label="Next page">Next</button></div></div>
@@ -649,22 +685,22 @@
       root.innerHTML = `
         <header class="construction-heading">
           <div>
-            <p class="construction-kicker">${enhanced ? 'KETURAH RESORT · TRY &amp; ERROR · ASSET BASELINE' : 'KETURAH RESORT · MANSIONS + PLOTS 16 &amp; 14 · REV-09'}</p>
-            <h2 class="construction-title">${enhanced ? 'Asset value &amp; construction baseline' : 'Mansions, Plot 16 &amp; Plot 14 construction programme'}</h2>
-            <p class="construction-copy">${enhanced ? `${scopeSubcopy} Choose an asset to see its source value, baseline start and finish, and planned duration. Use schedule filters to narrow the activity register.` : `${scopeSubcopy} Compare baseline dates, budget roll-ups, total-float bands, and the complete activity register from the selected scope.`}</p>
+            <p class="construction-kicker">${enhanced ? 'KETURAH RESORT PROGRAMME · REV 09 · WBS CONTROLS' : 'KETURAH RESORT · MANSIONS + PLOTS 16 &amp; 14 · REV-09'}</p>
+            <h2 class="construction-title">${enhanced ? 'Construction programme dashboard' : 'Mansions, Plot 16 &amp; Plot 14 construction programme'}</h2>
+            <p class="construction-copy">${enhanced ? `${scopeSubcopy} Review source budget, baseline windows, matched WBS rows, and total float. Filter by portfolio, building, work package, floor, keywords, or float.` : `${scopeSubcopy} Compare baseline dates, budget roll-ups, total-float bands, and the complete activity register from the selected scope.`}</p>
           </div>
           <span class="construction-batch-pill">PROGRAMME DATE · ${formatDate(updateDate)}</span>
         </header>
         <div class="construction-scope-note"><strong>${enhanced ? 'Source boundary' : 'Scope boundary'}</strong><span>${enhanced ? 'Only source schedule wording is classified. The files contain baseline dates and WBS rows, not actual progress percentages; parent and child lines are both retained.' : 'Combined sources: M02–M13, Plot 16, and both Plot 14 PDFs (G01, C02, G02, C03, F, C04, plot-wide works, and common basement). Plot 14 program totals are summed across the two source files; each file&apos;s unit-summary reconciliation is shown below.'}</span></div>
         ${enhanced ? renderTryErrorFilters() : renderScopeSwitch()}
-        ${enhanced ? renderTryErrorMetrics() : `<div class="construction-metric-grid" aria-label="Construction programme summary">
+        ${enhanced ? renderTryErrorMetrics(rows, data) : `<div class="construction-metric-grid" aria-label="Construction programme summary">
           ${metric('Assets in scope', scopeTitle, countNote)}
           ${metric('Source roll-up budget', formatAED(summaryBudget), budgetNote)}
           ${metric('Schedule rows', activities.length.toLocaleString(), countNote)}
           ${metric('Baseline window', dateValue, dateNote)}
         </div>`}
         ${enhanced ? '' : `<div class="construction-source-warning" role="note"><strong>Source reconciliation</strong><span>${escapeHtml(villaCheck)} ${escapeHtml(plotChecks)} These parent-level values are preserved from the PDFs and are not combined with child activity budgets.</span><small>Schedule data date: ${formatDate(updateDate)} · Baseline dates are planned dates, not actual progress.</small></div>`}
-        ${enhanced ? renderTryErrorCharts() : `
+        ${enhanced ? renderTryErrorCharts(rows) : `
         <section class="construction-card" aria-labelledby="construction-asset-selector-title">
           <div class="construction-card-head"><div><h3 class="construction-card-title" id="construction-asset-selector-title">Construction asset selector</h3><p class="construction-card-subtitle">Choose the combined portfolio, a source group, or one asset to update every chart and filter together.</p></div><span class="construction-insight-unit">${escapeHtml(asset ? asset.label : state.scope === 'ALL' ? 'Combined portfolio' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Plot 16' : 'Plot 14 · both files')}</span></div>
           ${renderAssetCards()}
@@ -680,7 +716,7 @@
         ${renderFloatSummary()}
         <div class="construction-scope-note construction-reading-note"><strong>How to read these values</strong><span>BL = baseline. Original duration is in days. Late dates and total float are reproduced from the programme. WBS parent rows and child rows are both retained; their costs overlap and must not be added as independent line items.</span></div>
         <div class="construction-package-anchor" aria-label="${escapeHtml(asset ? `Selected asset: ${asset.label}` : 'Asset work packages')}">${renderKeyPackages()}</div>`}
-        ${enhanced ? '<div class="construction-scope-note try-analytics-note"><strong>About these values</strong><span>Budget, dates, and duration come from each asset&apos;s source summary. They are not added from overlapping parent and child schedule rows; a missing source duration is shown as not provided.</span></div>' : ''}
+        ${enhanced ? '<div class="construction-scope-note try-analytics-note"><strong>About these values</strong><span>Source row labels and schedule values are preserved. Work-package categories are inferred from activity wording; matching costs include overlapping WBS parent and child rows and are not a contract total.</span></div>' : ''}
         ${renderActivityTable(rows, enhanced)}
         <p class="construction-source-footnote">Sources: ${escapeHtml(data.sources.map((source) => `${source.title} · DD ${formatDate(source.updateDate)}`).join(' · '))} · Repeated PDF text and obvious spacing artifacts are normalized for readability; numeric schedule values are unchanged.</p>
       `;
@@ -823,8 +859,12 @@
       });
       root.querySelector('[data-export]').addEventListener('click', () => {
         const csvRows = [
-          ['Asset', 'Building / scope', 'Activity / WBS row', 'Original duration (days)', 'BL start', 'BL finish', 'Late start', 'Late finish', 'Budgeted total cost (AED)', 'Total float (days)', 'Source'],
-          ...rows.map((row) => [row.asset, row.group.startsWith('PLOT') ? row.unit : '', row.name, row.durationDays, row.baselineStart, row.baselineFinish, row.lateStart, row.lateFinish, row.budgetAED, row.totalFloatDays, sourceById.get(row.sourceId)?.title || '']),
+          enhanced
+            ? ['Scope', 'Asset / building', 'Work package', 'Level / WBS item', 'Original duration (days)', 'BL start', 'BL finish', 'Late start', 'Late finish', 'Budgeted total cost (AED)', 'Total float (days)', 'Source']
+            : ['Asset', 'Building / scope', 'Activity / WBS row', 'Original duration (days)', 'BL start', 'BL finish', 'Late start', 'Late finish', 'Budgeted total cost (AED)', 'Total float (days)', 'Source'],
+          ...rows.map((row) => enhanced
+            ? [tryErrorScopeLabel(row), tryErrorAssetLabel(row), TRY_ERROR_STAGES.find((stage) => stage.id === tryErrorStage(row))?.label || 'General / uncategorized', row.name, row.durationDays, row.baselineStart, row.baselineFinish, row.lateStart, row.lateFinish, row.budgetAED, row.totalFloatDays, sourceById.get(row.sourceId)?.title || '']
+            : [row.asset, row.group.startsWith('PLOT') ? row.unit : '', row.name, row.durationDays, row.baselineStart, row.baselineFinish, row.lateStart, row.lateFinish, row.budgetAED, row.totalFloatDays, sourceById.get(row.sourceId)?.title || '']),
         ];
         const csv = '\uFEFF' + csvRows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
         const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -850,7 +890,7 @@
       if (!root.isConnected) return;
       root.dataset.loading = 'false';
       root.dataset.loaded = 'true';
-      if (options.wbsExplorer || options.enhanced) {
+      if (options.wbsExplorer) {
         if (typeof window.renderConstructionTryErrorDashboard !== 'function') {
           throw new Error('Construction WBS renderer is unavailable.');
         }

@@ -5270,8 +5270,11 @@
               }
             }
           }
-          if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
-            window.initConstructionTab();
+          if (typeof window.initConstructionTab === 'function') {
+            if (phaseName === 'Construction') window.initConstructionTab();
+            if (phaseName === 'Construction for Try and Error') {
+              window.initConstructionTab('constructionTryErrorRoot', { enhanced: true });
+            }
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
@@ -5404,7 +5407,11 @@ window.initMaterialTab = function() {
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
           `;
         }
-        if (phaseName === 'Construction for Try and Error') return '';
+        if (phaseName === 'Construction for Try and Error') {
+          return `
+            <div id="constructionTryErrorRoot" class="construction-dashboard" aria-label="Construction programme WBS dashboard"></div>
+          `;
+        }
         return '';
       }
 
