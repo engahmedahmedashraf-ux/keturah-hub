@@ -5240,8 +5240,6 @@
           }
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
-          } else if (phaseName === 'Construction for Try and Error' && typeof window.initConstructionTab === 'function') {
-            window.initConstructionTab('constructionTryErrorTabRoot', { enhanced: true });
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
@@ -5370,12 +5368,6 @@ window.initMaterialTab = function() {
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
           `;
         }
-        if (phaseName === 'Construction for Try and Error') {
-          return `
-            <div id="constructionTryErrorTabRoot" class="construction-dashboard" aria-label="Construction for Try and Error activity register"></div>
-          `;
-        }
-
         return '';
       }
 
