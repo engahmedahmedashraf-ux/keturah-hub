@@ -1909,8 +1909,7 @@
 </style>
 <link rel="stylesheet" href="./engineering-analytics.css" />
   <script src="./engineering-analytics.js"></script>
-  <script src="./construction-dashboard.js?v=20261221-wbs-04"></script>
-  <script src="./construction-try-error.js?v=20261221-wbs-04"></script>
+  <script src="./construction-dashboard.js?v=20261221-tabs-fast-01"></script>
 </head>
 <body>
   <header class="mobile-header">
@@ -2384,6 +2383,8 @@
       };
 
       const workspaceMain = document.getElementById('workspaceMain');
+      const viewCache = new Map();
+      let renderedViewKey = null;
       const sidebar = document.getElementById('sidebar');
       const sidebarBackdrop = document.getElementById('sidebarBackdrop');
       const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -2593,7 +2594,7 @@
       document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const navKey = btn.getAttribute('data-nav');
-          if (navKey) {
+          if (navKey && state.activeView !== navKey) {
             state.activeView = navKey;
             render();
             setMobileMenu(false);
@@ -5165,9 +5166,9 @@
       <div id="engPrequalificationPanel" style="display:none;">
         <iframe
           class="prequalification-frame"
-          src="./prequalification-nomination.html"
+          data-src="./prequalification-nomination.html"
           title="Keturah Hub Prequalification and Nomination Schedule"
-          loading="eager"
+          loading="lazy"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 280px);min-height:680px;border:0;border-radius:10px;background:#070b14;"
         ></iframe>
@@ -5175,9 +5176,9 @@
       <div id="engMethodStatementPanel" style="display:none;">
         <iframe
           class="method-statement-frame"
-          src="./method-statement.html"
+          data-src="./method-statement.html"
           title="Keturah Hub Method Statement Dashboard"
-          loading="eager"
+          loading="lazy"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 280px);min-height:680px;border:0;border-radius:10px;background:var(--bg,#070b14);"
         ></iframe>
@@ -5185,9 +5186,9 @@
       <div id="engShopDrawingPanel" style="display:none;">
         <iframe
           class="shop-drawing-frame"
-          src="./shop-drawings.html"
+          data-src="./shop-drawings.html"
           title="Keturah Resort Shop Drawings Submission and Approval Tracker — Rev 09"
-          loading="eager"
+          loading="lazy"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 240px);min-height:760px;border:0;border-radius:10px;background:#0b0f17;"
         ></iframe>
@@ -5195,9 +5196,9 @@
       <div id="procurementPanel" style="display:none;">
         <iframe
           class="procurement-frame"
-          src="./procurement-source.html"
+          data-src="./procurement-source.html"
           title="Keturah Resort Procurement Intelligence Hub — Revision 09"
-          loading="eager"
+          loading="lazy"
           sandbox="allow-scripts allow-downloads"
           style="display:block;width:100%;height:calc(100vh - 240px);min-height:760px;border:0;border-radius:10px;background:#0b101b;"
         ></iframe>
@@ -5229,6 +5230,12 @@
         });
 
         let materialInitialized = false;
+        const phaseOverviewCache = new Map();
+        let activeOverviewPhase = null;
+        const activateFrame = (panel) => {
+          const frame = panel?.querySelector('iframe[data-src]');
+          if (frame && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+        };
 
         const syncDisplay = (phaseName) => {
           const isEng = phaseName === 'Engineering';
@@ -5240,20 +5247,41 @@
           const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
-            phaseOverviewPanel.style.display = hasPhaseOverview ? 'flex' : 'none';
-            if (hasPhaseOverview) phaseOverviewPanel.innerHTML = renderSummaryPhaseOverview(phaseName);
+            if (hasPhaseOverview) {
+              phaseOverviewPanel.style.display = 'flex';
+              if (activeOverviewPhase !== phaseName) {
+                if (activeOverviewPhase) {
+                  const previousPhase = document.createDocumentFragment();
+                  while (phaseOverviewPanel.firstChild) previousPhase.appendChild(phaseOverviewPanel.firstChild);
+                  phaseOverviewCache.set(activeOverviewPhase, previousPhase);
+                }
+                const cachedPhase = phaseOverviewCache.get(phaseName);
+                if (cachedPhase) phaseOverviewPanel.replaceChildren(cachedPhase);
+                else phaseOverviewPanel.innerHTML = renderSummaryPhaseOverview(phaseName);
+                activeOverviewPhase = phaseName;
+              }
+            } else {
+              phaseOverviewPanel.style.display = 'none';
+              if (activeOverviewPhase) {
+                const previousPhase = document.createDocumentFragment();
+                while (phaseOverviewPanel.firstChild) previousPhase.appendChild(phaseOverviewPanel.firstChild);
+                phaseOverviewCache.set(activeOverviewPhase, previousPhase);
+                activeOverviewPhase = null;
+              }
+            }
           }
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
-          }
-          if (phaseName === 'Construction for Try and Error' && typeof window.initConstructionTab === 'function') {
-            window.initConstructionTab('constructionTryErrorRoot', { wbsExplorer: true });
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
   if (shopDrawingPanel) shopDrawingPanel.style.display = isShopDrawing ? 'block' : 'none';
-  if (procurementPanel) procurementPanel.style.display = isProcurement ? 'block' : 'none';
+          if (procurementPanel) procurementPanel.style.display = isProcurement ? 'block' : 'none';
+          if (isPrequalification) activateFrame(prequalificationPanel);
+          if (isMethodStatement) activateFrame(methodStatementPanel);
+          if (isShopDrawing) activateFrame(shopDrawingPanel);
+          if (isProcurement) activateFrame(procurementPanel);
 
           if (isMaterial && !materialInitialized && typeof window.initMaterialTab === 'function') {
             materialInitialized = true;
@@ -5376,11 +5404,7 @@ window.initMaterialTab = function() {
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
           `;
         }
-        if (phaseName === 'Construction for Try and Error') {
-          return `
-            <div id="constructionTryErrorRoot" class="construction-dashboard" aria-label="Construction trial and error WBS explorer"></div>
-          `;
-        }
+        if (phaseName === 'Construction for Try and Error') return '';
         return '';
       }
 
@@ -5501,6 +5525,21 @@ window.initMaterialTab = function() {
       function render() {
         hideGlassTooltip();
         syncNavigationActive();
+
+        const targetView = state.activeView;
+        if (renderedViewKey !== targetView) {
+          if (renderedViewKey) {
+            const outgoingView = document.createDocumentFragment();
+            while (workspaceMain.firstChild) outgoingView.appendChild(workspaceMain.firstChild);
+            viewCache.set(renderedViewKey, outgoingView);
+          }
+          renderedViewKey = targetView;
+          const cachedView = viewCache.get(targetView);
+          if (cachedView) {
+            workspaceMain.replaceChildren(cachedView);
+            return;
+          }
+        }
 
         if (state.activeView === 'creator_profile') {
           renderPortfolioView();

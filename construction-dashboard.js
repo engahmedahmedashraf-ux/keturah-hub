@@ -846,6 +846,7 @@
     root.innerHTML = '<div class="construction-loading" role="status">Loading the combined construction schedules…</div>';
     try {
       const data = await getDataset();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       if (!root.isConnected) return;
       root.dataset.loading = 'false';
       root.dataset.loaded = 'true';
