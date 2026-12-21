@@ -56,8 +56,12 @@
     const state = { scope: 'ALL', asset: 'ALL', unit: 'ALL', query: '', float: 'all', page: 1 };
     const assets = data.assets;
     const assetById = new Map(assets.map((asset) => [asset.id, asset]));
-    const plot16Asset = assetById.get('plot-16');
+    const plotAssetsByGroup = new Map(assets.filter((asset) => asset.group.startsWith('PLOT')).map((asset) => [asset.group, asset]));
     const sourceById = new Map(data.sources.map((source) => [source.id, source]));
+
+    function scopeData(group) {
+      return group?.startsWith('PLOT') ? data[group.toLocaleLowerCase()] || null : null;
+    }
 
     function assetsInScope() {
       return state.scope === 'ALL'
@@ -67,12 +71,14 @@
 
     function currentAsset() {
       if (state.asset !== 'ALL') return assetById.get(state.asset) || null;
-      return state.scope === 'PLOT16' ? plot16Asset : null;
+      return plotAssetsByGroup.get(state.scope) || null;
     }
 
     function currentUnit() {
-      if (!currentAsset() || currentAsset().group !== 'PLOT16' || state.unit === 'ALL') return null;
-      return data.plot16.units.find((unit) => unit.id === state.unit) || null;
+      const asset = currentAsset();
+      const plot = asset ? scopeData(asset.group) : null;
+      if (!plot || state.unit === 'ALL') return null;
+      return plot.units.find((unit) => unit.id === state.unit) || null;
     }
 
     function chartAssets() {
@@ -109,9 +115,10 @@
 
     function renderScopeSwitch() {
       const scopes = [
-        { id: 'ALL', label: 'Combined view', note: 'Mansions + Plot 16' },
+        { id: 'ALL', label: 'Combined view', note: 'Mansions + Plots 16 & 14' },
         { id: 'MANSIONS', label: 'Mansions 02–13', note: '12 assets' },
         { id: 'PLOT16', label: 'Plot 16', note: 'B02 · B01 · common' },
+        { id: 'PLOT14', label: 'Plot 14 · file 1', note: 'G01 · C02 · G02 · excavation' },
       ];
       return `
         <div class="construction-scope-switch" role="group" aria-label="Choose programme scope">
@@ -126,8 +133,9 @@
       const currentScopeAssets = assetsInScope();
       const allRows = data.activities.filter((row) => currentScopeAssets.some((asset) => asset.id === row.assetId));
       const totalBudget = currentScopeAssets.reduce((sum, asset) => sum + asset.budgetAED, 0);
-      const allLabel = state.scope === 'ALL' ? 'All assets' : state.scope === 'MANSIONS' ? 'All mansions' : 'All Plot 16 scopes';
-      const allCount = state.scope === 'ALL' ? '13 assets' : state.scope === 'MANSIONS' ? '12 assets' : '1 plot · 3 scopes';
+      const plot = scopeData(state.scope);
+      const allLabel = state.scope === 'ALL' ? 'All assets' : state.scope === 'MANSIONS' ? 'All mansions' : `All ${plot.label} scopes`;
+      const allCount = state.scope === 'ALL' ? `${currentScopeAssets.length} assets` : state.scope === 'MANSIONS' ? '12 assets' : `1 plot · ${plot.units.length} scopes`;
       return `
         <div class="construction-mansion-strip" role="group" aria-label="Filter by construction asset">
           <button type="button" class="construction-mansion-tab construction-all-villas" data-asset="ALL" aria-pressed="${state.asset === 'ALL'}">
@@ -135,7 +143,7 @@
             <span class="construction-mansion-count">${allCount} · ${allRows.length.toLocaleString()} schedule rows</span>
             <span class="construction-mansion-cost">${formatAED(totalBudget)}</span>
           </button>
-          ${(state.scope === 'PLOT16' ? [] : currentScopeAssets).map((asset) => `
+            ${(state.scope.startsWith('PLOT') ? [] : currentScopeAssets).map((asset) => `
             <button type="button" class="construction-mansion-tab" data-asset="${asset.id}" aria-pressed="${state.asset === asset.id}">
               <span class="construction-mansion-name">${escapeHtml(asset.label)}</span>
               <span class="construction-mansion-count">${asset.scheduleLineCount.toLocaleString()} schedule rows · finish ${formatDate(asset.baselineFinish)}</span>
@@ -220,7 +228,7 @@
               </div>
             `).join('')}
           </div>
-          <p class="construction-chart-footnote">Counts include schedule WBS summaries and their child rows from both supplied sources.</p>
+          <p class="construction-chart-footnote">Counts include schedule WBS summaries and their child rows from all supplied sources.</p>
         </section>`;
     }
 
@@ -248,7 +256,7 @@
           <div class="construction-package-grid">
             ${rows.map((row) => `
               <article class="construction-package-row">
-                <h4>${escapeHtml(row.name)}${asset.group === 'PLOT16' && !unit ? ` · ${escapeHtml(row.unit)}` : ''}</h4>
+                <h4>${escapeHtml(row.name)}${asset.group.startsWith('PLOT') && !unit ? ` · ${escapeHtml(row.unit)}` : ''}</h4>
                 <div class="construction-package-dates"><span>Baseline</span><strong>${formatDate(row.baselineStart)} — ${formatDate(row.baselineFinish)}</strong></div>
                 <div class="construction-package-stats"><span>${row.durationDays} days</span><span>${formatAED(row.budgetAED)}</span><span class="construction-float-pill ${floatBand(row.totalFloatDays)}">${row.totalFloatDays}d float</span></div>
               </article>
@@ -259,13 +267,14 @@
 
     function renderUnitFilter() {
       const asset = currentAsset();
-      if (!asset || asset.group !== 'PLOT16') return '';
+      const plot = asset ? scopeData(asset.group) : null;
+      if (!asset || !plot) return '';
       return `
         <div class="construction-filter">
-          <label for="construction-unit-filter">Plot 16 building / shared scope</label>
+          <label for="construction-unit-filter">${escapeHtml(asset.label)} building / shared scope</label>
           <select id="construction-unit-filter">
-            <option value="ALL" ${state.unit === 'ALL' ? 'selected' : ''}>All Plot 16 scopes</option>
-            ${data.plot16.units.map((unit) => `<option value="${unit.id}" ${state.unit === unit.id ? 'selected' : ''}>${escapeHtml(unit.label)}</option>`).join('')}
+            <option value="ALL" ${state.unit === 'ALL' ? 'selected' : ''}>All ${escapeHtml(asset.label)} scopes</option>
+            ${plot.units.map((unit) => `<option value="${unit.id}" ${state.unit === unit.id ? 'selected' : ''}>${escapeHtml(unit.label)}</option>`).join('')}
           </select>
         </div>`;
     }
@@ -278,16 +287,17 @@
       const visibleStart = rows.length ? startIndex + 1 : 0;
       const visibleEnd = Math.min(startIndex + PAGE_SIZE, rows.length);
       const scopeAssets = assetsInScope();
-      const scopeLabel = state.scope === 'ALL' ? 'All 13 assets' : state.scope === 'MANSIONS' ? 'All 12 mansions' : 'All Plot 16 scopes';
+      const plot = scopeData(state.scope);
+      const scopeLabel = state.scope === 'ALL' ? `All ${scopeAssets.length} assets` : state.scope === 'MANSIONS' ? 'All 12 mansions' : `All ${plot.label} scopes`;
       return `
         <section class="construction-card" aria-labelledby="construction-register-title">
           <div class="construction-card-head">
-            <div><h3 class="construction-card-title" id="construction-register-title">Complete construction schedule register</h3><p class="construction-card-subtitle">Baseline and late dates, original duration, budgeted total cost, and total float from both PDFs.</p></div>
+              <div><h3 class="construction-card-title" id="construction-register-title">Complete construction schedule register</h3><p class="construction-card-subtitle">Baseline and late dates, original duration, budgeted total cost, and total float from all supplied PDFs.</p></div>
             <button type="button" class="construction-action" data-export>Export filtered CSV</button>
           </div>
           <div class="construction-filters" role="search" aria-label="Filter construction schedule rows">
-            <div class="construction-filter"><label for="construction-search">Search activity, asset, or building</label><input id="construction-search" type="search" value="${escapeHtml(state.query)}" placeholder="e.g. MEP, raft, Plot 16" autocomplete="off"></div>
-            <div class="construction-filter"><label for="construction-asset-filter">Asset</label><select id="construction-asset-filter"><option value="ALL" ${state.asset === 'ALL' ? 'selected' : ''}>${scopeLabel}</option>${(state.scope === 'PLOT16' ? [] : scopeAssets).map((asset) => `<option value="${asset.id}" ${state.asset === asset.id ? 'selected' : ''}>${escapeHtml(asset.label)}</option>`).join('')}</select></div>
+            <div class="construction-filter"><label for="construction-search">Search activity, asset, or building</label><input id="construction-search" type="search" value="${escapeHtml(state.query)}" placeholder="e.g. MEP, raft, Plot 14" autocomplete="off"></div>
+            <div class="construction-filter"><label for="construction-asset-filter">Asset</label><select id="construction-asset-filter"><option value="ALL" ${state.asset === 'ALL' ? 'selected' : ''}>${scopeLabel}</option>${(state.scope.startsWith('PLOT') ? [] : scopeAssets).map((asset) => `<option value="${asset.id}" ${state.asset === asset.id ? 'selected' : ''}>${escapeHtml(asset.label)}</option>`).join('')}</select></div>
             ${renderUnitFilter()}
             <div class="construction-filter"><label for="construction-float-filter">Total-float band</label><select id="construction-float-filter"><option value="all" ${state.float === 'all' ? 'selected' : ''}>All float bands</option><option value="near" ${state.float === 'near' ? 'selected' : ''}>Low · ≤60 days</option><option value="watch" ${state.float === 'watch' ? 'selected' : ''}>Moderate · 61–180 days</option><option value="comfortable" ${state.float === 'comfortable' ? 'selected' : ''}>Comfortable · &gt;180 days</option></select></div>
             <div class="construction-filter construction-reset-filter"><span class="construction-filter-spacer" aria-hidden="true"></span><button type="button" class="construction-action construction-reset-button" data-reset>Reset filters</button></div>
@@ -299,8 +309,8 @@
               <thead><tr><th scope="col">Asset</th><th scope="col">Building / scope</th><th scope="col">Activity / WBS row</th><th scope="col">Original duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted total cost</th><th scope="col">Total float</th></tr></thead>
               <tbody>${pageRows.length ? pageRows.map((row) => `
                 <tr>
-                  <td><span class="construction-scope-pill ${row.group === 'PLOT16' ? 'plot' : ''}">${escapeHtml(row.asset)}</span></td>
-                  <td>${escapeHtml(row.group === 'PLOT16' ? row.unit : '—')}</td>
+                  <td><span class="construction-scope-pill ${row.group.startsWith('PLOT') ? 'plot' : ''}">${escapeHtml(row.asset)}</span></td>
+                  <td>${escapeHtml(row.group.startsWith('PLOT') ? row.unit : '—')}</td>
                   <td class="construction-activity">${escapeHtml(row.name)}</td>
                   <td class="construction-number">${row.durationDays} days</td>
                   <td class="construction-date">${formatDate(row.baselineStart)}</td>
@@ -325,35 +335,39 @@
       const summaryStart = summaryEntities.reduce((value, entity) => entity.baselineStart < value ? entity.baselineStart : value, summaryEntities[0].baselineStart);
       const summaryFinish = summaryEntities.reduce((value, entity) => entity.baselineFinish > value ? entity.baselineFinish : value, summaryEntities[0].baselineFinish);
       const summaryBudget = summaryEntities.reduce((sum, entity) => sum + entity.budgetAED, 0);
-      const scopeTitle = unit ? unit.label : asset ? asset.label : state.scope === 'ALL' ? '13 assets' : state.scope === 'MANSIONS' ? '12 mansions' : 'Plot 16';
-      const budgetNote = unit ? 'Selected Plot 16 source summary row' : asset ? 'Selected asset-level source summary row' : 'Sum of selected asset-level source rows';
-      const countNote = unit ? `Schedule lines for ${unit.label}` : asset ? `Schedule lines for ${asset.label}` : state.scope === 'ALL' ? 'Mansions 02–13 + Plot 16' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : 'Building B02, B01 + common basement';
-      const dateNote = unit ? 'Selected Plot 16 scope baseline window' : asset ? 'Selected asset baseline window' : 'Earliest start → latest finish in this scope';
+      const scopeTitle = unit ? unit.label : asset ? asset.label : state.scope === 'ALL' ? `${assets.length} assets` : state.scope === 'MANSIONS' ? '12 mansions' : 'Plot schedule';
+      const budgetNote = unit ? `Selected ${asset.label} source summary row` : asset ? 'Selected asset-level source summary row' : 'Sum of selected asset-level source rows';
+      const countNote = unit ? `Schedule lines for ${unit.label}` : asset ? `Schedule lines for ${asset.label}` : state.scope === 'ALL' ? 'Mansions 02–13 + Plot 16 + Plot 14 (file 1)' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Buildings B02, B01 + common basement' : 'Buildings G01, C02, G02 + plot-wide excavation';
+      const dateNote = unit ? `Selected ${asset.label} scope baseline window` : asset ? 'Selected asset baseline window' : 'Earliest start → latest finish in this scope';
       const dateValue = `${formatDate(summaryStart)} → ${formatDate(summaryFinish)}`;
-      const plotVariance = data.plot16.unitSummaryVarianceAED;
+      const updateDate = data.sources.map((source) => source.updateDate).sort().at(-1);
       const villaCheck = data.budgetVarianceAED === 0
         ? 'Mansion-level summary rows reconcile with their programme total.'
         : `Mansion-level summary rows differ from their PDF programme total by ${formatAED(Math.abs(data.budgetVarianceAED))}.`;
-      const plotCheck = plotVariance === 0
-        ? 'Plot 16 unit summary rows reconcile with the plot programme total.'
-        : `Plot 16 unit summary rows total ${formatAED(data.plot16.unitSummaryTotalAED)} versus the Plot 16 programme row ${formatAED(data.plot16.budgetAED)} (difference: ${formatAED(Math.abs(plotVariance))}).`;
-      const updateDate = data.sources.map((source) => source.updateDate).sort().at(-1);
+      const plotChecks = [data.plot16, data.plot14].filter(Boolean).map((plot) => {
+        const variance = plot.unitSummaryVarianceAED;
+        return variance === 0
+          ? `${plot.label} unit summary rows reconcile with the ${plot.label.toLocaleLowerCase()} programme total.`
+          : `${plot.label} unit summary rows total ${formatAED(plot.unitSummaryTotalAED)} versus the ${plot.label} programme row ${formatAED(plot.budgetAED)} (difference: ${formatAED(Math.abs(variance))}).`;
+      }).join(' ');
       const scopeSubcopy = state.scope === 'ALL'
-        ? 'Combined view across Mansions 02–13 and Plot 16, including both buildings and the shared podium basement.'
+        ? 'Combined view across Mansions 02–13, Plot 16, and the first Plot 14 file (G01, C02, G02 + excavation).'
         : state.scope === 'MANSIONS'
-          ? 'Mansion schedule only: Villas 02–13, with the Plot 16 programme kept separate.'
-          : 'Plot 16 schedule only: Building B02, Building B01, and the shared podium basement.';
+          ? 'Mansion schedule only: Villas 02–13, with both plot programmes kept separate.'
+          : state.scope === 'PLOT16'
+            ? 'Plot 16 schedule only: Building B02, Building B01, and the shared podium basement.'
+            : 'Plot 14 file 1 only: Buildings G01, C02, G02, and plot-wide excavation.';
 
       root.innerHTML = `
         <header class="construction-heading">
           <div>
-            <p class="construction-kicker">KETURAH RESORT · MANSIONS + PLOT 16 · REV-09</p>
-            <h2 class="construction-title">Mansions &amp; Plot 16 construction programme</h2>
+            <p class="construction-kicker">KETURAH RESORT · MANSIONS + PLOTS 16 &amp; 14 · REV-09</p>
+            <h2 class="construction-title">Mansions, Plot 16 &amp; Plot 14 construction programme</h2>
             <p class="construction-copy">${scopeSubcopy} Compare baseline dates, budget roll-ups, total-float bands, and the complete activity register from the selected scope.</p>
           </div>
           <span class="construction-batch-pill">PROGRAMME DATE · ${formatDate(updateDate)}</span>
         </header>
-        <div class="construction-scope-note"><strong>Scope boundary</strong><span>Combined sources: M02–M13 mansion schedules and Plot 16. Plot 14 can be added as another separate source when its PDF is available.</span></div>
+        <div class="construction-scope-note"><strong>Scope boundary</strong><span>Combined sources: M02–M13, Plot 16, and Plot 14 file 1 only (G01, C02, G02 + excavation). The remaining Plot 14 file can be added separately when provided.</span></div>
         ${renderScopeSwitch()}
         <div class="construction-metric-grid" aria-label="Construction programme summary">
           ${metric('Assets in scope', scopeTitle, countNote)}
@@ -361,9 +375,9 @@
           ${metric('Schedule rows', activities.length.toLocaleString(), countNote)}
           ${metric('Baseline window', dateValue, dateNote)}
         </div>
-        <div class="construction-source-warning" role="note"><strong>Source reconciliation</strong><span>${escapeHtml(villaCheck)} ${escapeHtml(plotCheck)} These parent-level values are preserved from the PDFs and are not combined with child activity budgets.</span><small>Schedule data date: ${formatDate(updateDate)} · Baseline dates are planned dates, not actual progress.</small></div>
+        <div class="construction-source-warning" role="note"><strong>Source reconciliation</strong><span>${escapeHtml(villaCheck)} ${escapeHtml(plotChecks)} These parent-level values are preserved from the PDFs and are not combined with child activity budgets.</span><small>Schedule data date: ${formatDate(updateDate)} · Baseline dates are planned dates, not actual progress.</small></div>
         <section class="construction-card" aria-labelledby="construction-asset-selector-title">
-          <div class="construction-card-head"><div><h3 class="construction-card-title" id="construction-asset-selector-title">Construction asset selector</h3><p class="construction-card-subtitle">Choose the combined portfolio, a source group, or one asset to update every chart and filter together.</p></div><span class="construction-insight-unit">${escapeHtml(asset ? asset.label : state.scope === 'ALL' ? 'Combined portfolio' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : 'Plot 16')}</span></div>
+          <div class="construction-card-head"><div><h3 class="construction-card-title" id="construction-asset-selector-title">Construction asset selector</h3><p class="construction-card-subtitle">Choose the combined portfolio, a source group, or one asset to update every chart and filter together.</p></div><span class="construction-insight-unit">${escapeHtml(asset ? asset.label : state.scope === 'ALL' ? 'Combined portfolio' : state.scope === 'MANSIONS' ? 'Mansions 02–13' : state.scope === 'PLOT16' ? 'Plot 16' : 'Plot 14 · file 1')}</span></div>
           ${renderAssetCards()}
         </section>
         <div class="construction-insight-grid">
@@ -441,7 +455,7 @@
       root.querySelector('[data-export]').addEventListener('click', () => {
         const csvRows = [
           ['Asset', 'Building / scope', 'Activity / WBS row', 'Original duration (days)', 'BL start', 'BL finish', 'Late start', 'Late finish', 'Budgeted total cost (AED)', 'Total float (days)', 'Source'],
-          ...rows.map((row) => [row.asset, row.group === 'PLOT16' ? row.unit : '', row.name, row.durationDays, row.baselineStart, row.baselineFinish, row.lateStart, row.lateFinish, row.budgetAED, row.totalFloatDays, sourceById.get(row.sourceId)?.title || '']),
+          ...rows.map((row) => [row.asset, row.group.startsWith('PLOT') ? row.unit : '', row.name, row.durationDays, row.baselineStart, row.baselineFinish, row.lateStart, row.lateFinish, row.budgetAED, row.totalFloatDays, sourceById.get(row.sourceId)?.title || '']),
         ];
         const csv = '\uFEFF' + csvRows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
         const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
