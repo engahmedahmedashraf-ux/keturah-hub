@@ -83,6 +83,79 @@
       });
     }
 
+    function hierarchyDateWindow(row) {
+      if (!row.baselineStart || !row.baselineFinish) return null;
+      const start = dayValue(row.baselineStart);
+      const finish = dayValue(row.baselineFinish);
+      return Number.isFinite(start) && Number.isFinite(finish) ? { start, finish, span: Math.max(0, finish - start) } : null;
+    }
+
+    function bestDateContainer(candidates, row) {
+      const target = hierarchyDateWindow(row);
+      if (!target || !candidates.length) return candidates[0] || null;
+      const ranked = candidates.map((node) => {
+        const window = hierarchyDateWindow(node.row);
+        if (!window) return { node, distance: Number.POSITIVE_INFINITY, overlap: 0, span: Number.POSITIVE_INFINITY };
+        const distance = Math.max(0, window.start - target.finish, target.start - window.finish);
+        const overlap = Math.max(0, Math.min(window.finish, target.finish) - Math.max(window.start, target.start));
+        return { node, distance, overlap, span: window.span };
+      });
+      const containing = ranked.filter(({ node }) => {
+        const window = hierarchyDateWindow(node.row);
+        return window && window.start <= target.start && window.finish >= target.finish;
+      });
+      const pool = containing.length ? containing : ranked;
+      pool.sort((left, right) => left.distance - right.distance || right.overlap - left.overlap || left.span - right.span || left.node.sourceOrder - right.node.sourceOrder);
+      return pool[0]?.node || null;
+    }
+
+    function moveHierarchyNode(node, parent) {
+      if (!parent || !node.parent || node.parent === parent) return;
+      for (let ancestor = parent; ancestor; ancestor = ancestor.parent) {
+        if (ancestor === node) return;
+      }
+      node.parent.children = node.parent.children.filter((child) => child !== node);
+      node.parent = parent;
+      parent.children.push(node);
+    }
+
+    function normalizeScopeHierarchy(scope) {
+      const nodes = [];
+      const collect = (node) => {
+        node.children.forEach((child) => {
+          nodes.push(child);
+          collect(child);
+        });
+      };
+      collect(scope);
+
+      const packageNodes = nodes.filter((node) => node.level === 1 && !node.row.isScope);
+      const phaseNodes = nodes.filter((node) => ['substructure works', 'superstructure works'].includes(normalizeWbsLabel(node.row.name)));
+      phaseNodes.forEach((phase) => moveHierarchyNode(phase, bestDateContainer(packageNodes, phase.row)));
+
+      const superstructureNodes = nodes.filter((node) => normalizeWbsLabel(node.row.name) === 'superstructure works');
+      const floorLabel = /^(?:ground floor|first floor(?: level (?:0?\d+|one))?|second floor(?: level (?:0?\d+|two))?|third floor(?: level (?:0?\d+|three))?|fourth floor(?: level (?:0?\d+|four))?|fifth floor(?: level (?:0?\d+|five))?|sixth floor(?: level (?:0?\d+|six))?|seventh floor(?: level (?:0?\d+|seven))?|level \d+|level one|level two|level three|level four|level five|level six|level seven|roof|roof floor)$/;
+      nodes.filter((node) => floorLabel.test(normalizeWbsLabel(node.row.name))).forEach((floor) => {
+        moveHierarchyNode(floor, bestDateContainer(superstructureNodes, floor.row));
+      });
+
+      const sortChildrenBySchedule = (node) => {
+        node.children.sort((left, right) => {
+          const leftStart = hierarchyDateWindow(left.row)?.start ?? Number.POSITIVE_INFINITY;
+          const rightStart = hierarchyDateWindow(right.row)?.start ?? Number.POSITIVE_INFINITY;
+          return leftStart - rightStart || left.sourceOrder - right.sourceOrder;
+        });
+        node.children.forEach(sortChildrenBySchedule);
+      };
+      sortChildrenBySchedule(scope);
+
+      const assignLevels = (node, level) => {
+        node.level = Math.min(level, 5);
+        node.children.forEach((child) => assignLevels(child, level + 1));
+      };
+      scope.children.forEach((child) => assignLevels(child, 1));
+    }
+
     function buildHierarchy(rows) {
       const scopes = [];
       const scopeByKey = new Map();
@@ -118,11 +191,13 @@
         const level = row.wbsLevel ?? 5;
         const stack = stacks.get(scopeKey);
         while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
-        const node = { id: `wbs-${scopes.indexOf(scope)}-${rowIndex}`, level, row, children: [] };
-        stack[stack.length - 1].children.push(node);
+        const parent = stack[stack.length - 1];
+        const node = { id: `wbs-${scopes.indexOf(scope)}-${rowIndex}`, level, row, sourceOrder: rowIndex, parent, children: [] };
+        parent.children.push(node);
         stack.push(node);
       });
 
+      scopes.forEach(normalizeScopeHierarchy);
       return scopes;
     }
 
