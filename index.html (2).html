@@ -803,6 +803,10 @@
     .try-wbs-source-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 12px; padding: 11px 13px; border-left: 3px solid var(--accent-sky); background: var(--bg-inset); color: var(--text-muted); font-size: 11px; line-height: 1.55; }
     .try-wbs-source-note strong { color: var(--text-primary); white-space: nowrap; }
     .try-wbs-controls, .try-wbs-card { min-width: 0; padding: 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }
+    .try-wbs-filter-panel { min-width: 0; padding: 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }
+    .try-wbs-filter-panel .try-wbs-section-head { align-items: center; }
+    .try-wbs-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .try-wbs-filter-panel .try-wbs-tree-action:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
     .try-wbs-section-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 9px; margin-bottom: 11px; }
     .try-wbs-section-head h3 { margin: 3px 0 0; color: var(--text-primary); font-size: 14px; line-height: 1.4; }
     .try-wbs-section-head p:not(.try-wbs-eyebrow) { margin: 4px 0 0; color: var(--text-muted); font-size: 10px; line-height: 1.5; }
@@ -895,6 +899,7 @@
     .try-wbs-table .try-wbs-table-money { color: var(--text-primary); font: 700 10px var(--font-mono); }
     .try-wbs-footnote { margin: 0; color: var(--text-muted); font-size: 9px; line-height: 1.5; }
     @media (max-width: 900px) { .try-wbs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .try-wbs-chart-grid { grid-template-columns: 1fr; } .try-wbs-group-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .try-wbs-filter-grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .try-wbs-hero { flex-direction: column; } .try-wbs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .try-wbs-metric:nth-child(1), .try-wbs-metric:nth-child(4) { grid-column: 1 / -1; } .try-wbs-metric { padding: 10px; } .try-wbs-metric strong { font-size: 14px; } .try-wbs-controls, .try-wbs-card { padding: 11px; } .try-wbs-asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .try-wbs-asset-card { padding: 8px; } .try-wbs-chart-row { grid-template-columns: minmax(72px, 1fr) minmax(38px, 1fr) minmax(82px, .9fr); gap: 5px; } .try-wbs-timeline-row { grid-template-columns: minmax(70px, .9fr) minmax(38px, 1fr) 62px; gap: 5px; } .try-wbs-chart-row strong { font-size: 8px; } .try-wbs-timeline-axis { margin-left: calc(37% + 5px); font-size: 8px; } .try-wbs-register-head { align-items: flex-start; flex-direction: column; } }
     @media (max-width: 900px) { .try-asset-axis, .try-asset-axis-dates { grid-template-columns: minmax(125px, .9fr) minmax(135px, .8fr) minmax(200px, 1.6fr) minmax(78px, .4fr); gap: 8px; } .try-asset-row { grid-template-columns: minmax(125px, .9fr) minmax(135px, .8fr) minmax(200px, 1.6fr) minmax(78px, .4fr); gap: 8px; } .try-analytics-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 680px) { .try-analytics-filters { grid-template-columns: 1fr; } .try-analytics-filter-panel, .try-asset-panel { padding: 12px; } .try-asset-axis, .try-asset-axis-dates { display: none; } .try-asset-list { max-height: 420px; } .try-asset-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .try-asset-name { grid-column: 1; grid-row: 1; } .try-asset-budget { grid-column: 2; grid-row: 1; } .try-asset-schedule { grid-column: 1 / -1; grid-row: 2; } .try-asset-duration { display: none; } .try-asset-mobile-duration { display: block; } .try-asset-dates { font-size: 9px; } }
@@ -1904,8 +1909,8 @@
 </style>
 <link rel="stylesheet" href="./engineering-analytics.css" />
   <script src="./engineering-analytics.js"></script>
-  <script src="./construction-dashboard.js"></script>
-  <script src="./construction-try-error.js"></script>
+  <script src="./construction-dashboard.js?v=20261221-wbs-04"></script>
+  <script src="./construction-try-error.js?v=20261221-wbs-04"></script>
 </head>
 <body>
   <header class="mobile-header">
@@ -5241,6 +5246,9 @@
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
           }
+          if (phaseName === 'Construction for Try and Error' && typeof window.initConstructionTab === 'function') {
+            window.initConstructionTab('constructionTryErrorRoot', { wbsExplorer: true });
+          }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5366,6 +5374,11 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
+          `;
+        }
+        if (phaseName === 'Construction for Try and Error') {
+          return `
+            <div id="constructionTryErrorRoot" class="construction-dashboard" aria-label="Construction trial and error WBS explorer"></div>
           `;
         }
         return '';

@@ -849,7 +849,7 @@
       if (!root.isConnected) return;
       root.dataset.loading = 'false';
       root.dataset.loaded = 'true';
-      if (options.enhanced) {
+      if (options.wbsExplorer || options.enhanced) {
         if (typeof window.renderConstructionTryErrorDashboard !== 'function') {
           throw new Error('Construction WBS renderer is unavailable.');
         }

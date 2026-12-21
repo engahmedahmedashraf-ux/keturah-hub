@@ -5,6 +5,28 @@
     { id: 'PLOT16', label: 'Plot 16', note: 'Buildings B01 and B02 · shared scope separate' },
     { id: 'PLOT14', label: 'Plot 14', note: 'Six buildings · plot-wide and shared scopes separate' },
   ];
+  const WORK_PACKAGES = [
+    { id: 'concrete-structure-works', label: 'Concrete Structure Works' },
+    { id: 'internal-finishing', label: 'Internal Finishing' },
+    { id: 'mep-works', label: 'MEP Works' },
+    { id: 'external-works', label: 'External Works' },
+    { id: 'external-facade-finishing', label: 'External Facade & finishing' },
+    { id: 'lift-works', label: 'Lift Works' },
+  ];
+  const WBS_FLOORS = [
+    { id: 'basement-02', label: 'Basement 02', matches: /^(?:basement 0?2(?: floor)?|b0?2)$/ },
+    { id: 'basement-01', label: 'Basement 01', matches: /^(?:basement 0?1(?: floor)?|b0?1)$/ },
+    { id: 'ground', label: 'Ground floor', matches: /^(?:ground floor|ground floor level 00)$/ },
+    { id: 'level-01', label: 'Level 01 · First floor', matches: /^(?:first floor(?: level 0?1| level one)?|level 0?1|level one)$/ },
+    { id: 'level-02', label: 'Level 02 · Second floor', matches: /^(?:second floor(?: level 0?2| level two)?|level 0?2|level two)$/ },
+    { id: 'level-03', label: 'Level 03 · Third floor', matches: /^(?:third floor(?: level 0?3)?|level 0?3|level three)$/ },
+    { id: 'level-04', label: 'Level 04 · Fourth floor', matches: /^(?:fourth floor(?: level 0?4)?|level 0?4|level four)$/ },
+    { id: 'level-05', label: 'Level 05 · Fifth floor', matches: /^(?:fifth floor(?: level 0?5)?|level 0?5|level five)$/ },
+    { id: 'level-06', label: 'Level 06 · Sixth floor', matches: /^(?:sixth floor(?: level 0?6)?|level 0?6|level six)$/ },
+    { id: 'level-07', label: 'Level 07 · Seventh floor', matches: /^(?:seventh floor(?: level 0?7)?|level 0?7|level seven)$/ },
+    { id: 'roof', label: 'Roof / terrace', matches: /^(?:roof|roof floor|penthouse roof|penthouse and roof)$/ },
+    { id: 'general', label: 'General / floor not stated' },
+  ];
 
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
     '&': '&amp;',
@@ -37,7 +59,7 @@
   const dayValue = (value) => Date.parse(`${value}T00:00:00Z`);
 
   function createDashboard(root, data) {
-    const state = { group: 'ALL', asset: 'ALL', query: '', collapsed: new Set() };
+    const state = { group: 'ALL', asset: 'ALL', query: '', workPackage: 'ALL', floor: 'ALL', collapsed: new Set(), treeInitialized: false };
     const hierarchyLevels = [
       new Set(['concrete structure works', 'internal finishing', 'internal finishing mep', 'external works', 'external facade finishing', 'mep works', 'excavation', 'building g01', 'building c02', 'building g02', 'building f']),
       new Set(['substructure', 'substructure works', 'superstructure', 'superstructure works', 'raft stage', 'ground slab stage', 'external finishes', 'swimming pool', 'landscape works', 'signage works', 'exterior lounge', 'lift works', 'aluminium glazing works', 'aluminuim glazing works', 'facade lighting works', 'mep shaft risers', 'pre testing commissioning works', 'linen chute works', 'staircase 1 2', 'installation', 'civil mep finishes']),
@@ -232,6 +254,56 @@
       return scopes;
     }
 
+    function detectWbsFloor(name) {
+      const label = normalizeWbsLabel(name);
+      return WBS_FLOORS.find((floor) => floor.matches?.test(label))?.id || null;
+    }
+
+    function detectWorkPackage(name) {
+      const label = normalizeWbsLabel(name);
+      return WORK_PACKAGES.find((workPackage) => normalizeWbsLabel(workPackage.label) === label)?.id || null;
+    }
+
+    function buildFacetIndex(scopes) {
+      const index = new Map();
+      const visit = (node, inheritedPackage = null, inheritedFloor = null) => {
+        const workPackage = detectWorkPackage(node.row.name) || inheritedPackage;
+        const floor = detectWbsFloor(node.row.name) || inheritedFloor;
+        index.set(node.row, { workPackage, floor });
+        node.children.forEach((child) => visit(child, workPackage, floor));
+      };
+      scopes.forEach((scope) => visit(scope));
+      return index;
+    }
+
+    function matchesFacets(row, facetIndex) {
+      const facet = facetIndex.get(row) || {};
+      return (state.workPackage === 'ALL' || facet.workPackage === state.workPackage)
+        && (state.floor === 'ALL' || (state.floor === 'general' ? !facet.floor : facet.floor === state.floor));
+    }
+
+    function filterFacetHierarchy(nodes, facetIndex) {
+      return nodes.flatMap((node) => {
+        const children = filterFacetHierarchy(node.children, facetIndex);
+        if (node.row.isScope) {
+          if (children.length || (state.workPackage === 'ALL' && state.floor === 'ALL')) return [{ ...node, children }];
+          return [];
+        }
+        if (!matchesFacets(node.row, facetIndex) && !children.length) return [];
+        return [{ ...node, children }];
+      });
+    }
+
+    function matchingRowsForCharts(rows, facetIndex) {
+      const query = state.query.trim().toLocaleLowerCase();
+      return rows.filter((row) => {
+        if (!matchesFacets(row, facetIndex)) return false;
+        if (!query) return true;
+        return [row.name, row.asset, row.unit, row.baselineStart, row.baselineFinish, row.lateStart, row.lateFinish]
+          .some((value) => String(value ?? '').toLocaleLowerCase().includes(query));
+      });
+    }
+
     function filterHierarchy(nodes, query) {
       const normalizedQuery = query.trim().toLocaleLowerCase();
       if (!normalizedQuery) return nodes;
@@ -304,9 +376,10 @@
     }
 
     function filteredRows() {
+      const rows = rowsInScope();
+      const facetIndex = buildFacetIndex(buildHierarchy(rows));
       const query = state.query.trim().toLocaleLowerCase();
-      if (!query) return rowsInScope();
-      return rowsInScope().filter((row) => [
+      return rows.filter((row) => matchesFacets(row, facetIndex) && (!query || [
         row.name,
         row.asset,
         row.unit,
@@ -314,7 +387,7 @@
         row.baselineFinish,
         row.lateStart,
         row.lateFinish,
-      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query)));
+      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query))));
     }
 
     function optionsForGroup(group) {
@@ -372,6 +445,45 @@
         </div>`;
     }
 
+    function renderWbsFilters(rows, facetIndex) {
+      const packageCounts = new Map(WORK_PACKAGES.map((workPackage) => [workPackage.id, 0]));
+      rows.forEach((row) => {
+        const packageId = facetIndex.get(row)?.workPackage;
+        if (packageCounts.has(packageId)) packageCounts.set(packageId, packageCounts.get(packageId) + 1);
+      });
+      const floorCounts = new Map();
+      rows.forEach((row) => {
+        const facet = facetIndex.get(row) || {};
+        if (state.workPackage !== 'ALL' && facet.workPackage !== state.workPackage) return;
+        const floorId = facet.floor || 'general';
+        floorCounts.set(floorId, (floorCounts.get(floorId) || 0) + 1);
+      });
+      const packageOptions = WORK_PACKAGES.map((workPackage) => {
+        const count = packageCounts.get(workPackage.id) || 0;
+        return `<option value="${workPackage.id}" ${state.workPackage === workPackage.id ? 'selected' : ''} ${count === 0 ? 'disabled' : ''}>${escapeHtml(workPackage.label)} · ${formatNumber(count)}</option>`;
+      }).join('');
+      const floorOptions = WBS_FLOORS.filter((floor) => floorCounts.has(floor.id)).map((floor) =>
+        `<option value="${floor.id}" ${state.floor === floor.id ? 'selected' : ''}>${escapeHtml(floor.label)} · ${formatNumber(floorCounts.get(floor.id))}</option>`,
+      ).join('');
+      const floorLabel = state.group === 'MANSIONS'
+        ? 'Villa floor / level'
+        : state.group === 'ALL'
+          ? 'Floor / level · villas & buildings'
+          : 'Building floor / level';
+
+      return `
+        <section class="try-wbs-filter-panel" aria-labelledby="try-wbs-filter-title">
+          <div class="try-wbs-section-head">
+            <div><p class="try-wbs-eyebrow">WBS FILTERS</p><h3 id="try-wbs-filter-title">Narrow the schedule by work package and floor</h3><p>Floor choices come from the selected villa or building&apos;s own WBS rows. Child activities stay under their source WBS branch.</p></div>
+            <button type="button" class="try-wbs-tree-action" data-try-wbs-reset>Reset filters</button>
+          </div>
+          <div class="try-wbs-filter-grid">
+            <div class="try-wbs-field"><label for="try-wbs-package">Work package</label><select id="try-wbs-package"><option value="ALL" ${state.workPackage === 'ALL' ? 'selected' : ''}>All six work packages</option>${packageOptions}</select></div>
+            <div class="try-wbs-field"><label for="try-wbs-floor">${escapeHtml(floorLabel)}</label><select id="try-wbs-floor"><option value="ALL" ${state.floor === 'ALL' ? 'selected' : ''}>All floors and levels</option>${floorOptions}</select></div>
+          </div>
+        </section>`;
+    }
+
     function assetCardGroups() {
       if (state.group === 'ALL') {
         return [
@@ -427,7 +539,7 @@
         <div class="try-wbs-chart-rows" role="list">
           ${budgetRows.map((row) => `
             <div class="try-wbs-chart-row" role="listitem">
-              <span class="try-wbs-chart-label" title="${escapeHtml(row.name || row.label)}">${escapeHtml(row.name || row.label)}</span>
+              <span class="try-wbs-chart-label" title="${escapeHtml(row.unit && row.unit !== row.asset ? `${row.asset} · ${row.unit} · ${row.name}` : `${row.asset || ''} · ${row.name || row.label}`)}">${escapeHtml(row.unit && row.unit !== row.asset ? `${row.asset} · ${row.unit} · ${row.name}` : `${row.asset || ''} · ${row.name || row.label}`)}</span>
               <span class="try-wbs-chart-track" aria-hidden="true"><span style="width:${(row.budgetAED / maxBudget * 100).toFixed(1)}%"></span></span>
               <strong>${formatAED(row.budgetAED)}</strong>
             </div>`).join('')}
@@ -453,7 +565,7 @@
             const left = ((dayValue(row.baselineStart) - start) / total) * 100;
             const width = Math.max(0.7, ((dayValue(row.baselineFinish) - dayValue(row.baselineStart)) / total) * 100);
             return `<div class="try-wbs-timeline-row" role="listitem">
-              <span class="try-wbs-timeline-name" title="${escapeHtml(row.name || row.label)}">${escapeHtml(row.name || row.label)}</span>
+              <span class="try-wbs-timeline-name" title="${escapeHtml(row.unit && row.unit !== row.asset ? `${row.asset} · ${row.unit} · ${row.name}` : `${row.asset || ''} · ${row.name || row.label}`)}">${escapeHtml(row.unit && row.unit !== row.asset ? `${row.asset} · ${row.unit} · ${row.name}` : `${row.asset || ''} · ${row.name || row.label}`)}</span>
               <span class="try-wbs-timeline-track" role="img" aria-label="${escapeHtml(row.name || row.label)}: ${formatDate(row.baselineStart)} to ${formatDate(row.baselineFinish)}"><span style="left:${left.toFixed(1)}%;width:${Math.min(width, 100 - left).toFixed(1)}%"></span></span>
               <span class="try-wbs-timeline-finish">${formatDate(row.baselineFinish)}</span>
             </div>`;
@@ -526,7 +638,7 @@
             <span><i class="try-wbs-level-badge level-4">L4</i>Zone</span>
             <span><i class="try-wbs-level-badge level-5">L5</i>Activity</span>
           </div>
-          <div class="try-wbs-results" role="status" aria-live="polite">Showing ${formatNumber(visibleActivityRows)} of ${formatNumber(totalRows)} WBS rows across ${formatNumber(nodes.length)} assets / scopes</div>
+          <div class="try-wbs-results" role="status" aria-live="polite">Showing ${formatNumber(visibleActivityRows)} visible of ${formatNumber(totalRows)} matching WBS rows across ${formatNumber(nodes.length)} assets / scopes</div>
           <div class="try-wbs-table-wrap" role="region" aria-label="PDF WBS schedule hierarchy" tabindex="0">
             <table class="try-wbs-table">
               <caption>Construction PDF · Rev 09 · Costs in AED. Parent and child WBS values are both retained; do not add them together.</caption>
@@ -541,12 +653,20 @@
     function render() {
       const allScopeRows = rowsInScope();
       const allHierarchy = buildHierarchy(allScopeRows);
-      const visibleHierarchy = filterHierarchy(allHierarchy, state.query);
+      if (!state.treeInitialized) {
+        state.collapsed = new Set(allHierarchy.map((scope) => scope.id));
+        state.treeInitialized = true;
+      }
+      const facetIndex = buildFacetIndex(allHierarchy);
+      const visibleHierarchy = filterFacetHierarchy(filterHierarchy(allHierarchy, state.query), facetIndex);
       const selected = entityById.get(state.asset);
       const summary = summaryEntity();
-      const chartRows = chartEntities();
+      const chartRows = matchingRowsForCharts(allScopeRows, facetIndex);
+      const matchingCount = countActivityRows(visibleHierarchy);
       const valueLabel = state.asset === 'ALL' && state.group === 'ALL' ? 'PDF programme summary row' : selected ? 'Selected source WBS summary row' : 'Source programme summary row';
-      const rowCountNote = selected ? `WBS rows for ${selected.label}` : `${groupLabel()} · source order`;
+      const rowCountNote = state.workPackage !== 'ALL' || state.floor !== 'ALL'
+        ? `${groupLabel()} · current work package / floor filters`
+        : selected ? `WBS rows for ${selected.label}` : `${groupLabel()} · source order`;
       const programWindow = `${formatDate(summary.baselineStart)} → ${formatDate(summary.baselineFinish)}`;
       const updateDate = data.sources?.[0]?.updateDate || data.source?.updateDate;
       const assetGroupMarkup = GROUPS.map((group) => `<button type="button" class="try-wbs-group${state.group === group.id ? ' is-selected' : ''}" data-try-group="${group.id}" aria-pressed="${state.group === group.id}"><strong>${escapeHtml(group.label)}</strong><small>${escapeHtml(group.note)}</small></button>`).join('');
@@ -563,7 +683,7 @@
           <section class="try-wbs-metrics" aria-label="Selected source summary">
             ${metric('Budgeted total cost', formatAED(summary.budgetAED), valueLabel)}
             ${metric('Baseline duration', summary.durationDays == null ? 'Not shown' : `${formatNumber(summary.durationDays)} days`, 'As listed in the source summary row')}
-            ${metric('WBS schedule rows', formatNumber(allScopeRows.length), rowCountNote)}
+            ${metric('Matching WBS rows', formatNumber(matchingCount), rowCountNote)}
             ${metric('Baseline window', programWindow, 'BL project start → finish')}
           </section>
           <div class="try-wbs-source-note" role="note"><strong>Source-only view</strong><span>Baseline and late dates, duration, budgeted cost, and total float come from the PDF. WBS parent and child rows overlap; the chart does not add them together, and no actual-progress values are inferred.</span></div>
@@ -572,12 +692,13 @@
             <div class="try-wbs-group-list" role="group" aria-label="Filter by PDF asset group">${assetGroupMarkup}</div>
             <div class="try-wbs-select-row">${renderAssetSelect()}<span class="try-wbs-scope-copy">${escapeHtml(assetSummaryNote)}</span></div>
           </section>
+          ${renderWbsFilters(allScopeRows, facetIndex)}
           ${renderAssetCards()}
           <section class="try-wbs-chart-grid" aria-label="WBS charts">
             <article class="try-wbs-card try-wbs-chart-card"><div class="try-wbs-section-head"><div><p class="try-wbs-eyebrow">SOURCE COST ROWS</p><h3>Budgeted cost by WBS row</h3></div><span class="try-wbs-section-meta">AED · source values</span></div>${renderBudgetChart(chartRows)}<p class="try-wbs-chart-note">Bars compare individual source rows. Parent and child rows overlap and are not additive.</p></article>
             <article class="try-wbs-card try-wbs-chart-card"><div class="try-wbs-section-head"><div><p class="try-wbs-eyebrow">BASELINE DATES</p><h3>WBS programme windows</h3></div><span class="try-wbs-section-meta">BL start → finish</span></div>${renderTimeline(chartRows)}<p class="try-wbs-chart-note">Showing source summary rows or the longest WBS windows in this selection; no progress is implied.</p></article>
           </section>
-          ${renderTable(visibleHierarchy, allScopeRows.length, allHierarchy)}
+          ${renderTable(visibleHierarchy, matchingCount, allHierarchy)}
           <p class="try-wbs-footnote">Source: Keturah Resort Program Rev 09 · Construction PDF · Data date ${formatDate(updateDate)}. WBS names and values are displayed from the supplied schedule data.</p>
         </div>`;
 
@@ -586,6 +707,7 @@
           state.collapsed = button.getAttribute('data-wbs-expand') === 'none'
             ? new Set(expandableHierarchyIds(allHierarchy))
             : new Set();
+          state.treeInitialized = true;
           render();
         });
       });
@@ -594,6 +716,7 @@
           const nodeId = button.getAttribute('data-wbs-toggle');
           if (state.collapsed.has(nodeId)) state.collapsed.delete(nodeId);
           else state.collapsed.add(nodeId);
+          state.treeInitialized = true;
           render();
         });
       });
@@ -601,7 +724,10 @@
         button.addEventListener('click', () => {
           state.group = button.getAttribute('data-try-group') || 'ALL';
           state.asset = 'ALL';
+          state.workPackage = 'ALL';
+          state.floor = 'ALL';
           state.collapsed = new Set();
+          state.treeInitialized = false;
           render();
         });
       });
@@ -609,7 +735,10 @@
         state.asset = event.currentTarget.value;
         const selectedEntity = entityById.get(state.asset);
         if (selectedEntity) state.group = selectedEntity.group;
+        state.workPackage = 'ALL';
+        state.floor = 'ALL';
         state.collapsed = new Set();
+        state.treeInitialized = true;
         state.page = 1;
         render();
       });
@@ -619,15 +748,43 @@
           if (!entity) return;
           state.group = entity.group;
           state.asset = entity.id;
+          state.workPackage = 'ALL';
+          state.floor = 'ALL';
           state.collapsed = new Set();
+          state.treeInitialized = true;
           render();
         });
+      });
+      root.querySelector('#try-wbs-package').addEventListener('change', (event) => {
+        state.workPackage = event.currentTarget.value;
+        state.floor = 'ALL';
+        state.collapsed = new Set();
+        state.treeInitialized = true;
+        render();
+      });
+      root.querySelector('#try-wbs-floor').addEventListener('change', (event) => {
+        state.floor = event.currentTarget.value;
+        state.collapsed = new Set();
+        state.treeInitialized = true;
+        render();
+      });
+      root.querySelector('[data-try-wbs-reset]').addEventListener('click', () => {
+        state.group = 'ALL';
+        state.asset = 'ALL';
+        state.query = '';
+        state.workPackage = 'ALL';
+        state.floor = 'ALL';
+        state.collapsed = new Set();
+          state.treeInitialized = false;
+        render();
       });
       root.querySelector('#try-wbs-search').addEventListener('input', (event) => {
         const start = event.currentTarget.selectionStart;
         const end = event.currentTarget.selectionEnd;
         state.query = event.currentTarget.value;
         state.page = 1;
+        state.collapsed = new Set();
+        state.treeInitialized = true;
         render();
         const search = root.querySelector('#try-wbs-search');
         search.focus();
