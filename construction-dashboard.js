@@ -894,7 +894,7 @@
         if (typeof window.renderConstructionTryErrorDashboard !== 'function') {
           throw new Error('Construction WBS renderer is unavailable.');
         }
-        window.renderConstructionTryErrorDashboard(root, data);
+        window.renderConstructionTryErrorDashboard(root, data, options);
       } else {
         renderDashboard(root, data, options);
       }

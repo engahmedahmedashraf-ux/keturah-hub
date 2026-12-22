@@ -856,20 +856,21 @@
     .try-wbs-toggle { display: inline-flex; flex: 0 0 22px; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--border-strong); border-radius: 3px; background: var(--bg-inset); color: var(--text-primary); font: 700 13px var(--font-mono); cursor: pointer; }
     .try-wbs-toggle:hover { border-color: var(--accent-sky); color: var(--accent-sky); }
     .try-wbs-toggle-spacer { display: inline-block; flex: 0 0 22px; width: 22px; }
-    .try-wbs-table .try-wbs-tree-row[data-level="0"] { background: var(--accent-sky-soft); }
-    .try-wbs-table .try-wbs-tree-row[data-level="1"] { background: color-mix(in srgb, var(--accent-sky-soft) 45%, transparent); }
-    .try-wbs-table .try-wbs-tree-row[data-level="2"] { background: color-mix(in srgb, var(--accent-emerald-soft) 32%, transparent); }
-    .try-wbs-table .try-wbs-tree-row[data-level="3"] { background: color-mix(in srgb, var(--accent-amber-soft) 30%, transparent); }
-    .try-wbs-table .try-wbs-tree-row[data-level="4"] { background: color-mix(in srgb, var(--accent-violet-soft) 28%, transparent); }
-    .try-wbs-table .try-wbs-tree-row[data-level="5"] { background: color-mix(in srgb, var(--accent-rose-soft) 25%, transparent); }
-    .try-wbs-table .try-wbs-tree-row:hover { filter: brightness(1.08); }
-    .try-wbs-scope-summary { display: block; margin-top: 3px; color: var(--text-muted); font-size: 9px; font-weight: 400; }
+    .try-wbs-table .try-wbs-tree-row[data-level="0"] { background: #071dff; }
+    .try-wbs-table .try-wbs-tree-row[data-level="1"] { background: #ff1010; }
+    .try-wbs-table .try-wbs-tree-row[data-level="2"] { background: #71f4f4; }
+    .try-wbs-table .try-wbs-tree-row[data-level="3"] { background: #ed58e8; }
+    .try-wbs-table .try-wbs-tree-row[data-level="4"], .try-wbs-table .try-wbs-tree-row[data-level="5"] { background: #fff; }
+    .try-wbs-table .try-wbs-tree-row[data-level="0"] td { color: #fff; border-color: rgb(255 255 255 / 24%); }
+    .try-wbs-table .try-wbs-tree-row[data-level="1"] td, .try-wbs-table .try-wbs-tree-row[data-level="2"] td, .try-wbs-table .try-wbs-tree-row[data-level="3"] td, .try-wbs-table .try-wbs-tree-row[data-level="4"] td, .try-wbs-table .try-wbs-tree-row[data-level="5"] td { color: #17212b; border-color: rgb(23 33 43 / 16%); }
+    .try-wbs-table .try-wbs-tree-row:hover { filter: brightness(1.04); }
+    .try-wbs-scope-summary { display: block; margin-top: 3px; color: rgb(255 255 255 / 82%); font-size: 9px; font-weight: 400; }
     .try-wbs-table .try-wbs-tree-name { align-items: center; }
-    .try-wbs-level-1 .try-wbs-tree-name { color: var(--text-primary); font-weight: 800; }
-    .try-wbs-level-2 .try-wbs-tree-name { color: var(--accent-emerald); font-weight: 750; }
-    .try-wbs-level-3 .try-wbs-tree-name { font-weight: 650; }
-    .try-wbs-level-2 .try-wbs-table-name { border-left: 2px solid var(--accent-emerald-border); }
-    .try-wbs-level-3 .try-wbs-table-name { border-left: 2px solid var(--accent-amber-border); }
+    .try-wbs-level-1 .try-wbs-tree-name { color: #17212b; font-weight: 800; }
+    .try-wbs-level-2 .try-wbs-tree-name { color: #17212b; font-weight: 750; }
+    .try-wbs-level-3 .try-wbs-tree-name, .try-wbs-level-4 .try-wbs-tree-name, .try-wbs-level-5 .try-wbs-tree-name { color: #17212b; font-weight: 650; }
+    .try-wbs-tree-row:not([data-level="0"]) .try-wbs-table-asset { color: #17212b; }
+    .try-wbs-tree-row:not([data-level="0"]) .try-wbs-table-asset small { color: #334155; }
     @media (max-width: 560px) { .try-wbs-tree-actions { width: 100%; } .try-wbs-tree-action { flex: 1 1 auto; } }
     .try-wbs-register-tools { display: flex; flex-direction: column; gap: 5px; max-width: 360px; padding: 0 14px 11px; }
     .try-wbs-level-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; padding: 0 14px 10px; color: var(--text-muted); font-size: 10px; }
@@ -889,12 +890,11 @@
     .try-wbs-level-4 .try-wbs-table-name { padding-left: 50px; }
     .try-wbs-level-5 .try-wbs-table-name { padding-left: 64px; }
     .try-wbs-level-badge { display: inline-flex; flex: 0 0 25px; align-items: center; justify-content: center; min-height: 18px; border: 1px solid transparent; border-radius: 3px; font: 700 8px var(--font-mono); line-height: 1; }
-    .try-wbs-level-badge.scope { flex-basis: 44px; border-color: var(--border-strong); background: var(--bg-inset); color: var(--text-muted); }
-    .try-wbs-level-badge.level-1 { border-color: var(--accent-sky-border); background: var(--accent-sky-soft); color: var(--accent-sky); }
-    .try-wbs-level-badge.level-2 { border-color: var(--accent-emerald-border); background: var(--accent-emerald-soft); color: var(--accent-emerald); }
-    .try-wbs-level-badge.level-3 { border-color: var(--accent-amber-border); background: var(--accent-amber-soft); color: var(--accent-amber); }
-    .try-wbs-level-badge.level-4 { border-color: var(--accent-violet-border); background: var(--accent-violet-soft); color: var(--accent-violet); }
-    .try-wbs-level-badge.level-5 { border-color: var(--accent-rose-border); background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .try-wbs-level-badge.scope { flex-basis: 44px; border-color: #071dff; background: #071dff; color: #fff; }
+    .try-wbs-level-badge.level-1 { border-color: #ff1010; background: #ff1010; color: #17212b; }
+    .try-wbs-level-badge.level-2 { border-color: #71f4f4; background: #71f4f4; color: #17212b; }
+    .try-wbs-level-badge.level-3 { border-color: #ed58e8; background: #ed58e8; color: #17212b; }
+    .try-wbs-level-badge.activity { border-color: #cbd5e1; background: #fff; color: #17212b; }
     .try-wbs-tree-name { min-width: 0; }
     .try-wbs-table .try-wbs-table-money { color: var(--text-primary); font: 700 10px var(--font-mono); }
     .try-wbs-footnote { margin: 0; color: var(--text-muted); font-size: 9px; line-height: 1.5; }
@@ -1909,7 +1909,8 @@
 </style>
 <link rel="stylesheet" href="./engineering-analytics.css" />
   <script src="./engineering-analytics.js"></script>
-  <script src="./construction-dashboard.js?v=20261221-tabs-fast-01"></script>
+  <script src="./construction-try-error.js?v=20261222-hierarchy-04"></script>
+  <script src="./construction-dashboard.js?v=20261222-wbs-dashboard-01"></script>
 </head>
 <body>
   <header class="mobile-header">
@@ -5272,6 +5273,8 @@
           }
           if (typeof window.initConstructionTab === 'function' && phaseName === 'Construction') {
             window.initConstructionTab();
+          } else if (typeof window.initConstructionTab === 'function' && phaseName === 'Construction for Try and Error') {
+            window.initConstructionTab('constructionTryErrorTabRoot', { wbsExplorer: true, mansionOnly: true });
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
@@ -5402,6 +5405,11 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
+          `;
+        }
+        if (phaseName === 'Construction for Try and Error') {
+          return `
+            <div id="constructionTryErrorTabRoot" class="construction-dashboard" aria-label="Mansions construction WBS dashboard"></div>
           `;
         }
         return '';

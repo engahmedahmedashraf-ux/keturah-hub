@@ -58,8 +58,9 @@
   };
   const dayValue = (value) => Date.parse(`${value}T00:00:00Z`);
 
-  function createDashboard(root, data) {
-    const state = { group: 'ALL', asset: 'ALL', query: '', workPackage: 'ALL', floor: 'ALL', collapsed: new Set(), treeInitialized: false };
+  function createDashboard(root, data, options = {}) {
+    const initialGroup = options.mansionOnly ? 'MANSIONS' : 'ALL';
+    const state = { group: initialGroup, asset: 'ALL', query: '', workPackage: 'ALL', floor: 'ALL', collapsed: new Set(), treeInitialized: false };
     const hierarchyLevels = [
       new Set(['concrete structure works', 'internal finishing', 'internal finishing mep', 'external works', 'external facade finishing', 'mep works', 'excavation', 'building g01', 'building c02', 'building g02', 'building f']),
       new Set(['substructure', 'substructure works', 'superstructure', 'superstructure works', 'raft stage', 'ground slab stage', 'external finishes', 'swimming pool', 'landscape works', 'signage works', 'exterior lounge', 'lift works', 'aluminium glazing works', 'aluminuim glazing works', 'facade lighting works', 'mep shaft risers', 'pre testing commissioning works', 'linen chute works', 'staircase 1 2', 'installation', 'civil mep finishes']),
@@ -99,9 +100,10 @@
         isFirstScopeRow = false;
         if (isScopeHeader) return { ...row, wbsLevel: 0 };
         const explicitLevel = hierarchyLevel(row, currentParentLevel);
-        const level = explicitLevel ?? Math.min(currentParentLevel + 1, 5);
+        const isActivity = explicitLevel === null;
+        const level = explicitLevel ?? Math.min(Math.max(currentParentLevel + 1, 4), 5);
         if (explicitLevel !== null) currentParentLevel = level;
-        return { ...row, wbsLevel: level };
+        return { ...row, wbsLevel: level, isActivity };
       });
     }
 
@@ -190,6 +192,16 @@
       nodes.filter((node) => floorLabel.test(normalizeWbsLabel(node.row.name))).forEach((floor) => {
         const candidates = matchingPhases(floor, 'superstructure');
         moveHierarchyNode(floor, bestDateContainer(candidates, floor.row));
+      });
+
+      const activityNodes = nodes.filter((node) => node.row.isActivity);
+      activityNodes.forEach((activity) => {
+        const packageNode = packageFor(activity);
+        if (!packageNode || activity.parent?.level > 1) return;
+        const candidates = nodes.filter((node) =>
+          !node.row.isActivity && node.level === 2 && packageFor(node) === packageNode,
+        );
+        moveHierarchyNode(activity, bestDateContainer(candidates, activity.row) || packageNode);
       });
 
       const sortChildrenBySource = (node) => {
@@ -589,10 +601,14 @@
         return visibleNodes.map(({ node }) => {
           const row = node.row;
           const level = node.level;
+          const colorLevel = row.isActivity ? Math.max(4, row.wbsLevel || 4) : level;
           const hasChildren = node.children.length > 0;
           const isExpanded = !state.collapsed.has(node.id);
           const branchCount = row.isScope ? countActivityRows(node.children) + (row.isSourceRow ? 1 : 0) : node.children.length;
-          const rowClass = row.isScope ? 'try-wbs-scope-row' : `try-wbs-level-${level}`;
+          const rowClass = row.isScope ? 'try-wbs-scope-row' : `try-wbs-level-${colorLevel}`;
+          const badgeClass = level === 0 ? 'scope' : colorLevel >= 4 ? 'activity' : `level-${colorLevel}`;
+          const badgeLabel = level === 0 ? 'Villa' : colorLevel >= 4 ? 'ACT' : `L${colorLevel}`;
+          const badgeDescription = level === 0 ? 'Villa scope' : colorLevel >= 4 ? 'Activity / detail' : `Level ${colorLevel}`;
           const groupHeading = row.isScope && row.group !== activeGroup
             ? `<tr class="try-wbs-group-divider"><th colspan="9" scope="colgroup">${escapeHtml(hierarchyGroupHeading(row.group))}</th></tr>`
             : '';
@@ -601,9 +617,9 @@
             ? `<button type="button" class="try-wbs-toggle" data-wbs-toggle="${node.id}" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'Collapse' : 'Expand'} ${escapeHtml(row.name)}" title="${isExpanded ? 'Collapse' : 'Expand'} ${escapeHtml(row.name)}"><span aria-hidden="true">${isExpanded ? '−' : '+'}</span></button>`
             : '<span class="try-wbs-toggle-spacer" aria-hidden="true"></span>';
           return `${groupHeading}
-            <tr class="try-wbs-tree-row ${rowClass}" data-level="${level}" data-wbs-level="${level}">
+            <tr class="try-wbs-tree-row ${rowClass}" data-level="${colorLevel}" data-wbs-level="${level}">
               <td><span class="try-wbs-table-asset">${escapeHtml(row.asset)}${row.unit && row.unit !== row.asset ? `<small>${escapeHtml(row.unit)}</small>` : ''}</span></td>
-              <td class="try-wbs-table-name" style="padding-left: ${8 + Math.max(0, level - 1) * 14}px">${toggle}<span class="try-wbs-level-badge ${level === 0 ? 'scope' : `level-${level}`}" aria-label="${level === 0 ? 'Asset or scope' : `Level ${level}`}">${level === 0 ? 'Scope' : `L${level}`}</span><span class="try-wbs-tree-name">${escapeHtml(row.name)}${row.isScope ? `<small class="try-wbs-scope-summary">${formatNumber(branchCount)} WBS rows</small>` : ''}</span></td>
+              <td class="try-wbs-table-name" style="padding-left: ${8 + Math.max(0, level - 1) * 14}px">${toggle}<span class="try-wbs-level-badge ${badgeClass}" aria-label="${badgeDescription}" title="${badgeDescription}">${badgeLabel}</span><span class="try-wbs-tree-name">${escapeHtml(row.name)}${row.isScope ? `<small class="try-wbs-scope-summary">${formatNumber(branchCount)} WBS rows</small>` : ''}</span></td>
               <td>${formatNumber(row.durationDays)} days</td>
               <td>${formatDate(row.baselineStart)}</td>
               <td>${formatDate(row.baselineFinish)}</td>
@@ -619,7 +635,7 @@
       return `
         <section class="try-wbs-card try-wbs-register" aria-labelledby="try-wbs-register-title">
           <div class="try-wbs-section-head try-wbs-register-head">
-            <div><p class="try-wbs-eyebrow">PDF SCHEDULE REGISTER</p><h3 id="try-wbs-register-title">WBS hierarchy</h3><p>Every source row stays under its separate villa, Plot 16 building, or Plot 14 building and shared scope.</p></div>
+            <div><p class="try-wbs-eyebrow">PDF SCHEDULE REGISTER</p><h3 id="try-wbs-register-title">WBS hierarchy</h3><p>Each source row retains its villa, parent WBS branch, and original source order.</p></div>
             <div class="try-wbs-tree-actions" role="group" aria-label="WBS hierarchy controls">
               <button type="button" class="try-wbs-tree-action" data-wbs-expand="all">Expand all</button>
               <button type="button" class="try-wbs-tree-action" data-wbs-expand="none">Collapse all</button>
@@ -631,12 +647,11 @@
             <input id="try-wbs-search" type="search" value="${escapeHtml(state.query)}" placeholder="Search WBS description or asset" autocomplete="off">
           </div>
           <div class="try-wbs-level-legend" aria-label="WBS hierarchy level colors">
-            <span><i class="try-wbs-level-badge scope">Scope</i>Asset / scope</span>
-            <span><i class="try-wbs-level-badge level-1">L1</i>Package</span>
-            <span><i class="try-wbs-level-badge level-2">L2</i>Phase</span>
-            <span><i class="try-wbs-level-badge level-3">L3</i>Area</span>
-            <span><i class="try-wbs-level-badge level-4">L4</i>Zone</span>
-            <span><i class="try-wbs-level-badge level-5">L5</i>Activity</span>
+            <span><i class="try-wbs-level-badge scope">Villa</i>Villa / scope · blue</span>
+            <span><i class="try-wbs-level-badge level-1">L1</i>Main work package · red</span>
+            <span><i class="try-wbs-level-badge level-2">L2</i>Phase / sub-package · cyan</span>
+            <span><i class="try-wbs-level-badge level-3">L3</i>Stage / floor · magenta</span>
+            <span><i class="try-wbs-level-badge activity">ACT</i>Activity / detail · white</span>
           </div>
           <div class="try-wbs-results" role="status" aria-live="polite">Showing ${formatNumber(visibleActivityRows)} visible of ${formatNumber(totalRows)} matching WBS rows across ${formatNumber(nodes.length)} assets / scopes</div>
           <div class="try-wbs-table-wrap" role="region" aria-label="PDF WBS schedule hierarchy" tabindex="0">
@@ -654,7 +669,7 @@
       const allScopeRows = rowsInScope();
       const allHierarchy = buildHierarchy(allScopeRows);
       if (!state.treeInitialized) {
-        state.collapsed = new Set(allHierarchy.map((scope) => scope.id));
+        state.collapsed = new Set(allHierarchy.slice(1).map((scope) => scope.id));
         state.treeInitialized = true;
       }
       const facetIndex = buildFacetIndex(allHierarchy);
@@ -669,7 +684,8 @@
         : selected ? `WBS rows for ${selected.label}` : `${groupLabel()} · source order`;
       const programWindow = `${formatDate(summary.baselineStart)} → ${formatDate(summary.baselineFinish)}`;
       const updateDate = data.sources?.[0]?.updateDate || data.source?.updateDate;
-      const assetGroupMarkup = GROUPS.map((group) => `<button type="button" class="try-wbs-group${state.group === group.id ? ' is-selected' : ''}" data-try-group="${group.id}" aria-pressed="${state.group === group.id}"><strong>${escapeHtml(group.label)}</strong><small>${escapeHtml(group.note)}</small></button>`).join('');
+      const availableGroups = options.mansionOnly ? GROUPS.filter((group) => group.id === 'MANSIONS') : GROUPS;
+      const assetGroupMarkup = availableGroups.map((group) => `<button type="button" class="try-wbs-group${state.group === group.id ? ' is-selected' : ''}" data-try-group="${group.id}" aria-pressed="${state.group === group.id}"><strong>${escapeHtml(group.label)}</strong><small>${escapeHtml(group.note)}</small></button>`).join('');
       const assetSummaryNote = state.group === 'ALL'
         ? 'Each card is a source summary row; values are not combined.'
         : 'Values are copied from the matching asset summary rows in the PDF.';
@@ -769,7 +785,7 @@
         render();
       });
       root.querySelector('[data-try-wbs-reset]').addEventListener('click', () => {
-        state.group = 'ALL';
+        state.group = options.mansionOnly ? 'MANSIONS' : 'ALL';
         state.asset = 'ALL';
         state.query = '';
         state.workPackage = 'ALL';
