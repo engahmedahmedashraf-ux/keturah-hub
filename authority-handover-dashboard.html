@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" class="page-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d17">
+  <title>Authorities &amp; Handover | Keturah Resort Rev 09</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d17;
+      --ink: #edf3fb;
+      --muted: #9aacbf;
+      --blue: #66a4ff;
+      --gold: #efc05e;
+      --glass: rgba(255, 255, 255, .045);
+      --line: rgba(237, 243, 251, .12);
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); }
+    body { padding: 24px; font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .report { max-width: 1440px; margin: 0 auto; }
+    .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 10px 2px 26px; border-bottom: 1px solid var(--line); }
+    .eyebrow, .metric-label, .section-kicker, .date-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow { color: var(--blue); }
+    h1 { max-width: 850px; margin: 9px 0 10px; font-size: clamp(27px, 3.4vw, 43px); line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; }
+    .lede { max-width: 760px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .revision { flex: 0 0 auto; margin-top: 4px; padding: 8px 12px; border: 1px solid rgba(239, 192, 94, .46); border-radius: 999px; color: var(--gold); background: rgba(239, 192, 94, .08); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 22px; }
+    .metric { min-height: 108px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass); }
+    .metric-label { letter-spacing: .08em; }
+    .metric-value { margin-top: 8px; font-size: clamp(21px, 2.2vw, 29px); font-weight: 750; letter-spacing: -.035em; }
+    .metric-note { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .metric:nth-child(2) .metric-value, .metric:nth-child(4) .metric-value { color: var(--gold); }
+    .panel { margin-top: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .section-kicker { color: var(--blue); }
+    h2 { margin: 4px 0 0; font-size: 19px; line-height: 1.3; letter-spacing: -.02em; }
+    .section-note { color: var(--muted); font-size: 12px; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .flow-step { position: relative; min-height: 125px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: rgba(8, 13, 23, .48); }
+    .flow-step::before { position: absolute; top: -1px; left: 16px; width: 34px; height: 2px; background: var(--blue); content: ''; }
+    .flow-step:last-child::before { background: var(--gold); }
+    .step-title { margin: 8px 0 5px; font-size: 14px; font-weight: 700; }
+    .step-copy { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .step-date { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 11px; font-weight: 700; }
+    .flow-step:last-child .step-date { color: var(--gold); }
+    .register-head { align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+    .filter-btn { min-height: 34px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+    .filter-btn:hover, .filter-btn:focus-visible { border-color: var(--blue); color: var(--ink); outline: none; }
+    .filter-btn[aria-pressed="true"] { border-color: var(--blue); background: rgba(102, 164, 255, .12); color: var(--ink); }
+    .search { width: min(220px, 100%); min-height: 34px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: var(--bg); color: var(--ink); }
+    .search::placeholder { color: var(--muted); }
+    .search:focus-visible { border-color: var(--blue); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; min-width: 920px; border-collapse: collapse; text-align: left; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { background: rgba(255, 255, 255, .035); color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    td { color: var(--ink); font-size: 12px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: rgba(102, 164, 255, .045); }
+    .activity-name { font-weight: 700; }
+    .type-tag { display: inline-flex; padding: 3px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--blue); font-size: 10px; font-weight: 700; }
+    .type-tag.handover { border-color: rgba(239, 192, 94, .4); color: var(--gold); }
+    .float { font-weight: 700; }
+    .float-zero { color: var(--gold); }
+    .table-empty { display: none; padding: 24px; color: var(--muted); text-align: center; }
+    .bottom-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 14px; margin-top: 16px; }
+    .detail-card { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass); }
+    .detail-card h2 { margin-bottom: 12px; }
+    .detail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .detail-row:last-child { border-bottom: 0; }
+    .detail-label { color: var(--muted); font-size: 12px; }
+    .detail-value { text-align: right; font-size: 12px; font-weight: 700; }
+    .source-note { margin: 14px 2px 4px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .source-note strong { color: var(--ink); }
+    @media (max-width: 860px) {
+      body { padding: 16px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .register-head { align-items: flex-start; flex-direction: column; }
+      .controls { justify-content: flex-start; }
+    }
+    @media (max-width: 540px) {
+      body { padding: 12px; }
+      .hero { flex-direction: column; gap: 12px; }
+      .metrics { gap: 8px; }
+      .metric { min-height: 100px; padding: 12px; }
+      .flow { grid-template-columns: 1fr; }
+      .panel { padding: 14px; }
+      .controls { width: 100%; }
+      .search { flex: 1 1 100%; width: 100%; }
+      .detail-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .detail-value { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="report">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Keturah Resort · Dubai · Rev-09</div>
+        <h1>Authority approvals &amp; handover</h1>
+        <p class="lede">A single view of the authority-clearance route, closeout documentation and handover milestones in the approved programme.</p>
+      </div>
+      <div class="revision">Baseline · DD 26 Nov 2026</div>
+    </header>
+
+    <section class="metrics" aria-label="Programme summary">
+      <article class="metric"><div class="metric-label">Programme duration</div><div class="metric-value">507 days</div><div class="metric-note">Project closeout &amp; handover</div></article>
+      <article class="metric"><div class="metric-label">Total budgeted cost</div><div class="metric-value">AED 70,339,594</div><div class="metric-note">Project-level roll-up</div></article>
+      <article class="metric"><div class="metric-label">Project baseline finish</div><div class="metric-value">15 Mar 2029</div><div class="metric-note">Late finish: 15 Mar 2029</div></article>
+      <article class="metric"><div class="metric-label">Project total float</div><div class="metric-value">0 days</div><div class="metric-note">Project-level roll-up</div></article>
+    </section>
+
+    <section class="panel" aria-labelledby="sequence-title">
+      <div class="section-head">
+        <div><div class="section-kicker">Schedule logic</div><h2 id="sequence-title">From commissioning to final handover</h2></div>
+        <div class="section-note">Villa 02 Earth · baseline activity window</div>
+      </div>
+      <div class="flow">
+        <article class="flow-step"><div class="date-label">Systems</div><div class="step-title">Testing &amp; commissioning</div><p class="step-copy">Electrical, mechanical, fire-fighting, plumbing and conveying systems.</p><span class="step-date">25 Oct 2027 — 05 Apr 2028</span></article>
+        <article class="flow-step"><div class="date-label">Clearances</div><div class="step-title">Authority approvals</div><p class="step-copy">DEWA, DCD, SIRA, Roads, Etisalat / DU, Sewerage and DDA approvals.</p><span class="step-date">11 Feb — 25 Apr 2028</span></article>
+        <article class="flow-step"><div class="date-label">Closeout</div><div class="step-title">Closeout documentation</div><p class="step-copy">Closeout records and authority documentation are tracked as a dedicated activity.</p><span class="step-date">10 Feb — 26 May 2028</span></article>
+        <article class="flow-step"><div class="date-label">Transfer</div><div class="step-title">Handover works</div><p class="step-copy">Handover works progress into the programme-wide final completion date.</p><span class="step-date">15 May — 16 Oct 2028</span></article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="register-title">
+      <div class="section-head register-head">
+        <div><div class="section-kicker">Villa 02 Earth · detailed schedule</div><h2 id="register-title">Authority &amp; closeout register</h2></div>
+        <div class="controls" role="group" aria-label="Filter activity register">
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All activities</button>
+          <button class="filter-btn" type="button" data-filter="authority" aria-pressed="false">Authorities</button>
+          <button class="filter-btn" type="button" data-filter="handover" aria-pressed="false">Closeout &amp; handover</button>
+          <label class="sr-only" for="activity-search">Search activities</label>
+          <input class="search" id="activity-search" type="search" placeholder="Search authority or activity">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Activity</th><th scope="col">Type</th><th scope="col">Duration</th><th scope="col">Baseline start</th><th scope="col">Baseline finish</th><th scope="col">Late finish</th><th scope="col">Float</th><th scope="col">Budgeted cost</th></tr></thead>
+          <tbody id="activity-rows"></tbody>
+        </table>
+        <div class="table-empty" id="empty-state" role="status">No activities match this search.</div>
+      </div>
+      <p class="source-note"><strong>Reading this register:</strong> baseline and late dates, duration, total float and budgeted cost are transcribed from the attached Rev-09 schedule for Villa 02 Earth. Project-level roll-up figures above are shown separately; do not add them to the villa activity costs.</p>
+    </section>
+
+    <div class="bottom-grid">
+      <section class="detail-card" aria-labelledby="deliverables-title">
+        <div class="section-kicker">Authority scope</div><h2 id="deliverables-title">Approval interfaces in the programme</h2>
+        <div class="detail-row"><span class="detail-label">Power</span><span class="detail-value">DEWA — Electricity</span></div>
+        <div class="detail-row"><span class="detail-label">Water &amp; drainage</span><span class="detail-value">DEWA — Water Supply · Sewerage</span></div>
+        <div class="detail-row"><span class="detail-label">Civil Defence &amp; security</span><span class="detail-value">DCD · SIRA</span></div>
+        <div class="detail-row"><span class="detail-label">Roads &amp; telecom</span><span class="detail-value">Road Department · Etisalat / DU</span></div>
+        <div class="detail-row"><span class="detail-label">Planning</span><span class="detail-value">DDA Approval</span></div>
+      </section>
+      <section class="detail-card" aria-labelledby="handover-title">
+        <div class="section-kicker">Programme control</div><h2 id="handover-title">Closeout &amp; handover anchors</h2>
+        <div class="detail-row"><span class="detail-label">Project baseline</span><span class="detail-value">25 Oct 2027 — 15 Mar 2029</span></div>
+        <div class="detail-row"><span class="detail-label">Villa 02 closeout documents</span><span class="detail-value">AED 467,835 · 106 days</span></div>
+        <div class="detail-row"><span class="detail-label">Villa 02 handover works</span><span class="detail-value">AED 317,391 · 130 days</span></div>
+        <div class="detail-row"><span class="detail-label">Programme finish milestone</span><span class="detail-value">15 Mar 2029</span></div>
+      </section>
+    </div>
+    <p class="source-note">Source: Authority-lASFd.pdf · Keturah Resort Programme Rev-09 · schedule data dated 26 Nov 2026.</p>
+  </main>
+
+  <script>
+    const activities = [
+      { name: 'DEWA — Electricity', type: 'authority', duration: 50, start: '11 Feb 2028', finish: '25 Apr 2028', lateFinish: '01 Feb 2029', float: 196, cost: 'AED 22,395' },
+      { name: 'DCD', type: 'authority', duration: 13, start: '21 Feb 2028', finish: '13 Mar 2028', lateFinish: '24 Jan 2029', float: 221, cost: 'AED 49,048' },
+      { name: 'SIRA Approval', type: 'authority', duration: 12, start: '21 Feb 2028', finish: '10 Mar 2028', lateFinish: '15 Jan 2029', float: 215, cost: 'AED 15,456' },
+      { name: 'Road Department', type: 'authority', duration: 5, start: '21 Feb 2028', finish: '01 Mar 2028', lateFinish: '12 Jan 2029', float: 221, cost: 'AED 7,213' },
+      { name: 'Etisalat / DU', type: 'authority', duration: 21, start: '21 Feb 2028', finish: '23 Mar 2028', lateFinish: '12 Jan 2029', float: 205, cost: 'AED 22,395' },
+      { name: 'DEWA — Water Supply', type: 'authority', duration: 46, start: '17 Feb 2028', finish: '24 Apr 2028', lateFinish: '01 Feb 2029', float: 197, cost: 'AED 22,119' },
+      { name: 'Sewerage', type: 'authority', duration: 8, start: '21 Feb 2028', finish: '03 Mar 2028', lateFinish: '12 Jan 2029', float: 218, cost: 'AED 22,395' },
+      { name: 'DDA Approval', type: 'authority', duration: 9, start: '05 Apr 2028', finish: '18 Apr 2028', lateFinish: '25 Jan 2029', float: 196, cost: 'AED 4,809' },
+      { name: 'Closeout Documentation', type: 'closeout', duration: 106, start: '10 Feb 2028', finish: '26 May 2028', lateFinish: '26 Feb 2029', float: 276, cost: 'AED 467,835' },
+      { name: 'Handover Works', type: 'handover', duration: 130, start: '15 May 2028', finish: '16 Oct 2028', lateFinish: '15 Mar 2029', float: 122, cost: 'AED 317,391' }
+    ];
+    const tbody = document.getElementById('activity-rows');
+    const emptyState = document.getElementById('empty-state');
+    const search = document.getElementById('activity-search');
+    let activeFilter = 'all';
+
+    function renderActivities() {
+      const query = search.value.trim().toLowerCase();
+      const visible = activities.filter((activity) => {
+        const matchesType = activeFilter === 'all' || (activeFilter === 'authority' ? activity.type === 'authority' : activity.type !== 'authority');
+        return matchesType && `${activity.name} ${activity.type}`.toLowerCase().includes(query);
+      });
+      tbody.innerHTML = visible.map((activity) => `
+        <tr>
+          <td class="activity-name">${activity.name}</td>
+          <td><span class="type-tag ${activity.type !== 'authority' ? 'handover' : ''}">${activity.type === 'authority' ? 'Authority' : activity.type === 'closeout' ? 'Closeout' : 'Handover'}</span></td>
+          <td>${activity.duration} days</td>
+          <td>${activity.start}</td>
+          <td>${activity.finish}</td>
+          <td>${activity.lateFinish}</td>
+          <td class="float">${activity.float} days</td>
+          <td>${activity.cost}</td>
+        </tr>
+      `).join('');
+      emptyState.style.display = visible.length ? 'none' : 'block';
+    }
+
+    document.querySelectorAll('[data-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((filterButton) => {
+          filterButton.setAttribute('aria-pressed', String(filterButton === button));
+        });
+        renderActivities();
+      });
+    });
+    search.addEventListener('input', renderActivities);
+    renderActivities();
+  </script>
+</body>
+</html>

@@ -5099,8 +5099,7 @@
           <button type="button" role="tab" aria-selected="true" class="filter-btn active" data-summary-tab="Engineering">Engineering</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Procurement">Procurement</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction for Try and Error">Construction for Try and Error</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Authorities">Authorities</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Handover & Deliveries">Handover &amp; Deliveries</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Authorities & Handover">Authorities &amp; Handover</button>
         </div>
       </div>
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
@@ -5245,7 +5244,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Authorities & Handover'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5412,6 +5411,17 @@ window.initMaterialTab = function() {
               title="Keturah Resort Rev 09 construction dashboard"
               sandbox="allow-scripts"
               src="./construction-try-error-dashboard.html"
+              style="display: block; width: 100%; height: calc(100vh - 250px); min-height: 760px; border: 0; background: #070b12;"
+            ></iframe>
+          `;
+        }
+        if (phaseName === 'Authorities & Handover') {
+          return `
+            <iframe
+              id="authority-handover-iframe"
+              title="Keturah Resort Rev 09 authority approvals and handover presentation"
+              sandbox="allow-scripts"
+              src="./authority-handover-dashboard.html"
               style="display: block; width: 100%; height: calc(100vh - 250px); min-height: 760px; border: 0; background: #070b12;"
             ></iframe>
           `;
