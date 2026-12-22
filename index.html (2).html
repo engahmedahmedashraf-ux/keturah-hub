@@ -5245,7 +5245,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5403,6 +5403,17 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
+          `;
+        }
+        if (phaseName === 'Construction for Try and Error') {
+          return `
+            <iframe
+              id="construction-try-error-iframe"
+              title="Keturah Resort Rev 09 construction dashboard"
+              sandbox="allow-scripts"
+              src="./construction-try-error-dashboard.html"
+              style="display: block; width: 100%; height: calc(100vh - 250px); min-height: 760px; border: 0; background: #070b12;"
+            ></iframe>
           `;
         }
         return '';
