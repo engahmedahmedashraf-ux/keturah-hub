@@ -5270,11 +5270,8 @@
               }
             }
           }
-          if (typeof window.initConstructionTab === 'function') {
-            if (phaseName === 'Construction') window.initConstructionTab();
-            if (phaseName === 'Construction for Try and Error') {
-              window.initConstructionTab('constructionTryErrorTabRoot', { wbsExplorer: true });
-            }
+          if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
+            window.initConstructionTab();
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
@@ -5405,22 +5402,6 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
-          `;
-        }
-        if (phaseName === 'Construction for Try and Error') {
-          return `
-            <div id="constructionTryErrorTabRoot" class="construction-dashboard" aria-label="Construction Rev 09 WBS schedule explorer"></div>
-          `;
-        }
-        if (phaseName === 'Authorities & Handover') {
-          return `
-            <iframe
-              id="authority-handover-iframe"
-              title="Keturah Resort Rev 09 authority approvals and handover presentation"
-              sandbox="allow-scripts"
-              src="./authority-handover-dashboard.html"
-              style="display: block; width: 100%; height: calc(100vh - 250px); min-height: 760px; border: 0; background: #070b12;"
-            ></iframe>
           `;
         }
         return '';
