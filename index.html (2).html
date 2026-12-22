@@ -1909,7 +1909,7 @@
 </style>
 <link rel="stylesheet" href="./engineering-analytics.css" />
   <script src="./engineering-analytics.js"></script>
-  <script src="./construction-try-error.js?v=20261222-hierarchy-04"></script>
+  <script src="./construction-try-error.js?v=20261222-hierarchy-05"></script>
   <script src="./construction-dashboard.js?v=20261222-wbs-dashboard-01"></script>
 </head>
 <body>
@@ -5270,8 +5270,11 @@
               }
             }
           }
-          if (typeof window.initConstructionTab === 'function' && phaseName === 'Construction') {
-            window.initConstructionTab();
+          if (typeof window.initConstructionTab === 'function') {
+            if (phaseName === 'Construction') window.initConstructionTab();
+            if (phaseName === 'Construction for Try and Error') {
+              window.initConstructionTab('constructionTryErrorTabRoot', { wbsExplorer: true });
+            }
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
@@ -5406,13 +5409,7 @@ window.initMaterialTab = function() {
         }
         if (phaseName === 'Construction for Try and Error') {
           return `
-            <iframe
-              id="construction-try-error-iframe"
-              title="Keturah Resort Rev 09 construction dashboard"
-              sandbox="allow-scripts"
-              src="./construction-try-error-dashboard.html"
-              style="display: block; width: 100%; height: calc(100vh - 250px); min-height: 760px; border: 0; background: #070b12;"
-            ></iframe>
+            <div id="constructionTryErrorTabRoot" class="construction-dashboard" aria-label="Construction Rev 09 WBS schedule explorer"></div>
           `;
         }
         if (phaseName === 'Authorities & Handover') {

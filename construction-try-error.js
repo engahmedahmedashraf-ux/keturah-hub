@@ -24,7 +24,7 @@
     { id: 'level-05', label: 'Level 05 · Fifth floor', matches: /^(?:fifth floor(?: level 0?5)?|level 0?5|level five)$/ },
     { id: 'level-06', label: 'Level 06 · Sixth floor', matches: /^(?:sixth floor(?: level 0?6)?|level 0?6|level six)$/ },
     { id: 'level-07', label: 'Level 07 · Seventh floor', matches: /^(?:seventh floor(?: level 0?7)?|level 0?7|level seven)$/ },
-    { id: 'roof', label: 'Roof / terrace', matches: /^(?:roof|roof floor|penthouse roof|penthouse and roof)$/ },
+    { id: 'roof', label: 'Roof / terrace', matches: /^(?:roof(?: top roof)?(?: floor)?|penthouse roof|penthouse and roof)$/ },
     { id: 'general', label: 'General / floor not stated' },
   ];
 
