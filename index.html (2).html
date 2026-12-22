@@ -5245,7 +5245,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Authorities', 'Handover & Deliveries'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5273,8 +5273,6 @@
           }
           if (typeof window.initConstructionTab === 'function' && phaseName === 'Construction') {
             window.initConstructionTab();
-          } else if (typeof window.initConstructionTab === 'function' && phaseName === 'Construction for Try and Error') {
-            window.initConstructionTab('constructionTryErrorTabRoot', { wbsExplorer: true, mansionOnly: true });
           }
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
@@ -5405,11 +5403,6 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
-          `;
-        }
-        if (phaseName === 'Construction for Try and Error') {
-          return `
-            <div id="constructionTryErrorTabRoot" class="construction-dashboard" aria-label="Mansions construction WBS dashboard"></div>
           `;
         }
         return '';
