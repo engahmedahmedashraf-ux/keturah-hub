@@ -168,8 +168,9 @@
     </div>
     <div class="nav-group-label">Views</div>
     <div class="nav-item active" data-view="summary">Executive Summary</div>
-    <div class="nav-item" data-view="plot14">Plot 14 Deep Dive (6 Bldgs)</div>
-    <div class="nav-item" data-view="plot16">Plot 16 Deep Dive (B01–B02)</div>
+    <div class="nav-item" data-view="mansions">Mansions (M02–M13)</div>
+    <div class="nav-item" data-view="plot14">Plot 14 (6 Bldgs)</div>
+    <div class="nav-item" data-view="plot16">Plot 16 (B01–B02)</div>
     <div class="nav-item" data-view="activities">WBS & Activity Ledger</div>
     <div class="hierarchy-box">
       <div style="color:var(--muted);font-size:10px;margin-bottom:4px;">STRICT WBS HIERARCHY</div>
@@ -618,8 +619,16 @@ document.querySelectorAll('.nav-item').forEach(el => {
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     el.classList.add('active');
     const view = el.dataset.view;
-    document.getElementById('summary-charts').style.display = view === 'summary' ? 'grid' : 'none';
-    document.getElementById('summary-table-card').style.display = view === 'summary' ? 'block' : 'none';
+    const showSummary = view === 'summary' || view === 'mansions';
+    if (view === 'mansions') {
+      activeCluster = 'Mansions';
+      document.querySelectorAll('#cluster-tabs .cluster-tab').forEach(button => button.classList.toggle('active', button.dataset.cluster === 'Mansions'));
+      ['f-villa', 'f-type', 'f-wbs1', 'f-wbs2', 'f-wbs3', 'f-float'].forEach(id => document.getElementById(id).value = 'ALL');
+      document.getElementById('f-search').value = '';
+      render();
+    }
+    document.getElementById('summary-charts').style.display = showSummary ? 'grid' : 'none';
+    document.getElementById('summary-table-card').style.display = showSummary ? 'block' : 'none';
     document.getElementById('plot14-card').style.display = view === 'plot14' ? 'block' : 'none';
     document.getElementById('plot16-card').style.display = view === 'plot16' ? 'block' : 'none';
     document.getElementById('activities-table-card').style.display = view === 'activities' ? 'block' : 'none';
