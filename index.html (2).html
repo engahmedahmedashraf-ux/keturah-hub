@@ -5273,6 +5273,7 @@
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
           }
+          if (phaseName === 'Construction for Try and Error') activateFrame(phaseOverviewPanel);
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5402,6 +5403,18 @@ window.initMaterialTab = function() {
         if (phaseName === 'Construction') {
           return `
             <div id="constructionTabRoot" class="construction-dashboard" aria-label="Construction activity register"></div>
+          `;
+        }
+        if (phaseName === 'Construction for Try and Error') {
+          return `
+            <iframe
+              class="construction-try-error-frame"
+              data-src="./construction-try-error-full.html"
+              title="Keturah Resort Construction For Try and Error Dashboard"
+              loading="lazy"
+              sandbox="allow-scripts allow-downloads"
+              style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#070b12;"
+            ></iframe>
           `;
         }
         return '';
