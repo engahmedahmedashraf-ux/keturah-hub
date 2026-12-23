@@ -5100,6 +5100,7 @@
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Procurement">Procurement</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction for Try and Error">Construction for Try and Error</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Testing and Commissioning">Testing and Commissioning</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Handing Over">Handing Over</button>
         </div>
       </div>
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
@@ -5244,7 +5245,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning', 'Handing Over'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5415,6 +5416,46 @@ window.initMaterialTab = function() {
               sandbox="allow-scripts allow-downloads"
               style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#070b12;"
             ></iframe>
+          `;
+        }
+        if (phaseName === 'Handing Over') {
+          return `
+            <div class="section-stack">
+              <section class="narrative-sec-block" aria-labelledby="handover-overview-title">
+                <div class="narrative-sec-title"><span id="handover-overview-title">Handing Over &amp; Closeout</span></div>
+                <p class="section-subtitle">Baseline closeout allocation and deliverable split for the handover sequence.</p>
+                <div class="grid-3" style="margin-top:12px;">
+                  <div class="kpi-card">
+                    <div class="kpi-label">Stage Allocation</div>
+                    <div class="kpi-value">AED 28,220,888.60</div>
+                    <div class="kpi-sub">Handover and closeout</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">Project Share</div>
+                    <div class="kpi-value">1.00%</div>
+                    <div class="kpi-sub">Of the project value</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">Schedule Residual Rate</div>
+                    <div class="kpi-value">1.127685%</div>
+                    <div class="kpi-sub">Closeout stage allocation rate</div>
+                  </div>
+                </div>
+                <div class="baseline-table-wrap" style="margin-top:14px;">
+                  <table class="baseline-table" aria-label="Handing over deliverable allocation">
+                    <thead><tr><th scope="col">Handover deliverable</th><th scope="col">Allocation</th></tr></thead>
+                    <tbody>
+                      <tr><td>As-built drawings</td><td>20%</td></tr>
+                      <tr><td>O&amp;M manuals</td><td>20%</td></tr>
+                      <tr><td>Warranties</td><td>10%</td></tr>
+                      <tr><td>Snagging</td><td>20%</td></tr>
+                      <tr><td>De-snagging</td><td>20%</td></tr>
+                      <tr><td>Final handover</td><td>10%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           `;
         }
         if (phaseName === 'Testing and Commissioning') {
