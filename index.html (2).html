@@ -5212,9 +5212,8 @@
           <button type="button" role="tab" aria-selected="true" class="filter-btn active" data-summary-tab="Engineering">Engineering</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Procurement">Procurement</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction for Try and Error">Construction for Try and Error</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Testing and Commissioning">Testing and Commissioning</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Testing &amp; Commissioning">Testing &amp; Commissioning</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Authorities">Authorities</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Snagging &amp; Handover">Snagging &amp; Handover</button>
         </div>
       </div>
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
@@ -5369,7 +5368,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning', 'Authorities', 'Snagging & Handover'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing & Commissioning', 'Authorities'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5400,7 +5399,8 @@
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
           }
-          if (phaseName === 'Construction for Try and Error' || phaseName === 'Testing and Commissioning' || phaseName === 'Snagging & Handover') activateFrame(phaseOverviewCache.get(phaseName));
+          if (phaseName === 'Construction for Try and Error') activateFrame(phaseOverviewCache.get(phaseName));
+          if (phaseName === 'Testing & Commissioning') activateFrame(phaseOverviewCache.get(phaseName));
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5544,6 +5544,18 @@ window.initMaterialTab = function() {
             ></iframe>
           `;
         }
+        if (phaseName === 'Testing & Commissioning') {
+          return `
+            <iframe
+              class="testing-commissioning-frame"
+              data-src="./testing-commissioning-dashboard.html"
+              title="Keturah Resort Testing and Commissioning Schedule Dashboard"
+              loading="lazy"
+              sandbox="allow-scripts allow-downloads"
+              style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#080e18;"
+            ></iframe>
+          `;
+        }
         if (phaseName === 'Authorities') {
           return `
             <section id="authorityRegisterRoot" class="authority-dashboard" aria-labelledby="authorityDashboardTitle">
@@ -5564,42 +5576,6 @@ window.initMaterialTab = function() {
       <div id="authoritySourceNote" class="authority-source-note" role="note"></div>
       <div id="authorityRegisterContent" aria-live="polite" aria-label="Authority register results"></div>
             </section>
-          `;
-        }
-        if (phaseName === 'Testing and Commissioning') {
-          return `
-            <div class="phase-frame-shell" aria-busy="true">
-              <div class="phase-frame-status" role="status">
-                <strong>Loading Testing &amp; Commissioning</strong>
-                <span>Preparing the commissioning schedule and filters.</span>
-                <a href="./authority-handover-dashboard.html?v=full-width-20261223" target="_blank" rel="noopener noreferrer">Open the dashboard directly</a>
-              </div>
-              <iframe
-                class="authority-handover-frame"
-                data-src="./authority-handover-dashboard.html?v=full-width-20261223"
-                title="Keturah Resort Testing and Commissioning Dashboard"
-                sandbox="allow-scripts allow-downloads"
-                style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#080d17;"
-              ></iframe>
-            </div>
-          `;
-        }
-        if (phaseName === 'Snagging & Handover') {
-          return `
-            <div class="phase-frame-shell" aria-busy="true">
-              <div class="phase-frame-status" role="status">
-                <strong>Loading Snagging &amp; Handover</strong>
-                <span>Preparing the closeout schedule and filters.</span>
-                <a href="./snagging-handover.html?v=full-width-20261223" target="_blank" rel="noopener noreferrer">Open the dashboard directly</a>
-              </div>
-              <iframe
-                class="snagging-handover-frame"
-                data-src="./snagging-handover.html?v=full-width-20261223"
-                title="Keturah Resort Snagging and Handover Schedule Dashboard"
-                sandbox="allow-scripts allow-downloads"
-                style="display:block;width:100%;height:calc(100vh - 250px);min-height:900px;border:0;border-radius:10px;background:#080d17;"
-              ></iframe>
-            </div>
           `;
         }
         return '';

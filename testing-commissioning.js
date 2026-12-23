@@ -1,334 +1,390 @@
 (() => {
-  const root = document.getElementById('tc-dashboard-root');
-  const assets = window.KETURAH_TC_ASSETS || [];
+  'use strict';
+
+  const assets = Array.isArray(window.KETURAH_TC_ASSETS) ? window.KETURAH_TC_ASSETS : [];
   const meta = window.KETURAH_TC_META || {};
-  if (!root || !assets.length) return;
-
-  const trades = ['Electrical', 'Mechanical', 'Fire Fighting', 'Plumbing', 'Conveying'];
-  const monthIndex = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
-  const dateValue = (value) => {
-    const [day, month, year] = value.split('-');
-    return Date.UTC(Number(`20${year}`), monthIndex[month], Number(day));
-  };
-  const dateLabel = (value) => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(dateValue(value));
-  const money = (value) => `AED ${Number(value).toLocaleString('en-US')}`;
-  const allRows = assets.flatMap((asset) => asset.systems.map(([trade, duration, start, finish, lateStart, lateFinish, cost, float]) => ({
-    asset: asset.name, region: asset.region, trade, duration, start, finish, lateStart, lateFinish, cost, float
+  const systems = [
+    { key: 'Electrical', label: 'Electrical Systems' },
+    { key: 'Mechanical', label: 'Mechanical Systems' },
+    { key: 'Fire Fighting', label: 'Fire Fighting Systems' },
+    { key: 'Plumbing', label: 'Plumbing Systems' },
+    { key: 'Conveying', label: 'Conveying Systems' },
+  ];
+  const floatBands = [
+    { key: 'tight', label: 'Tight (≤60d)', tone: 'gold', matches: value => value <= 60 },
+    { key: 'watch', label: 'Watch (61–180d)', tone: 'blue', matches: value => value > 60 && value <= 180 },
+    { key: 'comfortable', label: 'Comfortable (>180d)', tone: 'soft', matches: value => value > 180 },
+  ];
+  const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const monthFormat = new Intl.DateTimeFormat('en', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+  const rows = assets.flatMap(asset => (asset.systems || []).map(system => ({
+    asset: asset.name,
+    group: asset.region,
+    system: system[0],
+    duration: Number(system[1]),
+    start: system[2],
+    finish: system[3],
+    lateStart: system[4],
+    lateFinish: system[5],
+    cost: Number(system[6]),
+    float: Number(system[7]),
   })));
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const scheduleMonthKeys = (() => {
-    const timestamps = allRows.map((row) => dateValue(row.finish)).sort((a, b) => a - b);
-    if (!timestamps.length) return [];
-    const first = new Date(timestamps[0]);
-    const last = new Date(timestamps[timestamps.length - 1]);
-    const keys = [];
-    for (let year = first.getUTCFullYear(), month = first.getUTCMonth(); year < last.getUTCFullYear() || (year === last.getUTCFullYear() && month <= last.getUTCMonth()); month += 1) {
-      if (month === 12) { year += 1; month = 0; }
-      keys.push(`${year}-${String(month + 1).padStart(2, '0')}`);
-    }
-    return keys;
-  })();
-  const monthKey = (value) => {
-    const date = new Date(dateValue(value));
-    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+  const byId = id => document.getElementById(id);
+  const els = {
+    search: byId('tc-search'), group: byId('tc-group'), asset: byId('tc-asset'),
+    system: byId('tc-system'), dateMode: byId('tc-date-mode'), dateFrom: byId('tc-date-from'),
+    dateTo: byId('tc-date-to'), float: byId('tc-float'), reset: byId('tc-reset'),
+    export: byId('tc-export'), resultCount: byId('tc-result-count'), budget: byId('tc-kpi-budget'),
+    activities: byId('tc-kpi-activities'), assets: byId('tc-kpi-assets'), tightestFloat: byId('tc-kpi-float'),
+    tightestAsset: byId('tc-kpi-float-asset'), window: byId('tc-kpi-window'), systemChart: byId('tc-system-chart'),
+    monthChart: byId('tc-month-chart'), monthTitle: byId('tc-month-title'), floatDonut: byId('tc-float-donut'),
+    floatLegend: byId('tc-float-legend'), assetChart: byId('tc-asset-chart'), table: byId('tc-table-body'),
+    empty: byId('tc-empty-state'), visibleCount: byId('tc-visible-count'), dataDate: byId('tc-data-date'),
+    sourceLabel: byId('tc-source-label'),
   };
-  const state = { region: 'All', asset: 'All', trade: 'All', query: '', sort: 'start', direction: 1, page: 0 };
-  const pageSize = 15;
 
-  root.innerHTML = `
-    <header class="tc-hero">
-      <div>
-        <p class="tc-kicker">Keturah Resort · Rev 09 · testing &amp; commissioning</p>
-        <h2 class="tc-title">The commissioning <span>runway</span></h2>
-        <p class="tc-lede">A live, filterable view of system testing across the Mansions, Plot 16 and Plot 14 workfronts. Track baseline and late dates, budget, and float across all five building systems.</p>
-      </div>
-      <div class="tc-revision">DD · 26 NOV 2026</div>
-    </header>
-
-    <section class="tc-metrics" id="tc-metrics" aria-label="Testing and commissioning summary"></section>
-    <div id="tc-chart-mount"></div>
-
-    <section class="tc-panel" aria-labelledby="tc-timeline-title">
-      <div class="tc-section-head">
-        <div>
-          <p class="tc-section-kicker">Portfolio rhythm</p>
-          <h3 id="tc-timeline-title">Five systems. One coordinated runway.</h3>
-          <p class="tc-section-copy">Each bar spans the earliest baseline start to the latest baseline finish in the current scope. Select a trade to focus the register below.</p>
-        </div>
-        <div class="tc-window-chip"><span>PROGRAMME WINDOW</span><strong>10 Nov 2027 — 24 Nov 2028</strong></div>
-      </div>
-      <div class="tc-timeline" id="tc-timeline" aria-label="Baseline commissioning date ranges by system"></div>
-      <div class="tc-axis" aria-hidden="true"><span>Nov 2027</span><span>Feb 2028</span><span>May 2028</span><span>Aug 2028</span><span>Nov 2028</span><span>Dec 2028</span></div>
-    </section>
-
-    <section class="tc-panel tc-controls-panel" aria-labelledby="tc-scope-title">
-      <div class="tc-section-head tc-scope-head">
-        <div><p class="tc-section-kicker">Workfront selector</p><h3 id="tc-scope-title">Choose your scope</h3></div>
-        <button type="button" class="tc-reset" id="tc-reset">Reset view</button>
-      </div>
-      <div class="tc-zone-switch" role="group" aria-label="Filter by project zone" id="tc-zone-switch"></div>
-      <div class="tc-filter-row">
-        <div class="tc-field"><label for="tc-asset-select">Asset</label><select id="tc-asset-select"></select></div>
-        <div class="tc-field tc-search-field"><label for="tc-search">Search register</label><input id="tc-search" type="search" placeholder="Asset or system name" autocomplete="off"></div>
-        <button type="button" class="tc-export" id="tc-export">Export filtered CSV</button>
-      </div>
-      <div class="tc-trade-filters" id="tc-trade-filters" role="group" aria-label="Filter by building system"></div>
-      <div class="tc-asset-focus" id="tc-asset-focus" hidden></div>
-    </section>
-
-    <section class="tc-panel" aria-labelledby="tc-register-title">
-      <div class="tc-section-head tc-register-head">
-        <div><p class="tc-section-kicker">Detailed schedule · 100 system activities</p><h3 id="tc-register-title">Commissioning register</h3><p class="tc-section-copy">Use the column headers to sort. Total float is shown from the source programme.</p></div>
-        <div class="tc-count" id="tc-count" role="status" aria-live="polite"></div>
-      </div>
-      <div class="tc-table-wrap">
-        <table class="tc-table">
-          <thead><tr>
-            <th scope="col"><button type="button" data-sort="asset">Asset</button></th>
-            <th scope="col"><button type="button" data-sort="trade">System</button></th>
-            <th scope="col"><button type="button" data-sort="duration">Duration</button></th>
-            <th scope="col"><button type="button" data-sort="start">BL start</button></th>
-            <th scope="col"><button type="button" data-sort="finish">BL finish</button></th>
-            <th scope="col"><button type="button" data-sort="lateStart">Late start</button></th>
-            <th scope="col"><button type="button" data-sort="lateFinish">Late finish</button></th>
-            <th scope="col"><button type="button" data-sort="float">Float</button></th>
-            <th scope="col"><button type="button" data-sort="cost">Budget (AED)</button></th>
-          </tr></thead>
-          <tbody id="tc-rows"></tbody>
-        </table>
-        <div class="tc-empty" id="tc-empty" role="status" hidden>No commissioning activities match these filters.</div>
-      </div>
-      <div class="tc-pagination"><span id="tc-page-label"></span><div><button type="button" class="tc-page-button" id="tc-prev">Previous</button><button type="button" class="tc-page-button" id="tc-next">Next</button></div></div>
-    </section>
-    <p class="tc-source"><strong>Source:</strong> ${meta.source}. The programme-level T&amp;C roll-up is AED 17,800,825; the detailed system-line total is AED 17,800,824 (AED 1 below the parent roll-up). All displayed values are retained from their source rows.</p>
-  `;
-
-  const zoneSwitch = root.querySelector('#tc-zone-switch');
-  const assetSelect = root.querySelector('#tc-asset-select');
-  const searchInput = root.querySelector('#tc-search');
-  const tradeFilters = root.querySelector('#tc-trade-filters');
-  const metrics = root.querySelector('#tc-metrics');
-  const chartMount = root.querySelector('#tc-chart-mount');
-  const timeline = root.querySelector('#tc-timeline');
-  const tableBody = root.querySelector('#tc-rows');
-  const emptyState = root.querySelector('#tc-empty');
-  const countLabel = root.querySelector('#tc-count');
-  const pageLabel = root.querySelector('#tc-page-label');
-  const previousButton = root.querySelector('#tc-prev');
-  const nextButton = root.querySelector('#tc-next');
-  const assetFocus = root.querySelector('#tc-asset-focus');
-  const searchTerms = (row) => `${row.asset} ${row.region} ${row.trade}`.toLowerCase();
-
-  function zoneAssets() {
-    return assets.filter((asset) => state.region === 'All' || asset.region === state.region);
+  function parseDate(value) {
+    if (!value) return null;
+    const match = String(value).match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2}|\d{4})$/);
+    if (!match) return null;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const month = months.findIndex(item => item.toLowerCase() === match[2].toLowerCase());
+    if (month < 0) return null;
+    const yearValue = Number(match[3]);
+    const year = match[3].length === 2 ? 2000 + yearValue : yearValue;
+    return new Date(Date.UTC(year, month, Number(match[1])));
   }
 
-  function syncAssetOptions() {
-    const options = zoneAssets();
-    if (state.asset !== 'All' && !options.some((asset) => asset.name === state.asset)) state.asset = 'All';
-    assetSelect.innerHTML = `<option value="All">All assets in zone</option>${options.map((asset) => `<option value="${asset.name}">${asset.name}</option>`).join('')}`;
-    assetSelect.value = state.asset;
+  function toInputDate(value) {
+    const date = parseDate(value);
+    return date ? date.toISOString().slice(0, 10) : '';
   }
 
-  function baseRows() {
-    const query = state.query.trim().toLowerCase();
-    return allRows.filter((row) => {
-      const matchesRegion = state.region === 'All' || row.region === state.region;
-      const matchesAsset = state.asset === 'All' || row.asset === state.asset;
-      const matchesQuery = !query || searchTerms(row).includes(query);
-      return matchesRegion && matchesAsset && matchesQuery;
+  function parseInputDate(value) {
+    if (!value) return null;
+    const time = Date.parse(`${value}T00:00:00Z`);
+    return Number.isFinite(time) ? time : null;
+  }
+
+  function dateTime(value) {
+    const date = parseDate(value);
+    return date ? date.getTime() : null;
+  }
+
+  function option(select, value, label) {
+    select.add(new Option(label, value));
+  }
+
+  function initializeFilters() {
+    const groups = [...new Set(assets.map(asset => asset.region))];
+    groups.forEach(group => option(els.group, group, group));
+    assets.forEach(asset => option(els.asset, asset.name, asset.name));
+    systems.forEach(system => option(els.system, system.key, system.label));
+    els.dataDate.textContent = meta.dataDate ? meta.dataDate.replaceAll('-', ' ') : 'Rev-09 source PDF';
+    els.sourceLabel.textContent = 'Source: Keturah Resort Programme Rev-09 · supplied Testing & Commissioning schedule PDF';
+    els.dateFrom.value = toInputDate(meta.programmeStart);
+    els.dateTo.value = toInputDate(meta.programmeFinish);
+  }
+
+  function currentDateBounds(mode) {
+    const startKey = mode === 'late' ? 'lateStart' : 'start';
+    const finishKey = mode === 'late' ? 'lateFinish' : 'finish';
+    const starts = rows.map(row => dateTime(row[startKey])).filter(Number.isFinite);
+    const finishes = rows.map(row => dateTime(row[finishKey])).filter(Number.isFinite);
+    if (!starts.length || !finishes.length) return { start: '', finish: '' };
+    return {
+      start: new Date(Math.min(...starts)).toISOString().slice(0, 10),
+      finish: new Date(Math.max(...finishes)).toISOString().slice(0, 10),
+    };
+  }
+
+  function selectedRows() {
+    const query = els.search.value.trim().toLocaleLowerCase();
+    const group = els.group.value;
+    const asset = els.asset.value;
+    const system = els.system.value;
+    const mode = els.dateMode.value;
+    const startKey = mode === 'late' ? 'lateStart' : 'start';
+    const finishKey = mode === 'late' ? 'lateFinish' : 'finish';
+    const from = parseInputDate(els.dateFrom.value);
+    const to = parseInputDate(els.dateTo.value);
+    const floatBand = floatBands.find(item => item.key === els.float.value);
+
+    return rows.filter(row => {
+      if (group !== 'all' && row.group !== group) return false;
+      if (asset !== 'all' && row.asset !== asset) return false;
+      if (system !== 'all' && row.system !== system) return false;
+      if (query && !`${row.asset} ${row.group} ${row.system}`.toLocaleLowerCase().includes(query)) return false;
+      if (floatBand && !floatBand.matches(row.float)) return false;
+      const activityStart = dateTime(row[startKey]);
+      const activityFinish = dateTime(row[finishKey]);
+      if (from !== null && activityFinish !== null && activityFinish < from) return false;
+      if (to !== null && activityStart !== null && activityStart > to) return false;
+      return true;
     });
   }
 
-  function visibleRows() {
-    return baseRows().filter((row) => state.trade === 'All' || row.trade === state.trade);
+  function formatAED(value) {
+    return `AED ${numberFormat.format(Math.round(value || 0))}`;
   }
 
-  function renderZones() {
-    const zones = [
-      { name: 'All', label: 'All workfronts' },
-      { name: 'Mansions', label: 'Mansions' },
-      { name: 'Plot 16', label: 'Plot 16' },
-      { name: 'Plot 14', label: 'Plot 14' }
-    ];
-    zoneSwitch.innerHTML = zones.map((zone) => {
-      const count = assets.filter((asset) => zone.name === 'All' || asset.region === zone.name).length;
-      return `<button type="button" class="tc-zone-button" data-region="${zone.name}" aria-pressed="${state.region === zone.name}"><span>${zone.label}</span><strong>${count} assets</strong></button>`;
-    }).join('');
-    zoneSwitch.querySelectorAll('[data-region]').forEach((button) => button.addEventListener('click', () => {
-      state.region = button.dataset.region;
-      state.asset = 'All';
-      state.page = 0;
-      syncAssetOptions();
-      render();
-    }));
+  function summarize(filtered) {
+    const total = filtered.reduce((sum, row) => sum + row.cost, 0);
+    const distinctAssets = new Set(filtered.map(row => row.asset));
+    const tightest = filtered.reduce((best, row) => !best || row.float < best.float ? row : best, null);
+    els.budget.textContent = formatAED(total);
+    els.activities.textContent = numberFormat.format(filtered.length);
+    els.assets.textContent = numberFormat.format(distinctAssets.size);
+    els.tightestFloat.textContent = tightest ? `${numberFormat.format(tightest.float)}d` : '—';
+    els.tightestAsset.textContent = tightest ? `${tightest.asset} · total float` : 'Total float · calendar days';
+    els.window.textContent = `${els.dateMode.value === 'late' ? 'Late-date' : 'Baseline'} window`;
+    els.resultCount.textContent = `${numberFormat.format(filtered.length)} work packages · ${numberFormat.format(distinctAssets.size)} assets`;
+    els.visibleCount.textContent = `${numberFormat.format(filtered.length)} visible records`;
+    els.empty.hidden = filtered.length > 0;
   }
 
-  function renderMetrics(rows) {
-    const scopedAssets = new Set(rows.map((row) => row.asset));
-    const tightest = rows.reduce((best, row) => !best || row.float < best.float ? row : best, null);
-    const earliest = rows.reduce((value, row) => !value || dateValue(row.start) < dateValue(value) ? row.start : value, null);
-    const latest = rows.reduce((value, row) => !value || dateValue(row.finish) > dateValue(value) ? row.finish : value, null);
-    metrics.innerHTML = `
-      <article class="tc-metric"><span>Programme T&amp;C budget</span><strong>${money(meta.programmeCost)}</strong><small>Source roll-up · AED</small></article>
-      <article class="tc-metric"><span>Assets in view</span><strong>${scopedAssets.size}<i> / 20</i></strong><small>12 villas · 2 Plot 16 · 6 Plot 14</small></article>
-      <article class="tc-metric"><span>System activities</span><strong>${rows.length}<i> / 100</i></strong><small>${earliest && latest ? `${dateLabel(earliest)} — ${dateLabel(latest)}` : 'No activities in this view'}</small></article>
-      <article class="tc-metric tc-metric-watch"><span>Lowest total float</span><strong>${tightest ? `${tightest.float}<i> ${tightest.float === 1 ? 'day' : 'days'}</i>` : '—'}</strong><small>${tightest ? `${tightest.asset} · ${tightest.trade}` : 'No matching system'}</small></article>
-    `;
+  function makeEmpty(container, message) {
+    container.replaceChildren();
+    const empty = document.createElement('p');
+    empty.className = 'tc-empty-chart';
+    empty.textContent = message;
+    container.appendChild(empty);
   }
 
-  function renderTimeline(rows) {
-    const startDomain = Date.UTC(2027, 10, 1);
-    const endDomain = Date.UTC(2028, 11, 31);
-    timeline.innerHTML = trades.map((trade) => {
-      const matches = rows.filter((row) => row.trade === trade);
-      if (!matches.length) return `<div class="tc-track tc-track-empty"><span class="tc-track-name">${trade}</span><span class="tc-track-empty-label">No matching activity</span></div>`;
-      const start = matches.reduce((earliest, row) => Math.min(earliest, dateValue(row.start)), Infinity);
-      const finish = matches.reduce((latest, row) => Math.max(latest, dateValue(row.finish)), -Infinity);
-      const left = Math.max(0, ((start - startDomain) / (endDomain - startDomain)) * 100);
-      const right = Math.min(100, ((finish - startDomain) / (endDomain - startDomain)) * 100);
-      const width = Math.max(1.5, right - left);
-      const tightest = matches.reduce((best, row) => Math.min(best, row.float), Infinity);
-      const timestampLabel = (timestamp) => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(timestamp);
-      const startText = timestampLabel(start);
-      const finishText = timestampLabel(finish);
-      return `<button type="button" class="tc-track tc-track-button ${state.trade === trade ? 'is-selected' : ''}" data-track-trade="${trade}" aria-label="Filter ${trade}: ${startText} to ${finishText}; lowest float ${tightest} ${tightest === 1 ? 'day' : 'days'}">
-        <span class="tc-track-name">${trade}</span><span class="tc-track-lane"><span class="tc-track-bar ${trade === 'Conveying' ? 'tc-track-bar-gold' : ''}" style="--tc-left:${left}%;--tc-width:${width}%"></span></span><span class="tc-track-meta">${matches.length} scopes <i>·</i> ${tightest}d min float</span>
-      </button>`;
-    }).join('');
-    timeline.querySelectorAll('[data-track-trade]').forEach((button) => button.addEventListener('click', () => {
-      state.trade = state.trade === button.dataset.trackTrade ? 'All' : button.dataset.trackTrade;
-      state.page = 0;
-      render();
-    }));
-  }
-
-  function renderTradeFilters(rows) {
-    tradeFilters.innerHTML = [
-      { name: 'All', label: 'All systems' },
-      ...trades.map((name) => ({ name, label: name }))
-    ].map((trade) => {
-      const matches = trade.name === 'All' ? rows : rows.filter((row) => row.trade === trade.name);
-      const minFloat = matches.length ? Math.min(...matches.map((row) => row.float)) : null;
-      return `<button type="button" class="tc-trade-button ${state.trade === trade.name ? 'is-active' : ''}" data-trade="${trade.name}" aria-pressed="${state.trade === trade.name}"><span>${trade.label}</span><strong>${matches.length}</strong><small>${minFloat === null ? 'No scopes' : `min float ${minFloat}d`}</small></button>`;
-    }).join('');
-    tradeFilters.querySelectorAll('[data-trade]').forEach((button) => button.addEventListener('click', () => {
-      state.trade = button.dataset.trade;
-      state.page = 0;
-      render();
-    }));
-  }
-
-  function renderAssetFocus() {
-    const asset = assets.find((item) => item.name === state.asset);
-    if (!asset) {
-      assetFocus.hidden = true;
-      assetFocus.innerHTML = '';
-      return;
-    }
-    const summary = asset.summary;
-    assetFocus.hidden = false;
-    assetFocus.innerHTML = `<div><span class="tc-focus-kicker">Selected package · ${asset.region}</span><strong>${asset.name}</strong></div><span>${summary.duration} days</span><span>${dateLabel(summary.start)} — ${dateLabel(summary.finish)}</span><span>Late finish · ${dateLabel(summary.lateFinish)}</span><span>${money(summary.cost)} · ${summary.float}d total float</span>`;
-  }
-
-  function sortRows(rows) {
-    return [...rows].sort((a, b) => {
-      const first = a[state.sort];
-      const second = b[state.sort];
-      const comparison = typeof first === 'number' ? first - second : state.sort === 'start' || state.sort === 'finish' || state.sort === 'lateStart' || state.sort === 'lateFinish' ? dateValue(first) - dateValue(second) : String(first).localeCompare(String(second));
-      return comparison * state.direction;
+  function renderBarChart(container, entries, valueLabel, clickHandler) {
+    container.replaceChildren();
+    if (!entries.length) return makeEmpty(container, 'No matching records for these filters.');
+    const maxValue = Math.max(...entries.map(entry => entry.value), 0);
+    entries.forEach(entry => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'tc-bar-row';
+      row.setAttribute('aria-label', `${entry.label}: ${valueLabel(entry.value)}. Click to filter.`);
+      row.title = `${entry.label} · ${valueLabel(entry.value)}`;
+      row.addEventListener('click', () => clickHandler(entry));
+      const label = document.createElement('span');
+      label.className = 'tc-bar-label';
+      label.textContent = entry.label;
+      const track = document.createElement('span');
+      track.className = 'tc-bar-track';
+      const fill = document.createElement('span');
+      fill.className = 'tc-bar-fill';
+      fill.style.width = `${maxValue > 0 ? Math.max(2, (entry.value / maxValue) * 100) : 0}%`;
+      track.appendChild(fill);
+      const value = document.createElement('span');
+      value.className = 'tc-bar-value';
+      value.textContent = valueLabel(entry.value);
+      row.append(label, track, value);
+      container.appendChild(row);
     });
   }
 
-  function renderRegister(rows) {
-    const sorted = sortRows(rows);
-    const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
-    state.page = Math.min(state.page, pageCount - 1);
-    const firstIndex = state.page * pageSize;
-    const pageRows = sorted.slice(firstIndex, firstIndex + pageSize);
-    tableBody.innerHTML = pageRows.map((row) => `<tr>
-      <td><span class="tc-row-asset">${row.asset}</span><small class="tc-row-region">${row.region}</small></td>
-      <td><span class="tc-system-tag ${row.trade === 'Conveying' ? 'tc-system-tag-gold' : ''}">${row.trade}</span></td>
-      <td>${row.duration} d</td><td>${dateLabel(row.start)}</td><td>${dateLabel(row.finish)}</td><td>${dateLabel(row.lateStart)}</td><td>${dateLabel(row.lateFinish)}</td>
-      <td><span class="tc-float ${row.float <= 15 ? 'tc-float-tight' : ''}">${row.float} d</span></td><td class="tc-cost">${money(row.cost)}</td>
-    </tr>`).join('');
-    emptyState.hidden = sorted.length > 0;
-    const firstShown = sorted.length ? firstIndex + 1 : 0;
-    const lastShown = Math.min(firstIndex + pageSize, sorted.length);
-    const assetCount = new Set(sorted.map((row) => row.asset)).size;
-    countLabel.textContent = `${sorted.length} activities · ${assetCount} ${assetCount === 1 ? 'asset' : 'assets'}`;
-    pageLabel.textContent = sorted.length ? `Showing ${firstShown}–${lastShown} of ${sorted.length}` : 'No results';
-    previousButton.disabled = state.page === 0;
-    nextButton.disabled = state.page >= pageCount - 1;
+  function groupBy(rowsToGroup, keyGetter) {
+    const groups = new Map();
+    rowsToGroup.forEach(row => {
+      const key = keyGetter(row);
+      const current = groups.get(key) || { label: key, value: 0, count: 0 };
+      current.value += row.cost;
+      current.count += 1;
+      groups.set(key, current);
+    });
+    return [...groups.values()];
+  }
+
+  function renderSystemChart(filtered) {
+    const entries = systems.map(system => {
+      const matches = filtered.filter(row => row.system === system.key);
+      return { label: system.label, key: system.key, value: matches.reduce((sum, row) => sum + row.cost, 0), count: matches.length };
+    }).filter(entry => entry.count > 0);
+    renderBarChart(els.systemChart, entries, formatAED, entry => {
+      els.system.value = entry.key;
+      render();
+    });
+  }
+
+  function renderAssetChart(filtered) {
+    const entries = groupBy(filtered, row => row.asset).sort((a, b) => b.value - a.value).slice(0, 8);
+    renderBarChart(els.assetChart, entries, formatAED, entry => {
+      els.asset.value = entry.label;
+      els.group.value = assets.find(asset => asset.name === entry.label)?.region || 'all';
+      renderAssetOptions();
+      els.asset.value = entry.label;
+      render();
+    });
+  }
+
+  function renderMonthChart(filtered) {
+    els.monthChart.replaceChildren();
+    const mode = els.dateMode.value;
+    const finishKey = mode === 'late' ? 'lateFinish' : 'finish';
+    els.monthTitle.textContent = `${mode === 'late' ? 'Late' : 'Baseline'} finish profile`;
+    const months = new Map();
+    filtered.forEach(row => {
+      const date = parseDate(row[finishKey]);
+      if (!date) return;
+      const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+      const month = months.get(key) || { date, count: 0 };
+      month.count += 1;
+      months.set(key, month);
+    });
+    if (!months.size) return makeEmpty(els.monthChart, 'No monthly finishes in the selected window.');
+    const entries = [...months.values()].sort((a, b) => a.date - b.date);
+    const maxCount = Math.max(...entries.map(entry => entry.count));
+    entries.forEach(entry => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tc-month';
+      const label = monthFormat.format(entry.date);
+      button.setAttribute('aria-label', `${entry.count} work packages finishing in ${label}`);
+      button.title = `${label} · ${entry.count} work packages`;
+      const count = document.createElement('span');
+      count.className = 'tc-month-count';
+      count.textContent = String(entry.count);
+      const track = document.createElement('span');
+      track.className = 'tc-month-track';
+      const fill = document.createElement('span');
+      fill.className = 'tc-month-fill';
+      fill.style.height = `${Math.max(3, (entry.count / maxCount) * 100)}%`;
+      track.appendChild(fill);
+      const monthLabel = document.createElement('span');
+      monthLabel.className = 'tc-month-label';
+      monthLabel.textContent = label;
+      button.append(count, track, monthLabel);
+      els.monthChart.appendChild(button);
+    });
+  }
+
+  function renderFloatChart(filtered) {
+    const counts = floatBands.map(band => ({ ...band, count: filtered.filter(row => band.matches(row.float)).length }));
+    const total = counts.reduce((sum, band) => sum + band.count, 0);
+    let cursor = 0;
+    const colors = { gold: 'var(--tc-gold)', blue: 'var(--tc-blue)', soft: 'rgba(88, 181, 239, .38)' };
+    const stops = counts.map(band => {
+      const start = total ? (cursor / total) * 100 : 0;
+      cursor += band.count;
+      const end = total ? (cursor / total) * 100 : 100;
+      return `${colors[band.tone]} ${start}% ${end}%`;
+    });
+    els.floatDonut.style.background = total ? `conic-gradient(${stops.join(', ')})` : 'var(--tc-soft)';
+    els.floatDonut.setAttribute('aria-label', `Float health distribution across ${numberFormat.format(total)} work packages`);
+    els.floatLegend.replaceChildren();
+    counts.forEach(band => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tc-float-filter';
+      button.setAttribute('aria-label', `Filter by ${band.label}: ${band.count} activities`);
+      const dot = document.createElement('span');
+      dot.className = 'tc-float-dot';
+      dot.style.background = colors[band.tone];
+      const label = document.createElement('span');
+      label.textContent = band.label;
+      const count = document.createElement('strong');
+      count.textContent = numberFormat.format(band.count);
+      button.append(dot, label, count);
+      button.addEventListener('click', () => {
+        els.float.value = els.float.value === band.key ? 'all' : band.key;
+        render();
+      });
+      els.floatLegend.appendChild(button);
+    });
+  }
+
+  function renderTable(filtered) {
+    els.table.replaceChildren();
+    const ordered = [...filtered].sort((a, b) => (dateTime(a.start) || 0) - (dateTime(b.start) || 0) || a.asset.localeCompare(b.asset));
+    ordered.forEach(row => {
+      const tableRow = document.createElement('tr');
+      const values = [row.asset, row.group, systems.find(system => system.key === row.system)?.label || row.system, `${numberFormat.format(row.duration)} days`, row.start, row.finish, row.lateFinish, numberFormat.format(row.cost)];
+      values.forEach(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        tableRow.appendChild(cell);
+      });
+      const floatCell = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = 'tc-float-badge';
+      const band = floatBands.find(item => item.matches(row.float));
+      badge.dataset.band = band ? band.key : '';
+      badge.textContent = `${numberFormat.format(row.float)}d`;
+      floatCell.appendChild(badge);
+      tableRow.appendChild(floatCell);
+      els.table.appendChild(tableRow);
+    });
   }
 
   function render() {
-    const base = baseRows();
-    const filtered = base.filter((row) => state.trade === 'All' || row.trade === state.trade);
-    root.querySelectorAll('[data-region]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.region === state.region)));
-    renderMetrics(filtered);
-    const monthTotals = scheduleMonthKeys.map((key) => ({
-      key,
-      count: filtered.filter((row) => monthKey(row.finish) === key).length
-    }));
-    const maxMonth = Math.max(1, ...monthTotals.map((month) => month.count));
-    const floatBands = [
-      { key: 'critical', label: 'Critical · 0–5d', matches: (days) => days <= 5 },
-      { key: 'watch', label: 'Watch · 6–30d', matches: (days) => days > 5 && days <= 30 },
-      { key: 'buffer', label: 'Buffer · over 30d', matches: (days) => days > 30 }
-    ].map((band) => ({
-      ...band,
-      count: filtered.filter((row) => band.matches(Number(row.float))).length
-    }));
-    const maxFloat = Math.max(1, ...floatBands.map((band) => band.count));
-    chartMount.innerHTML = `
-      <div class="charts" aria-label="Testing and commissioning schedule charts">
-        <article class="chart-card">
-          <div class="chart-heading"><p class="section-kicker">Finish profile</p><h2>Planned activity finishes by month</h2><p>Activity count by baseline finish month · updates with the selected scope.</p></div>
-          <div class="month-chart" role="img" aria-label="Commissioning activity count by baseline finish month">${monthTotals.map((month) => `<div class="month-row"><span class="month-label">${monthNames[Number(month.key.slice(5)) - 1]} ${month.key.slice(2, 4)}</span><span class="bar-track"><span class="bar-fill" style="width:${month.count ? (month.count / maxMonth) * 100 : 0}%"></span></span><span class="month-count">${month.count}</span></div>`).join('')}</div>
-          <div class="chart-legend"><span class="legend-item"><i class="legend-swatch"></i>Testing &amp; commissioning</span></div>
-        </article>
-        <article class="chart-card">
-          <div class="chart-heading"><p class="section-kicker">Schedule exposure</p><h2>Float distribution</h2><p>Activities grouped by source total float; this is schedule buffer, not system status.</p></div>
-          <div class="float-chart" role="img" aria-label="Commissioning activities by source total float band">${floatBands.map((band) => `<div class="float-row"><span class="float-name">${band.label}</span><span class="bar-track"><span class="float-fill ${band.key}" style="display:block;width:${band.count ? Math.max(2, (band.count / maxFloat) * 100) : 0}%"></span></span><strong class="float-value">${band.count}</strong></div>`).join('')}</div>
-          <p class="chart-footnote">${filtered.length} activities in view · assets with ≤5d float are highlighted above.</p>
-        </article>
-      </div>
-    `;
-    renderTimeline(base);
-    renderTradeFilters(base);
-    renderAssetFocus();
-    renderRegister(filtered);
+    const filtered = selectedRows();
+    summarize(filtered);
+    renderSystemChart(filtered);
+    renderMonthChart(filtered);
+    renderFloatChart(filtered);
+    renderAssetChart(filtered);
+    renderTable(filtered);
   }
 
-  assetSelect.addEventListener('change', () => { state.asset = assetSelect.value; state.page = 0; render(); });
-  searchInput.addEventListener('input', () => { state.query = searchInput.value; state.page = 0; render(); });
-  root.querySelector('#tc-reset').addEventListener('click', () => {
-    state.region = 'All'; state.asset = 'All'; state.trade = 'All'; state.query = ''; state.sort = 'start'; state.direction = 1; state.page = 0;
-    searchInput.value = '';
-    syncAssetOptions(); renderZones(); render();
-  });
-  root.querySelector('#tc-export').addEventListener('click', () => {
-    const headers = ['Asset', 'Zone', 'System', 'Duration (days)', 'Baseline start', 'Baseline finish', 'Late start', 'Late finish', 'Total float (days)', 'Budgeted cost (AED)'];
-    const csvCell = (value) => `"${String(value).replaceAll('"', '""')}"`;
-    const csvRows = [headers, ...sortRows(visibleRows()).map((row) => [row.asset, row.region, row.trade, row.duration, row.start, row.finish, row.lateStart, row.lateFinish, row.float, row.cost])];
-    const blob = new Blob(['\ufeff', csvRows.map((row) => row.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'keturah-rev09-testing-commissioning.csv';
-    link.click();
-    URL.revokeObjectURL(link.href);
-  });
-  root.querySelectorAll('[data-sort]').forEach((button) => button.addEventListener('click', () => {
-    if (state.sort === button.dataset.sort) state.direction *= -1;
-    else { state.sort = button.dataset.sort; state.direction = 1; }
-    state.page = 0;
-    render();
-  }));
-  previousButton.addEventListener('click', () => { state.page = Math.max(0, state.page - 1); renderRegister(visibleRows()); });
-  nextButton.addEventListener('click', () => { state.page += 1; renderRegister(visibleRows()); });
+  function renderAssetOptions() {
+    const current = els.asset.value;
+    const selectedGroup = els.group.value;
+    els.asset.replaceChildren(new Option('All assets', 'all'));
+    assets.filter(asset => selectedGroup === 'all' || asset.region === selectedGroup)
+      .forEach(asset => option(els.asset, asset.name, asset.name));
+    els.asset.value = [...els.asset.options].some(item => item.value === current) ? current : 'all';
+  }
 
-  syncAssetOptions();
-  renderZones();
+  function exportCSV() {
+    const filtered = selectedRows();
+    const header = ['Asset', 'Asset Group', 'Testing System', 'Original Duration (days)', 'BL Start', 'BL Finish', 'Late Start', 'Late Finish', 'Budget (AED)', 'Total Float (days)'];
+    const lines = [header, ...filtered.map(row => [row.asset, row.group, `${row.system} Systems`, row.duration, row.start, row.finish, row.lateStart, row.lateFinish, row.cost, row.float])];
+    const csv = lines.map(line => line.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'keturah-testing-commissioning-rev09.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetFilters() {
+    els.search.value = '';
+    els.group.value = 'all';
+    els.asset.value = 'all';
+    els.system.value = 'all';
+    els.dateMode.value = 'baseline';
+    els.float.value = 'all';
+    const bounds = currentDateBounds('baseline');
+    els.dateFrom.value = bounds.start;
+    els.dateTo.value = bounds.finish;
+    renderAssetOptions();
+    render();
+  }
+
+  if (!rows.length) {
+    els.resultCount.textContent = 'No schedule data is available.';
+    return;
+  }
+
+  initializeFilters();
+  [els.search, els.group, els.asset, els.system, els.dateMode, els.dateFrom, els.dateTo, els.float]
+    .forEach(control => {
+      control.addEventListener('input', () => {
+        if (control === els.group) renderAssetOptions();
+        render();
+      });
+      control.addEventListener('change', () => {
+        if (control === els.group) renderAssetOptions();
+        render();
+      });
+    });
+  els.dateMode.addEventListener('change', () => {
+    const bounds = currentDateBounds(els.dateMode.value);
+    els.dateFrom.value = bounds.start;
+    els.dateTo.value = bounds.finish;
+    render();
+  });
+  els.reset.addEventListener('click', resetFilters);
+  els.export.addEventListener('click', exportCSV);
   render();
 })();
