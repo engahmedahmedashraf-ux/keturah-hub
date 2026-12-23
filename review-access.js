@@ -5,7 +5,8 @@
   const PASSCODE_DIGESTS = Object.freeze({
     planning: "c14889d5d0b31e196be003f1d49f4421f3b52c1b54dfc2ea4ab6e9d9eb9b5f00",
     contracts: "3e1965fb2ef2e7a6110b80da3116a0bef886fbdd2c8d5e303f2008fb64cd799f",
-    quality: "fcbbc4b6788fea8badb83375d57af001f104a373d0046b9caf33c4a5fc9a162b"
+    quality: "fcbbc4b6788fea8badb83375d57af001f104a373d0046b9caf33c4a5fc9a162b",
+    "project-management": "3b99e414cf5d2f77943a95d4182f8144c4f8f4bb0ebc151d065c83c064ab91e0"
   });
   const gate = document.getElementById("reviewAccessGate");
   const form = document.getElementById("reviewAccessForm");

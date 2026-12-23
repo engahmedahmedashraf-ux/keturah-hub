@@ -191,8 +191,12 @@
     }
 
     .nav-btn:hover { background: rgba(30, 41, 59, 0.55); color: var(--text-primary); }
+    .nav-btn:disabled,
+    .nav-btn.is-locked { opacity: 0.42; cursor: not-allowed; }
+    .nav-btn:disabled:hover { background: transparent; color: var(--text-secondary); }
     .nav-btn.active { background: var(--accent-sky-soft); border-color: var(--accent-sky-border); color: #e0f2fe; }
     .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-lock-icon { flex: 0 0 auto; }
     .nav-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent-sky); flex-shrink: 0; }
 
     .sidebar-footer { padding: 12px; border-top: 1px solid var(--border-subtle); }
@@ -2038,6 +2042,7 @@
           <option value="planning">Planning</option>
           <option value="contracts">Contracts</option>
           <option value="quality">Quality</option>
+          <option value="project-management">Project Management</option>
         </select>
         <label for="reviewAccessCode">Passcode</label>
         <input id="reviewAccessCode" name="passcode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="reviewAccessStatus" />
@@ -2511,7 +2516,8 @@
       const DEPARTMENT_ACCESS = Object.freeze({
         planning: Object.freeze({ label: 'Planning', allowedViews: ['baseline', 'updates'], defaultView: 'baseline' }),
         contracts: Object.freeze({ label: 'Contracts', allowedViews: ['letters'], defaultView: 'letters' }),
-        quality: Object.freeze({ label: 'Quality', allowedViews: ['progress'], defaultView: 'progress' })
+        quality: Object.freeze({ label: 'Quality', allowedViews: ['progress'], defaultView: 'progress' }),
+        'project-management': Object.freeze({ label: 'Project Management', allowedViews: ['baseline', 'updates', 'progress', 'letters'], defaultView: 'baseline' })
       });
       let activeDepartment = null;
 
@@ -2775,7 +2781,28 @@
           const navKey = btn.getAttribute('data-nav');
           const isAllowed = Boolean(access?.allowedViews.includes(navKey));
           const isActive = isAllowed && navKey === state.activeView;
-          btn.hidden = !isAllowed;
+          btn.hidden = false;
+          btn.disabled = !isAllowed;
+          btn.setAttribute('aria-disabled', String(!isAllowed));
+          btn.classList.toggle('is-locked', !isAllowed);
+          if (!isAllowed && !btn.querySelector('.nav-lock-icon')) {
+            const lockIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            lockIcon.setAttribute('class', 'nav-lock-icon');
+            lockIcon.setAttribute('width', '14');
+            lockIcon.setAttribute('height', '14');
+            lockIcon.setAttribute('viewBox', '0 0 24 24');
+            lockIcon.setAttribute('fill', 'none');
+            lockIcon.setAttribute('stroke', 'currentColor');
+            lockIcon.setAttribute('stroke-width', '2');
+            lockIcon.setAttribute('stroke-linecap', 'round');
+            lockIcon.setAttribute('stroke-linejoin', 'round');
+            lockIcon.setAttribute('aria-hidden', 'true');
+            lockIcon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>';
+            btn.appendChild(lockIcon);
+          } else if (isAllowed) {
+            btn.querySelector('.nav-lock-icon')?.remove();
+          }
+          btn.title = isAllowed ? '' : `Locked for ${access?.label || 'signed-out users'}`;
           btn.classList.toggle('active', isActive);
           const existingDot = btn.querySelector('.nav-dot');
           if (isActive && !existingDot) {
@@ -5708,7 +5735,7 @@ window.initMaterialTab = function() {
       }
 
       function renderBaselineSubtabContent(sub) {
-        if (activeDepartment !== 'planning' || !BASELINE_SUBTABS.includes(sub)) return '';
+        if (!isAllowedView('baseline') || !BASELINE_SUBTABS.includes(sub)) return '';
         if (sub === NARRATIVE_TAB_LABEL) return renderNarrativeReportSubTab();
         if (sub === 'Resource Loading') return renderResourceLoadingContainer();
         if (sub === 'Summary Program') return renderSummaryProgramSubTab();
@@ -5728,7 +5755,7 @@ window.initMaterialTab = function() {
       }
 
       function activateBaselineSubtab(sub, refresh = false) {
-        if (activeDepartment !== 'planning' || state.activeView !== 'baseline' || !BASELINE_SUBTABS.includes(sub)) return;
+        if (!isAllowedView('baseline') || state.activeView !== 'baseline' || !BASELINE_SUBTABS.includes(sub)) return;
         const root = activeViewHost?.querySelector('#baselineViewRoot');
         const body = root?.querySelector('#baselineSubtabBody');
         if (!root || !body) return;
@@ -5761,7 +5788,7 @@ window.initMaterialTab = function() {
       }
 
       function renderApprovedBaselineView() {
-        if (activeDepartment !== 'planning' || state.activeView !== 'baseline') return;
+        if (!isAllowedView('baseline') || state.activeView !== 'baseline') return;
         const hasShell = Boolean(activeViewHost?.querySelector('#baselineViewRoot'));
         if (!hasShell) {
           activeViewHost.innerHTML = `
