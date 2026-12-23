@@ -5185,6 +5185,7 @@
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction for Try and Error">Construction for Try and Error</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Testing and Commissioning">Testing and Commissioning</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Authorities">Authorities</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Snagging &amp; Handover">Snagging &amp; Handover</button>
         </div>
       </div>
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
@@ -5329,7 +5330,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning', 'Authorities'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning', 'Authorities', 'Snagging & Handover'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5361,7 +5362,7 @@
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
           }
-          if (phaseName === 'Construction for Try and Error' || phaseName === 'Testing and Commissioning') activateFrame(phaseOverviewPanel);
+          if (phaseName === 'Construction for Try and Error' || phaseName === 'Testing and Commissioning' || phaseName === 'Snagging & Handover') activateFrame(phaseOverviewPanel);
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5536,6 +5537,18 @@ window.initMaterialTab = function() {
               loading="lazy"
               sandbox="allow-scripts allow-downloads"
               style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#080d17;"
+            ></iframe>
+          `;
+        }
+        if (phaseName === 'Snagging & Handover') {
+          return `
+            <iframe
+              class="snagging-handover-frame"
+              data-src="./snagging-handover.html"
+              title="Keturah Resort Snagging and Handover Schedule Dashboard"
+              loading="lazy"
+              sandbox="allow-scripts allow-downloads"
+              style="display:block;width:100%;height:calc(100vh - 250px);min-height:900px;border:0;border-radius:10px;background:#080d17;"
             ></iframe>
           `;
         }
