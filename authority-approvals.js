@@ -130,6 +130,40 @@
     sourceNote.innerHTML = `<strong>Source reconciliation:</strong> PDF program summary ${formatAED(data.programSummary.budgetAED)} · sum of ${data.assets.length} asset authority summaries ${formatAED(data.assetAuthorityBudgetAED)} · variance ${formatAED(Math.abs(data.sourceVarianceAED))}. Both source figures are retained without adjustment.`;
 
     const availableAssets = () => data.assets.filter((asset) => state.group === 'ALL' || asset.group === state.group);
+    const chartColors = ['#38bdf8', '#eab308', '#10b981', '#a855f7', '#f43f5e', '#06b6d4', '#f59e0b', '#8b5cf6'];
+    const authorityKeys = [...new Set(data.assets.flatMap((asset) => asset.approvals.map((item) => item.authority)))];
+
+    const renderCharts = (assets, selectedAsset, chartMount) => {
+      const authorityBudgets = authorityKeys.map((authority) => ({
+        label: authorityNames[authority] || authority,
+        value: assets.reduce((sum, asset) => sum + asset.approvals.filter((item) => item.authority === authority).reduce((assetSum, item) => assetSum + Number(item.budgetAED || 0), 0), 0),
+        color: chartColors[authorityKeys.indexOf(authority) % chartColors.length]
+      }));
+      const assetGroups = ['Villas', 'Plot 14', 'Plot 16'];
+      const groupBudgets = assetGroups.map((group, index) => ({
+        label: group,
+        value: assets.filter((asset) => asset.group === group).reduce((sum, asset) => sum + Number(asset.authoritySummary.budgetAED || 0), 0),
+        color: chartColors[index]
+      }));
+      const authorityShares = selectedAsset
+        ? selectedAsset.approvals.map((item, index) => ({
+          label: authorityNames[item.authority] || item.authority,
+          value: Number(item.budgetAED || 0),
+          color: chartColors[index % chartColors.length]
+        }))
+        : groupBudgets;
+      window.renderScheduleCharts(chartMount, {
+        ariaLabel: 'Authority approvals budget charts',
+        barTitle: 'Budget by Authority (AED)',
+        barDescription: 'Sum of original approval-line budgets for the current asset scope.',
+        barSeries: authorityBudgets,
+        donutTitle: selectedAsset ? 'Cost Share by Authority' : 'Budget Share by Asset Group',
+        donutDescription: selectedAsset
+          ? 'Approval-line budgets for this asset; source figures are shown without adjustment.'
+          : 'Asset-summary budgets by group; source summary values are shown without adjustment.',
+        donutSeries: authorityShares
+      });
+    };
 
     const updateAssetOptions = () => {
       const assets = availableAssets();
@@ -162,6 +196,7 @@
           { label: 'Asset summary budget', value: formatAED(budgetTotal), meta: 'Sum of asset-level approval rows', tone: 'is-emerald' },
           { label: 'Tightest asset float', value: `${tightestFloat} d`, meta: latestLateFinish ? `Latest late finish · ${formatDate(latestLateFinish)}` : 'No assets match these filters', tone: 'is-rose' },
         ])}
+        <div id="authorityChartMount"></div>
         <section class="authority-panel" aria-labelledby="authority-assets-heading">
           <div class="authority-panel-heading"><div><h3 id="authority-assets-heading">Asset approval register</h3><p>Choose an asset to open its full authority schedule.</p></div><span class="authority-result-count">${assets.length} assets</span></div>
           <div class="authority-table-wrap"><table class="authority-table"><caption class="sr-only">Authority approval summary by asset</caption><thead><tr><th scope="col">Asset</th><th scope="col">Authorities</th><th scope="col">PDF budget</th><th scope="col">BL finish</th><th scope="col">Late finish</th><th scope="col">Total float</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${assets.length ? assetRows(assets) : tableEmpty('No assets match these filters.', 7)}</tbody></table></div>
@@ -183,6 +218,7 @@
           { label: 'Baseline finish', value: formatDate(summary.baselineFinish), meta: `Baseline start · ${formatDate(summary.baselineStart)}`, tone: 'is-emerald' },
           { label: 'Total float', value: `${summary.totalFloatDays} d`, meta: `Late finish · ${formatDate(summary.lateFinish)}`, tone: 'is-rose' },
         ])}
+        <div id="authorityChartMount"></div>
         <section class="authority-panel" aria-labelledby="authority-activities-heading">
           <div class="authority-panel-heading"><div><h3 id="authority-activities-heading">Authority schedule</h3><p>Original duration, baseline dates, late dates, budgeted cost and total float.</p></div><span class="authority-result-count">${approvals.length} rows</span></div>
           <div class="authority-table-wrap"><table class="authority-table authority-detail-table"><caption class="sr-only">Authority schedule for ${escapeHtml(asset.asset)}</caption><thead><tr><th scope="col">Authority</th><th scope="col">Duration</th><th scope="col">BL start</th><th scope="col">BL finish</th><th scope="col">Late start</th><th scope="col">Late finish</th><th scope="col">Budgeted cost</th><th scope="col">Total float</th></tr></thead><tbody>${contentRows}</tbody></table></div>
@@ -197,6 +233,7 @@
       const selected = state.assetId === 'ALL' ? null : assetById.get(state.assetId);
       if (selected) renderAssetDetail(selected);
       else renderAllAssets(assets);
+      renderCharts(assets, selected, content.querySelector('#authorityChartMount'));
     };
 
     groupFilter.addEventListener('change', () => {

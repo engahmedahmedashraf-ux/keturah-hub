@@ -29,6 +29,7 @@
     </header>
 
     <section class="tc-metrics" id="tc-metrics" aria-label="Testing and commissioning summary"></section>
+    <div id="tc-chart-mount"></div>
 
     <section class="tc-panel" aria-labelledby="tc-timeline-title">
       <div class="tc-section-head">
@@ -90,6 +91,7 @@
   const searchInput = root.querySelector('#tc-search');
   const tradeFilters = root.querySelector('#tc-trade-filters');
   const metrics = root.querySelector('#tc-metrics');
+  const chartMount = root.querySelector('#tc-chart-mount');
   const timeline = root.querySelector('#tc-timeline');
   const tableBody = root.querySelector('#tc-rows');
   const emptyState = root.querySelector('#tc-empty');
@@ -248,6 +250,25 @@
     const filtered = base.filter((row) => state.trade === 'All' || row.trade === state.trade);
     root.querySelectorAll('[data-region]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.region === state.region)));
     renderMetrics(filtered);
+    const chartColors = ['#f0a61b', '#63b7cf', '#8860ed', '#bd45db', '#68b485'];
+    const workfrontColors = ['#f0a61b', '#bd45db', '#68b485'];
+    window.renderScheduleCharts(chartMount, {
+      ariaLabel: 'Testing and commissioning budget charts',
+      barTitle: 'Budget by System (AED)',
+      barDescription: 'Exact system-line budgets from the current filtered scope.',
+      barSeries: trades.map((trade, index) => ({
+        label: trade,
+        value: filtered.filter((row) => row.trade === trade).reduce((total, row) => total + Number(row.cost), 0),
+        color: chartColors[index]
+      })),
+      donutTitle: 'Cost Share by Workfront',
+      donutDescription: 'System-line budgets grouped by project workfront.',
+      donutSeries: ['Mansions', 'Plot 14', 'Plot 16'].map((region, index) => ({
+        label: region,
+        value: filtered.filter((row) => row.region === region).reduce((total, row) => total + Number(row.cost), 0),
+        color: workfrontColors[index]
+      }))
+    });
     renderTimeline(base);
     renderTradeFilters(base);
     renderAssetFocus();
