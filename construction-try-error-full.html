@@ -168,6 +168,7 @@
     </div>
     <div class="nav-group-label">Views</div>
     <div class="nav-item active" data-view="summary">Executive Summary</div>
+    <div class="nav-item" data-view="mansions">Mansions Deep Dive (M02–M13)</div>
     <div class="nav-item" data-view="plot14">Plot 14 Deep Dive (6 Bldgs)</div>
     <div class="nav-item" data-view="plot16">Plot 16 Deep Dive (B01–B02)</div>
     <div class="nav-item" data-view="activities">WBS & Activity Ledger</div>
@@ -305,6 +306,31 @@
 
     
     
+    <section class="table-card" id="mansions-card" style="display:none;">
+      <div class="table-header">
+        <h3 style="margin:0;">Mansions Executive Breakdown — 12 Villas (M02–M13)</h3>
+        <span class="note" id="mansions-source-note">Source: WBS &amp; Activity Ledger</span>
+      </div>
+      <div class="kpis" style="margin-bottom:14px;">
+        <div class="kpi"><div class="label">Mansion Assets</div><div class="val" id="mansions-assets-count">—</div><div class="sub" id="mansions-type-mix">—</div></div>
+        <div class="kpi"><div class="label">Villa Rollup Total</div><div class="val" id="mansions-total-cost">—</div><div class="sub" id="mansions-total-note">—</div></div>
+        <div class="kpi"><div class="label">Average Total Float</div><div class="val" id="mansions-average-float">—</div><div class="sub">Based on the 12 mansion asset rollups</div></div>
+        <div class="kpi"><div class="label">WBS &amp; Activity Entries</div><div class="val" id="mansions-items-count">—</div><div class="sub">Rows sourced from the mansion ledger</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Villa</th><th>Type</th><th>WBS Lvl</th><th>Activity ID</th><th>WBS / Activity Name</th>
+              <th class="num">Dur</th><th>BL Start</th><th>BL Finish</th><th>Late Start</th><th>Late Finish</th><th class="num">Float</th><th class="num">Budgeted Cost (AED)</th>
+            </tr>
+          </thead>
+          <tbody id="mansions-deep-dive-tbody"></tbody>
+        </table>
+      </div>
+      <div class="note">WBS rows are parent rollups in P6; do not sum parent and child WBS rows together.</div>
+    </section>
+
     <section class="table-card" id="plot14-card" style="display:none;">
       <div class="table-header">
         <h3 style="margin:0;">Plot 14 Executive Breakdown — 6 Buildings (G01, C02, G02, C03, F, C04) &amp; Common Areas</h3>
@@ -620,6 +646,99 @@ function render() {
   });
 }
 
+function renderMansionsDeepDive() {
+  const mansionAssets = DATA.villas.filter(asset => asset.cluster === 'Mansions');
+  const mansionItems = mansionAssets.flatMap(asset =>
+    (asset.items || []).filter(item => !/^(?:keturah resort program|construction)$/i.test(String(item.id || '').trim()))
+  );
+  const totalCost = mansionAssets.reduce((total, asset) => total + Number(asset.cost || 0), 0);
+  const averageFloat = mansionAssets.length
+    ? Math.round(mansionAssets.reduce((total, asset) => total + Number(asset.float || 0), 0) / mansionAssets.length)
+    : 0;
+  const assetTypes = ['Earth', 'Water', 'Sky']
+    .map(type => `${mansionAssets.filter(asset => asset.asset_type === type).length} ${type}`)
+    .join(' · ');
+  const totalDifference = totalCost - Number(DATA.program_total_cost || 0);
+  const totalNote = totalDifference === 0
+    ? 'Matches the program header total'
+    : `${totalDifference > 0 ? '+' : '−'}${fmtAED(Math.abs(totalDifference))} vs program header`;
+
+  document.getElementById('mansions-assets-count').textContent = `${mansionAssets.length} villas`;
+  document.getElementById('mansions-type-mix').textContent = assetTypes;
+  document.getElementById('mansions-total-cost').textContent = fmtAED(totalCost);
+  document.getElementById('mansions-total-note').textContent = totalNote;
+  document.getElementById('mansions-average-float').textContent = `${averageFloat}d`;
+  document.getElementById('mansions-items-count').textContent = mansionItems.length.toLocaleString('en-US');
+  document.getElementById('mansions-source-note').textContent = `Source: WBS & Activity Ledger · ${mansionAssets.length} asset rollups + ${mansionItems.length} WBS/activity entries`;
+
+  const tbody = document.getElementById('mansions-deep-dive-tbody');
+  tbody.innerHTML = '';
+  const majorKeys = [
+    { key: 'concrete', match: /concrete structure/i },
+    { key: 'finishing', match: /internal finishing/i },
+    { key: 'mep', match: /mep works/i },
+    { key: 'external', match: /external works/i },
+    { key: 'facade', match: /external facade/i },
+    { key: 'lift', match: /lift works/i },
+  ];
+  const subKeys = [
+    /substructure works/i, /superstructure works/i, /mep shaft/i, /pre -- testing/i,
+    /linen chute/i, /exterior lounge/i, /swimming pool/i, /landscape works/i,
+    /signage works/i, /aluminium/i, /aluminuim/i, /facade lighting/i,
+    /external finishes/i, /balcony area/i, /balconey area/i,
+  ];
+
+  mansionAssets.forEach(asset => {
+    const rollupRow = document.createElement('tr');
+    rollupRow.className = 'disc-program wbs-major';
+    rollupRow.innerHTML = `
+      <td><strong>${asset.code}</strong></td>
+      <td>${asset.asset_type}</td>
+      <td>ASSET</td>
+      <td>—</td>
+      <td><strong>${asset.villa} — Asset Rollup</strong></td>
+      <td class="num">${asset.dur}</td>
+      <td>${asset.bl_s}</td><td>${asset.bl_f}</td>
+      <td>${asset.ls || '—'}</td><td>${asset.lf || '—'}</td>
+      <td class="num">${asset.float ?? '-'}</td>
+      <td class="num"><strong>${fmtAED(asset.cost)}</strong></td>
+    `;
+    tbody.appendChild(rollupRow);
+
+    let currentDiscipline = 'program';
+    (asset.items || []).forEach(item => {
+      if (/^(?:keturah resort program|construction)$/i.test(String(item.id || '').trim())) return;
+
+      const label = formatScheduleLabel(item) || '—';
+      const major = majorKeys.find(entry => entry.match.test(label));
+      let tier = 'leaf';
+      if (major && item.wbs_level !== 2) {
+        currentDiscipline = major.key;
+        tier = 'major';
+      } else if (item.wbs_level === 2 || subKeys.some(pattern => pattern.test(label))) {
+        tier = 'sub';
+      }
+
+      const row = document.createElement('tr');
+      row.className = `disc-${currentDiscipline} wbs-${tier}`;
+      const activityId = tier === 'leaf' && isActivityCode(item.id) ? item.id : '—';
+      row.innerHTML = `
+        <td>${asset.code}</td>
+        <td>${asset.asset_type}</td>
+        <td>${tier === 'major' ? 'WBS-1' : tier === 'sub' ? 'WBS-2' : 'ACT'}</td>
+        <td>${activityId}</td>
+        <td>${label}</td>
+        <td class="num">${item.dur ?? '-'}</td>
+        <td>${item.bl_s || '—'}</td><td>${item.bl_f || '—'}</td>
+        <td>${item.ls || '—'}</td><td>${item.lf || '—'}</td>
+        <td class="num">${item.float ?? '-'}</td>
+        <td class="num">${fmtAED(item.cost)}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  });
+}
+
 ['f-villa', 'f-type', 'f-wbs1', 'f-wbs2', 'f-wbs3', 'f-float', 'f-search'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
@@ -646,6 +765,7 @@ document.querySelectorAll('.nav-item').forEach(el => {
     const view = el.dataset.view;
     document.getElementById('summary-charts').style.display = view === 'summary' ? 'grid' : 'none';
     document.getElementById('summary-table-card').style.display = view === 'summary' ? 'block' : 'none';
+    document.getElementById('mansions-card').style.display = view === 'mansions' ? 'block' : 'none';
     document.getElementById('plot14-card').style.display = view === 'plot14' ? 'block' : 'none';
     document.getElementById('plot16-card').style.display = view === 'plot16' ? 'block' : 'none';
     document.getElementById('activities-table-card').style.display = view === 'activities' ? 'block' : 'none';
@@ -659,6 +779,7 @@ document.querySelectorAll('#disc-legend .legend-chip').forEach(chip => {
   });
 });
 render();
+renderMansionsDeepDive();
 </script>
 </body>
 </html>
