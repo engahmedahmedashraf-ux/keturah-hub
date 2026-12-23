@@ -5273,7 +5273,7 @@
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
           }
-          if (phaseName === 'Construction for Try and Error') activateFrame(phaseOverviewPanel);
+          if (phaseName === 'Construction for Try and Error' || phaseName === 'Authorities & Handover') activateFrame(phaseOverviewPanel);
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5414,6 +5414,18 @@ window.initMaterialTab = function() {
               loading="lazy"
               sandbox="allow-scripts allow-downloads"
               style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#070b12;"
+            ></iframe>
+          `;
+        }
+        if (phaseName === 'Authorities & Handover') {
+          return `
+            <iframe
+              class="authority-handover-frame"
+              data-src="./authority-handover-dashboard.html"
+              title="Keturah Resort Authorities, Handover and Testing & Commissioning Dashboard"
+              loading="lazy"
+              sandbox="allow-scripts allow-downloads"
+              style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#080d17;"
             ></iframe>
           `;
         }

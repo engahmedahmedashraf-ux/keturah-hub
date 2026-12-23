@@ -101,6 +101,7 @@
       .detail-value { text-align: left; }
     }
   </style>
+  <link rel="stylesheet" href="./testing-commissioning.css">
 </head>
 <body>
   <main class="report">
@@ -120,13 +121,17 @@
       <article class="metric"><div class="metric-label">Project total float</div><div class="metric-value">0 days</div><div class="metric-note">Project-level roll-up</div></article>
     </section>
 
+    <section aria-label="Testing and commissioning schedule">
+      <div id="tc-dashboard-root" class="tc-dashboard"></div>
+    </section>
+
     <section class="panel" aria-labelledby="sequence-title">
       <div class="section-head">
         <div><div class="section-kicker">Schedule logic</div><h2 id="sequence-title">From commissioning to final handover</h2></div>
-        <div class="section-note">Villa 02 Earth · baseline activity window</div>
+        <div class="section-note">Villa 02 Earth · baseline activity window from Rev-09</div>
       </div>
       <div class="flow">
-        <article class="flow-step"><div class="date-label">Systems</div><div class="step-title">Testing &amp; commissioning</div><p class="step-copy">Electrical, mechanical, fire-fighting, plumbing and conveying systems.</p><span class="step-date">25 Oct 2027 — 05 Apr 2028</span></article>
+        <article class="flow-step"><div class="date-label">Systems</div><div class="step-title">Testing &amp; commissioning</div><p class="step-copy">Electrical, mechanical, fire-fighting, plumbing and conveying systems.</p><span class="step-date">10 Nov 2027 — 14 Feb 2028</span></article>
         <article class="flow-step"><div class="date-label">Clearances</div><div class="step-title">Authority approvals</div><p class="step-copy">DEWA, DCD, SIRA, Roads, Etisalat / DU, Sewerage and DDA approvals.</p><span class="step-date">11 Feb — 25 Apr 2028</span></article>
         <article class="flow-step"><div class="date-label">Closeout</div><div class="step-title">Closeout documentation</div><p class="step-copy">Closeout records and authority documentation are tracked as a dedicated activity.</p><span class="step-date">10 Feb — 26 May 2028</span></article>
         <article class="flow-step"><div class="date-label">Transfer</div><div class="step-title">Handover works</div><p class="step-copy">Handover works progress into the programme-wide final completion date.</p><span class="step-date">15 May — 16 Oct 2028</span></article>
@@ -174,6 +179,8 @@
     <p class="source-note">Source: Authority-lASFd.pdf · Keturah Resort Programme Rev-09 · schedule data dated 26 Nov 2026.</p>
   </main>
 
+  <script src="./testing-commissioning-data.js" defer></script>
+  <script src="./testing-commissioning.js" defer></script>
   <script>
     const activities = [
       { name: 'DEWA — Electricity', type: 'authority', duration: 50, start: '11 Feb 2028', finish: '25 Apr 2028', lateFinish: '01 Feb 2029', float: 196, cost: 'AED 22,395' },
