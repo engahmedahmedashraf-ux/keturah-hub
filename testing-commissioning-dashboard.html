@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Testing &amp; Commissioning — Keturah Resort</title>
+    <link rel="stylesheet" href="./testing-commissioning.css" />
+    <script defer src="./testing-commissioning-data.js"></script>
+    <script defer src="./testing-commissioning.js"></script>
+  </head>
+  <body>
+    <main class="tc-dashboard" aria-labelledby="tc-title">
+      <header class="tc-hero">
+        <div class="tc-hero-copy">
+          <p class="tc-eyebrow">KETURAH RESORT <span aria-hidden="true">·</span> DUBAI <span aria-hidden="true">·</span> REV-09</p>
+          <h1 id="tc-title">Testing &amp; Commissioning</h1>
+          <p class="tc-lede">A schedule-led view of closeout scope, planned dates, budget and total float across the project assets.</p>
+        </div>
+        <div class="tc-source-tag">
+          <span>PROGRAMME DATA DATE</span>
+          <strong id="tc-data-date">26 Nov 2026</strong>
+          <small>Updated Programme · Rev-09</small>
+        </div>
+      </header>
+
+      <section class="tc-source-note" aria-label="Schedule data note">
+        <span class="tc-note-mark" aria-hidden="true">i</span>
+        <p><strong>Schedule basis:</strong> these records represent planned system activities from the supplied programme. Executed test sheets, pass/fail results and actual progress were not included in the source PDF. System-row budgets sum to AED 17,800,824; the PDF asset roll-up is AED 17,800,825 (AED 1 net rounding variance).</p>
+      </section>
+
+      <section class="tc-filter-panel" aria-label="Schedule filters">
+        <div class="tc-filter-grid">
+          <div class="tc-field tc-search-field">
+            <label for="tc-search">Search scope</label>
+            <input id="tc-search" type="search" placeholder="Asset or system name" autocomplete="off" />
+          </div>
+          <div class="tc-field">
+            <label for="tc-group">Asset group</label>
+            <select id="tc-group"><option value="all">All groups</option></select>
+          </div>
+          <div class="tc-field">
+            <label for="tc-asset">Asset</label>
+            <select id="tc-asset"><option value="all">All assets</option></select>
+          </div>
+          <div class="tc-field">
+            <label for="tc-system">Testing system</label>
+            <select id="tc-system"><option value="all">All systems</option></select>
+          </div>
+          <div class="tc-field">
+            <label for="tc-date-mode">Date basis</label>
+            <select id="tc-date-mode">
+              <option value="baseline">Baseline dates</option>
+              <option value="late">Late dates</option>
+            </select>
+          </div>
+          <div class="tc-field">
+            <label for="tc-date-from">From</label>
+            <input id="tc-date-from" type="date" />
+          </div>
+          <div class="tc-field">
+            <label for="tc-date-to">To</label>
+            <input id="tc-date-to" type="date" />
+          </div>
+          <div class="tc-field">
+            <label for="tc-float">Float health</label>
+            <select id="tc-float">
+              <option value="all">All float ranges</option>
+              <option value="tight">Tight · ≤60 days</option>
+              <option value="watch">Watch · 61–180 days</option>
+              <option value="comfortable">Comfortable · &gt;180 days</option>
+            </select>
+          </div>
+        </div>
+        <div class="tc-filter-footer">
+          <p id="tc-result-count" class="tc-result-count" aria-live="polite">Loading schedule records…</p>
+          <div class="tc-filter-actions">
+            <button id="tc-reset" class="tc-button tc-button-quiet" type="button">Reset filters</button>
+            <button id="tc-export" class="tc-button tc-button-primary" type="button">Export filtered CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tc-kpi-grid" aria-label="Filtered schedule summary" aria-live="polite">
+        <article class="tc-kpi-card tc-kpi-highlight">
+          <span class="tc-kpi-label">Filtered budget</span>
+          <strong id="tc-kpi-budget">—</strong>
+          <small id="tc-kpi-window">Baseline window</small>
+        </article>
+        <article class="tc-kpi-card">
+          <span class="tc-kpi-label">System activities</span>
+          <strong id="tc-kpi-activities">—</strong>
+          <small>Planned work packages</small>
+        </article>
+        <article class="tc-kpi-card">
+          <span class="tc-kpi-label">Assets in view</span>
+          <strong id="tc-kpi-assets">—</strong>
+          <small>Distinct assets with matching scope</small>
+        </article>
+        <article class="tc-kpi-card">
+          <span class="tc-kpi-label">Tightest float</span>
+          <strong id="tc-kpi-float">—</strong>
+          <small id="tc-kpi-float-asset">Total float · calendar days</small>
+        </article>
+      </section>
+
+      <section class="tc-insights" aria-labelledby="tc-insights-title">
+        <div class="tc-section-heading">
+          <div>
+            <p class="tc-eyebrow">PROGRAMME ANALYTICS</p>
+            <h2 id="tc-insights-title">Schedule insights</h2>
+          </div>
+          <p class="tc-chart-context">Charts update with the active filters</p>
+        </div>
+        <div class="tc-chart-grid">
+          <article class="tc-card">
+            <div class="tc-card-heading">
+              <div><h3>Budget by system</h3><p>AED · click a row to filter</p></div>
+            </div>
+            <div id="tc-system-chart" class="tc-bars" aria-label="Budget by testing system"></div>
+          </article>
+          <article class="tc-card tc-month-card">
+            <div class="tc-card-heading">
+              <div><h3 id="tc-month-title">Baseline finish profile</h3><p>Work packages finishing each month</p></div>
+            </div>
+            <div id="tc-month-chart" class="tc-month-chart" aria-label="Monthly finish profile"></div>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-heading">
+              <div><h3>Float health</h3><p>Filtered work package count</p></div>
+            </div>
+            <div class="tc-float-chart-wrap">
+              <div id="tc-float-donut" class="tc-donut" role="img" aria-label="Float health distribution"></div>
+              <div id="tc-float-legend" class="tc-float-legend"></div>
+            </div>
+          </article>
+          <article class="tc-card tc-asset-card">
+            <div class="tc-card-heading">
+              <div><h3>Highest budget assets</h3><p>AED · click an asset to focus</p></div>
+            </div>
+            <div id="tc-asset-chart" class="tc-bars" aria-label="Highest budget assets"></div>
+          </article>
+          <article class="tc-card tc-reading-card">
+            <div class="tc-card-heading">
+              <div><h3>Reading the schedule</h3><p>Source interpretation</p></div>
+            </div>
+            <div class="tc-reading-body">
+              <div><span class="tc-reading-marker tc-marker-blue" aria-hidden="true"></span><p><strong>Baseline</strong><br />Approved planned activity start and finish.</p></div>
+              <div><span class="tc-reading-marker tc-marker-gold" aria-hidden="true"></span><p><strong>Late dates &amp; float</strong><br />Schedule flexibility from the Rev-09 programme.</p></div>
+              <p class="tc-reading-footnote">Asset roll-ups are not added to system totals, preventing double-counting.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tc-register" aria-labelledby="tc-register-title">
+        <div class="tc-section-heading tc-register-heading">
+          <div>
+            <p class="tc-eyebrow">SCHEDULE REGISTER</p>
+            <h2 id="tc-register-title">Testing scope by asset</h2>
+          </div>
+          <span id="tc-visible-count" class="tc-visible-count">—</span>
+        </div>
+        <div class="tc-table-wrap">
+          <table>
+            <caption class="tc-sr-only">Testing and commissioning work packages with baseline, late, budget and total float data.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Asset / system</th>
+                <th scope="col">Group</th>
+                <th scope="col">Testing system</th>
+                <th scope="col">Duration</th>
+                <th scope="col">BL start</th>
+                <th scope="col">BL finish</th>
+                <th scope="col">Late finish</th>
+                <th scope="col">Budget (AED)</th>
+                <th scope="col">Total float</th>
+              </tr>
+            </thead>
+            <tbody id="tc-table-body"></tbody>
+          </table>
+          <div id="tc-empty-state" class="tc-empty-state" hidden>No schedule activities match these filters. Adjust the date window or clear a filter.</div>
+        </div>
+      </section>
+      <footer class="tc-footer"><span id="tc-source-label">Source: Keturah Resort Programme Rev-09</span><span>Closeout planning view · not an execution-status register</span></footer>
+    </main>
+  </body>
+</html>
