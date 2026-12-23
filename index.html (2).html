@@ -5100,7 +5100,7 @@
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Procurement">Procurement</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction for Try and Error">Construction for Try and Error</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Testing and Commissioning">Testing and Commissioning</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Handing Over">Handing Over</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Authorities">Authorities</button>
         </div>
       </div>
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
@@ -5245,7 +5245,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning', 'Handing Over'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning', 'Authorities'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5418,41 +5418,38 @@ window.initMaterialTab = function() {
             ></iframe>
           `;
         }
-        if (phaseName === 'Handing Over') {
+        if (phaseName === 'Authorities') {
           return `
             <div class="section-stack">
-              <section class="narrative-sec-block" aria-labelledby="handover-overview-title">
-                <div class="narrative-sec-title"><span id="handover-overview-title">Handing Over &amp; Closeout</span></div>
-                <p class="section-subtitle">Baseline closeout allocation and deliverable split for the handover sequence.</p>
-                <div class="grid-3" style="margin-top:12px;">
-                  <div class="kpi-card">
-                    <div class="kpi-label">Stage Allocation</div>
-                    <div class="kpi-value">AED 28,220,888.60</div>
-                    <div class="kpi-sub">Handover and closeout</div>
+              <section class="narrative-sec-block" aria-labelledby="authorities-overview-title">
+                <div class="narrative-sec-title"><span id="authorities-overview-title">Authorities</span></div>
+                <p class="section-subtitle">Authority approvals, utility energization, and statutory inspections linked to BCC and TOC.</p>
+                <div class="grid-4" style="margin-top:12px;">
+                  <div class="sub-card">
+                    <div class="sub-card-tag">DEWA POWER &amp; WATER</div>
+                    <h4 class="sub-card-title">Substation &amp; Permanent Power</h4>
+                    <p class="sub-card-body">11kV substation civil handover, HV/LV cable pulling, DEWA inspection, permanent power-on, and water connection.</p>
                   </div>
-                  <div class="kpi-card">
-                    <div class="kpi-label">Project Share</div>
-                    <div class="kpi-value">1.00%</div>
-                    <div class="kpi-sub">Of the project value</div>
+                  <div class="sub-card">
+                    <div class="sub-card-tag rose">DCD &amp; HASSANTUK</div>
+                    <h4 class="sub-card-title">Fire &amp; Life Safety + LPG</h4>
+                    <p class="sub-card-body">Hassantuk fire alarm link, sprinkler and hydrant tests, smoke extract, LPG NOC, and Civil Defense approval.</p>
                   </div>
-                  <div class="kpi-card">
-                    <div class="kpi-label">Schedule Residual Rate</div>
-                    <div class="kpi-value">1.127685%</div>
-                    <div class="kpi-sub">Closeout stage allocation rate</div>
+                  <div class="sub-card">
+                    <div class="sub-card-tag">TELECOM</div>
+                    <h4 class="sub-card-title">du / Etisalat ELV &amp; Fiber</h4>
+                    <p class="sub-card-body">GSM/IBS coverage, GPON fiber splicing, Fluke testing, MDF/IDF clearance, and Telecom NOC.</p>
+                  </div>
+                  <div class="sub-card">
+                    <div class="sub-card-tag amber">DDA FINAL INSPECTIONS</div>
+                    <h4 class="sub-card-title">Dubai Development Authority</h4>
+                    <p class="sub-card-body">Architectural, structural, drainage, landscaping, and accessibility compliance audits leading to DDA BCC.</p>
                   </div>
                 </div>
-                <div class="baseline-table-wrap" style="margin-top:14px;">
-                  <table class="baseline-table" aria-label="Handing over deliverable allocation">
-                    <thead><tr><th scope="col">Handover deliverable</th><th scope="col">Allocation</th></tr></thead>
-                    <tbody>
-                      <tr><td>As-built drawings</td><td>20%</td></tr>
-                      <tr><td>O&amp;M manuals</td><td>20%</td></tr>
-                      <tr><td>Warranties</td><td>10%</td></tr>
-                      <tr><td>Snagging</td><td>20%</td></tr>
-                      <tr><td>De-snagging</td><td>20%</td></tr>
-                      <tr><td>Final handover</td><td>10%</td></tr>
-                    </tbody>
-                  </table>
+                <div class="sub-card" style="margin-top:12px;">
+                  <div class="sub-card-tag gold">APPROVAL GATE</div>
+                  <h4 class="sub-card-title">Building Completion &amp; Taking-Over</h4>
+                  <p class="sub-card-body">The approved baseline places project completion and the Taking-Over Certificate after authority inspections, with the milestone dated 15-Mar-2029.</p>
                 </div>
               </section>
             </div>
