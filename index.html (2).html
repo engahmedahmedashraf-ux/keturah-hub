@@ -630,6 +630,11 @@
     .empty-canvas-sub { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
 
     .phase-overview { display: flex; flex-direction: column; gap: 14px; }
+    .phase-frame-shell { position: relative; min-width: 0; overflow: hidden; border-radius: 10px; background: #080d17; }
+    .phase-frame-status { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 240px; padding: 24px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-inset); color: var(--text-secondary); text-align: center; font-size: 13px; }
+    .phase-frame-status strong { color: var(--text-primary); }
+    .phase-frame-status a { color: var(--accent-sky); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .phase-frame-shell.is-loaded .phase-frame-status { display: none; }
     .phase-overview-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .phase-overview-eyebrow { margin: 0; color: var(--accent-sky); font: 700 14px var(--font-mono); letter-spacing: .08em; }
     .phase-overview-title { margin: 4px 0; color: var(--text-primary); font-size: 20px; }
@@ -5344,7 +5349,17 @@
         let activeOverviewPhase = null;
         const activateFrame = (panel) => {
           const frame = panel?.querySelector('iframe[data-src]');
-          if (frame && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+          if (!frame || frame.hasAttribute('src')) return;
+
+          const shell = frame.closest('.phase-frame-shell');
+          if (shell) {
+            frame.addEventListener('load', () => {
+              shell.classList.add('is-loaded');
+              shell.setAttribute('aria-busy', 'false');
+            }, { once: true });
+          }
+
+          frame.src = frame.dataset.src;
         };
 
         const syncDisplay = (phaseName) => {
@@ -5553,26 +5568,38 @@ window.initMaterialTab = function() {
         }
         if (phaseName === 'Testing and Commissioning') {
           return `
-            <iframe
-              class="authority-handover-frame"
-              data-src="./authority-handover-dashboard.html?v=full-width-20261223"
-              title="Keturah Resort Testing and Commissioning Dashboard"
-              loading="lazy"
-              sandbox="allow-scripts allow-downloads"
-              style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#080d17;"
-            ></iframe>
+            <div class="phase-frame-shell" aria-busy="true">
+              <div class="phase-frame-status" role="status">
+                <strong>Loading Testing &amp; Commissioning</strong>
+                <span>Preparing the commissioning schedule and filters.</span>
+                <a href="./authority-handover-dashboard.html?v=full-width-20261223" target="_blank" rel="noopener noreferrer">Open the dashboard directly</a>
+              </div>
+              <iframe
+                class="authority-handover-frame"
+                data-src="./authority-handover-dashboard.html?v=full-width-20261223"
+                title="Keturah Resort Testing and Commissioning Dashboard"
+                sandbox="allow-scripts allow-downloads"
+                style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#080d17;"
+              ></iframe>
+            </div>
           `;
         }
         if (phaseName === 'Snagging & Handover') {
           return `
-            <iframe
-              class="snagging-handover-frame"
-              data-src="./snagging-handover.html?v=full-width-20261223"
-              title="Keturah Resort Snagging and Handover Schedule Dashboard"
-              loading="lazy"
-              sandbox="allow-scripts allow-downloads"
-              style="display:block;width:100%;height:calc(100vh - 250px);min-height:900px;border:0;border-radius:10px;background:#080d17;"
-            ></iframe>
+            <div class="phase-frame-shell" aria-busy="true">
+              <div class="phase-frame-status" role="status">
+                <strong>Loading Snagging &amp; Handover</strong>
+                <span>Preparing the closeout schedule and filters.</span>
+                <a href="./snagging-handover.html?v=full-width-20261223" target="_blank" rel="noopener noreferrer">Open the dashboard directly</a>
+              </div>
+              <iframe
+                class="snagging-handover-frame"
+                data-src="./snagging-handover.html?v=full-width-20261223"
+                title="Keturah Resort Snagging and Handover Schedule Dashboard"
+                sandbox="allow-scripts allow-downloads"
+                style="display:block;width:100%;height:calc(100vh - 250px);min-height:900px;border:0;border-radius:10px;background:#080d17;"
+              ></iframe>
+            </div>
           `;
         }
         return '';
