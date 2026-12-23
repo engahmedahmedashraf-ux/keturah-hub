@@ -2126,6 +2126,16 @@
                 <span>Letters</span>
               </span>
             </button>
+
+            <button type="button" class="nav-btn" data-nav="creator_profile">
+              <span class="nav-btn-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M5 21a7 7 0 0 1 14 0"></path>
+                </svg>
+                <span>Platform Owner</span>
+              </span>
+            </button>
           </div>
         </nav>
       </div>
@@ -2514,10 +2524,10 @@
       };
 
       const DEPARTMENT_ACCESS = Object.freeze({
-        planning: Object.freeze({ label: 'Planning', allowedViews: ['baseline', 'updates'], defaultView: 'baseline' }),
-        contracts: Object.freeze({ label: 'Contracts', allowedViews: ['letters'], defaultView: 'letters' }),
-        quality: Object.freeze({ label: 'Quality', allowedViews: ['progress'], defaultView: 'progress' }),
-        'project-management': Object.freeze({ label: 'Project Management', allowedViews: ['baseline', 'updates', 'progress', 'letters'], defaultView: 'baseline' })
+        planning: Object.freeze({ label: 'Planning', allowedViews: ['baseline', 'updates', 'creator_profile'], defaultView: 'baseline' }),
+        contracts: Object.freeze({ label: 'Contracts', allowedViews: ['letters', 'creator_profile'], defaultView: 'letters' }),
+        quality: Object.freeze({ label: 'Quality', allowedViews: ['progress', 'creator_profile'], defaultView: 'progress' }),
+        'project-management': Object.freeze({ label: 'Project Management', allowedViews: ['baseline', 'updates', 'progress', 'letters', 'creator_profile'], defaultView: 'baseline' })
       });
       let activeDepartment = null;
 
