@@ -2491,6 +2491,8 @@
 
       const workspaceMain = document.getElementById('workspaceMain');
       const viewCache = new Map();
+      const baselineSubtabPanels = new Map();
+      let activeViewHost = null;
       let renderedViewKey = null;
       const sidebar = document.getElementById('sidebar');
       const sidebarBackdrop = document.getElementById('sidebarBackdrop');
@@ -2935,7 +2937,7 @@
       }
 
       function renderPortfolioView() {
-        workspaceMain.innerHTML = renderPortfolioHeader();
+        activeViewHost.innerHTML = renderPortfolioHeader();
         const bodyEl = document.getElementById('portfolioSubtabBody');
         if (!bodyEl) return;
 
@@ -3685,13 +3687,13 @@
         `;
       }
 
-      function applyNarrativeSearchFilter() {
-        const input = document.getElementById('narrativeSearchInput');
-        const badge = document.getElementById('narrativeSearchCount');
-        if (!input) return;
+      function applyNarrativeSearchFilter(root) {
+        const input = root?.querySelector('#narrativeSearchInput');
+        const badge = root?.querySelector('#narrativeSearchCount');
+        if (!input || !root) return;
 
         const q = state.narrative.searchQuery.trim().toLowerCase();
-        const blocks = document.querySelectorAll('#narrativeReportRoot .narrative-filterable');
+        const blocks = root.querySelectorAll('.narrative-filterable');
         if (!q) {
           blocks.forEach((b) => { b.style.display = ''; });
           if (badge) badge.style.display = 'none';
@@ -3711,8 +3713,8 @@
         }
       }
 
-      function attachNarrativeReportListeners() {
-        const root = document.getElementById('narrativeReportRoot');
+      function attachNarrativeReportListeners(panel) {
+        const root = panel?.querySelector('#narrativeReportRoot');
         if (!root) return;
 
         root.querySelectorAll('[data-nar-subtab]').forEach((btn) => {
@@ -3724,13 +3726,13 @@
           });
         });
 
-        const searchInput = document.getElementById('narrativeSearchInput');
-        const resetBtn = document.getElementById('narrativeResetBtn');
+        const searchInput = root.querySelector('#narrativeSearchInput');
+        const resetBtn = root.querySelector('#narrativeResetBtn');
 
         if (searchInput) {
           searchInput.addEventListener('input', () => {
             state.narrative.searchQuery = searchInput.value;
-            applyNarrativeSearchFilter();
+            applyNarrativeSearchFilter(root);
           });
         }
 
@@ -3752,7 +3754,7 @@
             root.querySelectorAll('[data-seq-tab]').forEach((b) => {
               b.classList.toggle('active', b.getAttribute('data-seq-tab') === tabId);
             });
-            const seqBody = document.getElementById('narrativeSeqBody');
+            const seqBody = root.querySelector('#narrativeSeqBody');
             if (seqBody) seqBody.innerHTML = renderSeqTabContent(tabId);
           });
         });
@@ -3765,7 +3767,7 @@
             root.querySelectorAll('[data-holiday-year]').forEach((b) => {
               b.classList.toggle('active', b.getAttribute('data-holiday-year') === yr);
             });
-            const hBody = document.getElementById('narrativeHolidaysBody');
+            const hBody = root.querySelector('#narrativeHolidaysBody');
             if (hBody) hBody.innerHTML = renderHolidaysRows();
           });
         });
@@ -3780,12 +3782,12 @@
         };
 
         const refreshCodeBox = () => {
-          const box = document.getElementById('narrativeSmartCodeBox');
+          const box = root.querySelector('#narrativeSmartCodeBox');
           if (box) box.innerHTML = renderSmartCodeDisplay();
         };
 
         Object.entries(codeIds).forEach(([key, elId]) => {
-          const sel = document.getElementById(elId);
+          const sel = root.querySelector(`#${elId}`);
           if (sel) {
             sel.addEventListener('change', () => {
               state.narrative.code[key] = sel.value;
@@ -3805,17 +3807,17 @@
               state.narrative.code = { proj: 'K', plot: '16', scope: 'B1', disc: 'HAN', floor: '00', serial: '5' };
             }
             Object.entries(codeIds).forEach(([key, elId]) => {
-              const sel = document.getElementById(elId);
+              const sel = root.querySelector(`#${elId}`);
               if (sel) sel.value = state.narrative.code[key];
             });
             refreshCodeBox();
           });
         });
 
-        const mCat = document.getElementById('narMilestoneCat');
-        const mCrit = document.getElementById('narCriticalOnly');
+        const mCat = root.querySelector('#narMilestoneCat');
+        const mCrit = root.querySelector('#narCriticalOnly');
         const refreshMilestones = () => {
-          const mBody = document.getElementById('narrativeMilestonesBody');
+          const mBody = root.querySelector('#narrativeMilestonesBody');
           if (mBody) mBody.innerHTML = renderMilestonesRows();
         };
 
@@ -3842,8 +3844,8 @@
               } else {
                 state.narrative.verifiedTC.add(code);
               }
-              const grid = document.getElementById('narrativeTCGrid');
-              const counter = document.getElementById('narrativeTCCounter');
+              const grid = root.querySelector('#narrativeTCGrid');
+              const counter = root.querySelector('#narrativeTCCounter');
               if (grid) grid.innerHTML = renderTCCardsHtml();
               if (counter) counter.textContent = `${state.narrative.verifiedTC.size} / 9 Verified in Checklist`;
               bindTCCards();
@@ -3856,7 +3858,7 @@
       }
 
       function renderCleanEmptySection(kicker, title, chipText, sectionKey) {
-        workspaceMain.innerHTML = `
+        activeViewHost.innerHTML = `
           <section class="card card-pad">
             <div class="empty-shell-header">
               <div>
@@ -5125,8 +5127,8 @@
         `;
       }
 
-      function attachResourceLoadingListeners() {
-        const root = document.getElementById('resourceLoadingRoot');
+      function attachResourceLoadingListeners(panel) {
+        const root = panel?.querySelector('#resourceLoadingRoot');
         if (!root) return;
 
         root.querySelectorAll('[data-res-tab]').forEach(btn => {
@@ -5139,8 +5141,8 @@
         });
 
         // Cost Loading Clarification toggle & section tabs
-        const toggleClarBtn = document.getElementById('toggleCostClarificationBtn');
-        const closeClarBtn = document.getElementById('closeCostClarificationBtn');
+        const toggleClarBtn = root.querySelector('#toggleCostClarificationBtn');
+        const closeClarBtn = root.querySelector('#closeCostClarificationBtn');
 
         if (toggleClarBtn) {
           toggleClarBtn.addEventListener('click', () => {
@@ -5192,7 +5194,7 @@
           });
         });
 
-        const bodyEl = document.getElementById('resourceLoadingBody');
+        const bodyEl = root.querySelector('#resourceLoadingBody');
         if (bodyEl) {
           attachDynamicChartScrubber(bodyEl);
         }
@@ -5317,8 +5319,8 @@
         return `<div id="summaryProgramRoot">${SUMMARY_PROGRAM_HTML}</div>`;
       }
 
-      function attachSummaryProgramListeners() {
-        const root = document.getElementById('summaryProgramRoot');
+      function attachSummaryProgramListeners(panel) {
+        const root = panel?.querySelector('#summaryProgramRoot');
         if (!root) return;
         const tabs = root.querySelectorAll('[data-summary-tab]');
         const engBar = root.querySelector('#engineeringSubTabs');
@@ -5358,14 +5360,18 @@
             if (hasPhaseOverview) {
               phaseOverviewPanel.style.display = 'flex';
               if (activeOverviewPhase !== phaseName) {
-                if (activeOverviewPhase) {
-                  const previousPhase = document.createDocumentFragment();
-                  while (phaseOverviewPanel.firstChild) previousPhase.appendChild(phaseOverviewPanel.firstChild);
-                  phaseOverviewCache.set(activeOverviewPhase, previousPhase);
+                let phaseView = phaseOverviewCache.get(phaseName);
+                if (!phaseView) {
+                  phaseView = document.createElement('div');
+                  phaseView.className = 'phase-overview-view';
+                  phaseView.style.display = 'contents';
+                  phaseView.innerHTML = renderSummaryPhaseOverview(phaseName);
+                  phaseOverviewPanel.appendChild(phaseView);
+                  phaseOverviewCache.set(phaseName, phaseView);
                 }
-                const cachedPhase = phaseOverviewCache.get(phaseName);
-                if (cachedPhase) phaseOverviewPanel.replaceChildren(cachedPhase);
-                else phaseOverviewPanel.innerHTML = renderSummaryPhaseOverview(phaseName);
+                phaseOverviewCache.forEach((view, name) => {
+                  view.style.display = name === phaseName ? 'contents' : 'none';
+                });
                 activeOverviewPhase = phaseName;
               }
               if (phaseName === 'Authorities' && typeof window.initAuthorityApprovalsDashboard === 'function') {
@@ -5373,18 +5379,13 @@
               }
             } else {
               phaseOverviewPanel.style.display = 'none';
-              if (activeOverviewPhase) {
-                const previousPhase = document.createDocumentFragment();
-                while (phaseOverviewPanel.firstChild) previousPhase.appendChild(phaseOverviewPanel.firstChild);
-                phaseOverviewCache.set(activeOverviewPhase, previousPhase);
-                activeOverviewPhase = null;
-              }
+              activeOverviewPhase = null;
             }
           }
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
           }
-          if (phaseName === 'Construction for Try and Error' || phaseName === 'Testing and Commissioning' || phaseName === 'Snagging & Handover') activateFrame(phaseOverviewPanel);
+          if (phaseName === 'Construction for Try and Error' || phaseName === 'Testing and Commissioning' || phaseName === 'Snagging & Handover') activateFrame(phaseOverviewCache.get(phaseName));
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5629,66 +5630,87 @@ window.initMaterialTab = function() {
         `;
       }
 
-      function renderApprovedBaselineView() {
-        const currentSub = state.baselineSubTab;
-        const isNarrativeSubTab = currentSub === NARRATIVE_TAB_LABEL;
-        const isResourceSubTab = currentSub === 'Resource Loading';
-        const isSummaryProgramSubTab = currentSub === 'Summary Program';
-        const isCriticalPathSubTab = currentSub === 'Critical Path & Milestones';
-        const isBasisSubTab = currentSub === 'Basis of Schedule & Assumptions';
+      function renderBaselineSubtabContent(sub) {
+        if (sub === NARRATIVE_TAB_LABEL) return renderNarrativeReportSubTab();
+        if (sub === 'Resource Loading') return renderResourceLoadingContainer();
+        if (sub === 'Summary Program') return renderSummaryProgramSubTab();
+        if (sub === 'Critical Path & Milestones') return renderCriticalPathSubTab();
+        if (sub === 'Basis of Schedule & Assumptions') return renderBasisScheduleSubTab();
+        return '';
+      }
 
-        workspaceMain.innerHTML = `
-          <section class="card card-pad">
-            <div class="empty-shell-header">
-              <div>
-                <div class="page-kicker">KETURAH RESORT · DUBAI · REV-09</div>
-                <h1 class="page-title">Approved Baseline</h1>
-              </div>
-              <span class="status-chip">Baseline Rev-09</span>
-            </div>
+      function attachBaselineSubtabListeners(sub, panel) {
+        if (sub === NARRATIVE_TAB_LABEL || sub === 'Critical Path & Milestones') {
+          attachNarrativeReportListeners(panel);
+        } else if (sub === 'Resource Loading') {
+          attachResourceLoadingListeners(panel);
+        } else if (sub === 'Summary Program') {
+          attachSummaryProgramListeners(panel);
+        }
+      }
 
-            <div class="subtabs-bar" role="tablist" aria-label="Approved Baseline Sub-Tabs">
-              ${BASELINE_SUBTABS.map((sub) => {
-                const isActive = currentSub === sub;
-                return `<button type="button" role="tab" aria-selected="${isActive}" class="subtab-btn ${isActive ? 'active' : ''}" data-baseline-subtab="${sub}">${sub}</button>`;
-              }).join('')}
-            </div>
+      function activateBaselineSubtab(sub, refresh = false) {
+        const root = activeViewHost?.querySelector('#baselineViewRoot');
+        const body = root?.querySelector('#baselineSubtabBody');
+        if (!root || !body) return;
 
-            <div id="baselineSubtabBody">
-              ${
-                isNarrativeSubTab
-                  ? renderNarrativeReportSubTab()
-                  : isResourceSubTab
-                    ? renderResourceLoadingContainer()
-                    : isSummaryProgramSubTab
-                      ? renderSummaryProgramSubTab()
-                      : isCriticalPathSubTab
-                        ? renderCriticalPathSubTab()
-                        : isBasisSubTab
-                          ? renderBasisScheduleSubTab()
-                          : ''
-              }
-            </div>
-          </section>
-        `;
-
-        workspaceMain.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const sub = btn.getAttribute('data-baseline-subtab');
-            if (sub) {
-              state.baselineSubTab = sub;
-              renderApprovedBaselineView();
-            }
-          });
+        state.baselineSubTab = sub;
+        root.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
+          const isActive = btn.getAttribute('data-baseline-subtab') === sub;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
         });
 
-        if (isNarrativeSubTab || isCriticalPathSubTab) {
-          attachNarrativeReportListeners();
-        } else if (isResourceSubTab) {
-          attachResourceLoadingListeners();
-        } else if (isSummaryProgramSubTab) {
-          attachSummaryProgramListeners();
+        let panel = baselineSubtabPanels.get(sub);
+        const shouldInitialize = !panel;
+        if (!panel) {
+          panel = document.createElement('div');
+          panel.className = 'baseline-subtab-panel';
+          panel.dataset.baselinePanel = sub;
+          panel.innerHTML = renderBaselineSubtabContent(sub);
+          baselineSubtabPanels.set(sub, panel);
+          body.appendChild(panel);
+        } else if (refresh) {
+          panel.innerHTML = renderBaselineSubtabContent(sub);
         }
+
+        baselineSubtabPanels.forEach((cachedPanel, cachedSub) => {
+          cachedPanel.style.display = cachedSub === sub ? '' : 'none';
+        });
+
+        if (shouldInitialize || refresh) attachBaselineSubtabListeners(sub, panel);
+      }
+
+      function renderApprovedBaselineView() {
+        const hasShell = Boolean(activeViewHost?.querySelector('#baselineViewRoot'));
+        if (!hasShell) {
+          activeViewHost.innerHTML = `
+            <section id="baselineViewRoot" class="card card-pad">
+              <div class="empty-shell-header">
+                <div>
+                  <div class="page-kicker">KETURAH RESORT · DUBAI · REV-09</div>
+                  <h1 class="page-title">Approved Baseline</h1>
+                </div>
+                <span class="status-chip">Baseline Rev-09</span>
+              </div>
+
+              <div class="subtabs-bar" role="tablist" aria-label="Approved Baseline Sub-Tabs">
+                ${BASELINE_SUBTABS.map((sub) => `<button type="button" role="tab" aria-selected="false" class="subtab-btn" data-baseline-subtab="${sub}">${sub}</button>`).join('')}
+              </div>
+
+              <div id="baselineSubtabBody"></div>
+            </section>
+          `;
+
+          activeViewHost.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sub = btn.getAttribute('data-baseline-subtab');
+              if (sub) activateBaselineSubtab(sub);
+            });
+          });
+        }
+
+        activateBaselineSubtab(state.baselineSubTab, hasShell);
       }
 
       function render() {
@@ -5697,17 +5719,19 @@ window.initMaterialTab = function() {
 
         const targetView = state.activeView;
         if (renderedViewKey !== targetView) {
-          if (renderedViewKey) {
-            const outgoingView = document.createDocumentFragment();
-            while (workspaceMain.firstChild) outgoingView.appendChild(workspaceMain.firstChild);
-            viewCache.set(renderedViewKey, outgoingView);
-          }
+          if (activeViewHost) activeViewHost.style.display = 'none';
           renderedViewKey = targetView;
-          const cachedView = viewCache.get(targetView);
-          if (cachedView) {
-            workspaceMain.replaceChildren(cachedView);
+          activeViewHost = viewCache.get(targetView);
+          if (activeViewHost) {
+            activeViewHost.style.display = '';
             return;
           }
+
+          activeViewHost = document.createElement('div');
+          activeViewHost.className = 'workspace-view';
+          activeViewHost.dataset.view = targetView;
+          workspaceMain.appendChild(activeViewHost);
+          viewCache.set(targetView, activeViewHost);
         }
 
         if (state.activeView === 'creator_profile') {
