@@ -6,33 +6,27 @@
 .tc-lede, .tc-section-copy { max-width: 78ch; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .tc-revision { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(239, 192, 94, .45); border-radius: 999px; background: rgba(239, 192, 94, .08); color: var(--gold); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .tc-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.tc-dashboard { --schedule-chart-track: rgba(255, 255, 255, .075); --schedule-chart-gridline: rgba(237, 243, 251, .09); --schedule-chart-label: #9aacbf; --schedule-chart-text: #edf3fb; --schedule-chart-muted: #9aacbf; --schedule-chart-surface: rgba(8, 13, 23, .42); --schedule-chart-border: var(--line); }
-.schedule-chart-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 12px; }
-.schedule-chart-card { min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--schedule-chart-border); border-radius: 12px; background: var(--glass); }
-.schedule-chart-heading { margin-bottom: 10px; }
-.schedule-chart-eyebrow { color: var(--blue); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.schedule-chart-heading h3 { margin: 4px 0 3px; color: var(--ink); font-size: 15px; line-height: 1.35; }
-.schedule-chart-heading p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.schedule-chart-plot { width: 100%; }
-.schedule-bars-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.schedule-chart-gridline { stroke: var(--schedule-chart-gridline); stroke-width: 1; }
-.schedule-chart-axis-label, .schedule-chart-category { fill: var(--schedule-chart-label); font-family: inherit; font-size: 10px; }
-.schedule-chart-category { font-size: 10px; }
-.schedule-chart-bar rect { transition: opacity .16s ease; }
-.schedule-chart-bar:hover rect { opacity: 1; filter: brightness(1.12); }
-.schedule-donut-layout { display: flex; min-height: 220px; align-items: center; justify-content: center; gap: 12px; }
-.schedule-donut-visual { flex: 0 0 min(52%, 230px); }
-.schedule-donut-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.schedule-donut-total { fill: var(--schedule-chart-text); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.schedule-donut-caption { fill: var(--schedule-chart-muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
-.schedule-chart-legend { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
-.schedule-chart-legend-item { display: grid; grid-template-columns: 9px minmax(0, 1fr); align-items: center; gap: 3px 8px; color: var(--schedule-chart-text); font-size: 11px; }
-.schedule-chart-swatch { grid-row: span 2; width: 9px; height: 9px; border-radius: 2px; }
-.schedule-chart-legend-label { overflow-wrap: anywhere; color: var(--schedule-chart-muted); }
-.schedule-chart-legend-value { display: flex; justify-content: space-between; gap: 8px; color: var(--schedule-chart-text); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.schedule-chart-legend-value small { color: var(--schedule-chart-muted); }
-.schedule-chart-legend-empty { color: var(--schedule-chart-muted); font-size: 12px; }
-.tc-dashboard .schedule-chart-grid { margin: 0 0 2px; }
+.tc-dashboard .charts { display: grid; grid-template-columns: 1.2fr .8fr; gap: 12px; margin: 0 0 2px; }
+.tc-dashboard .chart-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--glass); }
+.tc-dashboard .chart-heading { margin-bottom: 13px; }
+.tc-dashboard .chart-heading .section-kicker { margin: 0 0 3px; font-size: 9px; }
+.tc-dashboard .chart-heading h2 { margin: 2px 0 0; font-size: 15px; }
+.tc-dashboard .chart-heading p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+.tc-dashboard .month-chart { display: grid; gap: 8px; }
+.tc-dashboard .month-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 26px; align-items: center; gap: 9px; }
+.tc-dashboard .month-label, .tc-dashboard .float-name { color: var(--muted); font-size: 10px; white-space: nowrap; }
+.tc-dashboard .bar-track { display: flex; height: 12px; overflow: hidden; border-radius: 3px; background: rgba(237, 243, 251, .08); }
+.tc-dashboard .bar-fill { height: 100%; min-width: 0; border-radius: 3px; background: var(--blue); transition: width .2s ease; }
+.tc-dashboard .month-count { color: var(--ink); font-size: 10px; text-align: right; font-variant-numeric: tabular-nums; }
+.tc-dashboard .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; color: var(--muted); font-size: 10px; }
+.tc-dashboard .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.tc-dashboard .legend-swatch { width: 8px; height: 8px; border-radius: 2px; background: var(--blue); }
+.tc-dashboard .float-chart { display: grid; gap: 13px; padding-top: 2px; }
+.tc-dashboard .float-row { display: grid; grid-template-columns: 100px minmax(0, 1fr) 34px; align-items: center; gap: 9px; }
+.tc-dashboard .float-fill { height: 13px; border-radius: 3px; background: var(--blue); }
+.tc-dashboard .float-fill.critical, .tc-dashboard .float-fill.watch { background: var(--gold); }
+.tc-dashboard .float-value { color: var(--ink); font-size: 10px; text-align: right; }
+.tc-dashboard .chart-footnote { margin: 12px 0 0; color: var(--muted); font-size: 10px; }
 .tc-metric { display: flex; min-height: 112px; flex-direction: column; justify-content: space-between; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass); }
 .tc-metric > span { color: var(--muted); font-size: 11px; letter-spacing: .07em; }
 .tc-metric strong { color: var(--ink); font-size: clamp(19px, 2vw, 26px); line-height: 1.2; letter-spacing: -.03em; }

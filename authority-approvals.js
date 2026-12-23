@@ -130,39 +130,53 @@
     sourceNote.innerHTML = `<strong>Source reconciliation:</strong> PDF program summary ${formatAED(data.programSummary.budgetAED)} · sum of ${data.assets.length} asset authority summaries ${formatAED(data.assetAuthorityBudgetAED)} · variance ${formatAED(Math.abs(data.sourceVarianceAED))}. Both source figures are retained without adjustment.`;
 
     const availableAssets = () => data.assets.filter((asset) => state.group === 'ALL' || asset.group === state.group);
-    const chartColors = ['#38bdf8', '#eab308', '#10b981', '#a855f7', '#f43f5e', '#06b6d4', '#f59e0b', '#8b5cf6'];
-    const authorityKeys = [...new Set(data.assets.flatMap((asset) => asset.approvals.map((item) => item.authority)))];
+    const authorityRows = data.assets.flatMap((asset) => asset.approvals.map((item) => ({ asset, item })));
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const sourceMonthKeys = (() => {
+      const keys = [...new Set(authorityRows.map(({ item }) => formatISODate(item.baselineFinish).slice(0, 7)))].sort();
+      if (!keys.length) return [];
+      const [firstYear, firstMonth] = keys[0].split('-').map(Number);
+      const [lastYear, lastMonth] = keys[keys.length - 1].split('-').map(Number);
+      const months = [];
+      for (let year = firstYear, month = firstMonth; year < lastYear || (year === lastYear && month <= lastMonth); month += 1) {
+        if (month === 13) { year += 1; month = 1; }
+        months.push(`${year}-${String(month).padStart(2, '0')}`);
+      }
+      return months;
+    })();
+    const floatBands = [
+      { key: 'critical', label: 'Critical · 0–5d', matches: (days) => days <= 5 },
+      { key: 'watch', label: 'Watch · 6–30d', matches: (days) => days > 5 && days <= 30 },
+      { key: 'buffer', label: 'Buffer · over 30d', matches: (days) => days > 30 }
+    ];
 
     const renderCharts = (assets, selectedAsset, chartMount) => {
-      const authorityBudgets = authorityKeys.map((authority) => ({
-        label: authorityNames[authority] || authority,
-        value: assets.reduce((sum, asset) => sum + asset.approvals.filter((item) => item.authority === authority).reduce((assetSum, item) => assetSum + Number(item.budgetAED || 0), 0), 0),
-        color: chartColors[authorityKeys.indexOf(authority) % chartColors.length]
+      const rows = approvalRows(selectedAsset ? [selectedAsset] : assets, state.search);
+      const monthTotals = sourceMonthKeys.map((key) => ({
+        key,
+        count: rows.filter(({ item }) => formatISODate(item.baselineFinish).slice(0, 7) === key).length
       }));
-      const assetGroups = ['Villas', 'Plot 14', 'Plot 16'];
-      const groupBudgets = assetGroups.map((group, index) => ({
-        label: group,
-        value: assets.filter((asset) => asset.group === group).reduce((sum, asset) => sum + Number(asset.authoritySummary.budgetAED || 0), 0),
-        color: chartColors[index]
+      const maxMonth = Math.max(1, ...monthTotals.map((month) => month.count));
+      const bandRows = floatBands.map((band) => ({
+        ...band,
+        count: rows.filter(({ item }) => band.matches(Number(item.totalFloatDays))).length
       }));
-      const authorityShares = selectedAsset
-        ? selectedAsset.approvals.map((item, index) => ({
-          label: authorityNames[item.authority] || item.authority,
-          value: Number(item.budgetAED || 0),
-          color: chartColors[index % chartColors.length]
-        }))
-        : groupBudgets;
-      window.renderScheduleCharts(chartMount, {
-        ariaLabel: 'Authority approvals budget charts',
-        barTitle: 'Budget by Authority (AED)',
-        barDescription: 'Sum of original approval-line budgets for the current asset scope.',
-        barSeries: authorityBudgets,
-        donutTitle: selectedAsset ? 'Cost Share by Authority' : 'Budget Share by Asset Group',
-        donutDescription: selectedAsset
-          ? 'Approval-line budgets for this asset; source figures are shown without adjustment.'
-          : 'Asset-summary budgets by group; source summary values are shown without adjustment.',
-        donutSeries: authorityShares
-      });
+      const maxFloat = Math.max(1, ...bandRows.map((band) => band.count));
+
+      chartMount.innerHTML = `
+        <div class="charts" aria-label="Authority approvals schedule charts">
+          <article class="chart-card">
+            <div class="chart-heading"><p class="section-kicker">Finish profile</p><h2>Planned approval finishes by month</h2><p>Activity count by baseline finish month · updates with the selected scope.</p></div>
+            <div class="month-chart" role="img" aria-label="Authority approval activities by baseline finish month">${monthTotals.map((month) => `<div class="month-row"><span class="month-label">${monthNames[Number(month.key.slice(5)) - 1]} ${month.key.slice(2, 4)}</span><span class="bar-track"><span class="bar-fill" style="width:${month.count ? (month.count / maxMonth) * 100 : 0}%"></span></span><span class="month-count">${month.count}</span></div>`).join('')}</div>
+            <div class="chart-legend"><span class="legend-item"><i class="legend-swatch"></i>Authority approvals</span></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-heading"><p class="section-kicker">Schedule exposure</p><h2>Float distribution</h2><p>Activities grouped by source total float; this is schedule buffer, not approval status.</p></div>
+            <div class="float-chart" role="img" aria-label="Authority approval activities by total float band">${bandRows.map((band) => `<div class="float-row"><span class="float-name">${band.label}</span><span class="bar-track"><span class="float-fill ${band.key}" style="display:block;width:${band.count ? Math.max(2, (band.count / maxFloat) * 100) : 0}%"></span></span><strong class="float-value">${band.count}</strong></div>`).join('')}</div>
+            <p class="chart-footnote">${rows.length} approval activities in view · source floats are unchanged.</p>
+          </article>
+        </div>
+      `;
     };
 
     const updateAssetOptions = () => {

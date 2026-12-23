@@ -15,6 +15,23 @@
   const allRows = assets.flatMap((asset) => asset.systems.map(([trade, duration, start, finish, lateStart, lateFinish, cost, float]) => ({
     asset: asset.name, region: asset.region, trade, duration, start, finish, lateStart, lateFinish, cost, float
   })));
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const scheduleMonthKeys = (() => {
+    const timestamps = allRows.map((row) => dateValue(row.finish)).sort((a, b) => a - b);
+    if (!timestamps.length) return [];
+    const first = new Date(timestamps[0]);
+    const last = new Date(timestamps[timestamps.length - 1]);
+    const keys = [];
+    for (let year = first.getUTCFullYear(), month = first.getUTCMonth(); year < last.getUTCFullYear() || (year === last.getUTCFullYear() && month <= last.getUTCMonth()); month += 1) {
+      if (month === 12) { year += 1; month = 0; }
+      keys.push(`${year}-${String(month + 1).padStart(2, '0')}`);
+    }
+    return keys;
+  })();
+  const monthKey = (value) => {
+    const date = new Date(dateValue(value));
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+  };
   const state = { region: 'All', asset: 'All', trade: 'All', query: '', sort: 'start', direction: 1, page: 0 };
   const pageSize = 15;
 
@@ -250,25 +267,34 @@
     const filtered = base.filter((row) => state.trade === 'All' || row.trade === state.trade);
     root.querySelectorAll('[data-region]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.region === state.region)));
     renderMetrics(filtered);
-    const chartColors = ['#f0a61b', '#63b7cf', '#8860ed', '#bd45db', '#68b485'];
-    const workfrontColors = ['#f0a61b', '#bd45db', '#68b485'];
-    window.renderScheduleCharts(chartMount, {
-      ariaLabel: 'Testing and commissioning budget charts',
-      barTitle: 'Budget by System (AED)',
-      barDescription: 'Exact system-line budgets from the current filtered scope.',
-      barSeries: trades.map((trade, index) => ({
-        label: trade,
-        value: filtered.filter((row) => row.trade === trade).reduce((total, row) => total + Number(row.cost), 0),
-        color: chartColors[index]
-      })),
-      donutTitle: 'Cost Share by Workfront',
-      donutDescription: 'System-line budgets grouped by project workfront.',
-      donutSeries: ['Mansions', 'Plot 14', 'Plot 16'].map((region, index) => ({
-        label: region,
-        value: filtered.filter((row) => row.region === region).reduce((total, row) => total + Number(row.cost), 0),
-        color: workfrontColors[index]
-      }))
-    });
+    const monthTotals = scheduleMonthKeys.map((key) => ({
+      key,
+      count: filtered.filter((row) => monthKey(row.finish) === key).length
+    }));
+    const maxMonth = Math.max(1, ...monthTotals.map((month) => month.count));
+    const floatBands = [
+      { key: 'critical', label: 'Critical · 0–5d', matches: (days) => days <= 5 },
+      { key: 'watch', label: 'Watch · 6–30d', matches: (days) => days > 5 && days <= 30 },
+      { key: 'buffer', label: 'Buffer · over 30d', matches: (days) => days > 30 }
+    ].map((band) => ({
+      ...band,
+      count: filtered.filter((row) => band.matches(Number(row.float))).length
+    }));
+    const maxFloat = Math.max(1, ...floatBands.map((band) => band.count));
+    chartMount.innerHTML = `
+      <div class="charts" aria-label="Testing and commissioning schedule charts">
+        <article class="chart-card">
+          <div class="chart-heading"><p class="section-kicker">Finish profile</p><h2>Planned activity finishes by month</h2><p>Activity count by baseline finish month · updates with the selected scope.</p></div>
+          <div class="month-chart" role="img" aria-label="Commissioning activity count by baseline finish month">${monthTotals.map((month) => `<div class="month-row"><span class="month-label">${monthNames[Number(month.key.slice(5)) - 1]} ${month.key.slice(2, 4)}</span><span class="bar-track"><span class="bar-fill" style="width:${month.count ? (month.count / maxMonth) * 100 : 0}%"></span></span><span class="month-count">${month.count}</span></div>`).join('')}</div>
+          <div class="chart-legend"><span class="legend-item"><i class="legend-swatch"></i>Testing &amp; commissioning</span></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-heading"><p class="section-kicker">Schedule exposure</p><h2>Float distribution</h2><p>Activities grouped by source total float; this is schedule buffer, not system status.</p></div>
+          <div class="float-chart" role="img" aria-label="Commissioning activities by source total float band">${floatBands.map((band) => `<div class="float-row"><span class="float-name">${band.label}</span><span class="bar-track"><span class="float-fill ${band.key}" style="display:block;width:${band.count ? Math.max(2, (band.count / maxFloat) * 100) : 0}%"></span></span><strong class="float-value">${band.count}</strong></div>`).join('')}</div>
+          <p class="chart-footnote">${filtered.length} activities in view · assets with ≤5d float are highlighted above.</p>
+        </article>
+      </div>
+    `;
     renderTimeline(base);
     renderTradeFilters(base);
     renderAssetFocus();
