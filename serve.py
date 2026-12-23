@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 class PreviewHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if urlsplit(self.path).path == "/":
-            self.path = "/index.html%20(2).html"
+            self.path = "/index.html"
         super().do_GET()
 
 

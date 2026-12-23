@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="dark">
+<html lang="en" dir="ltr" class="dark" data-access-lock="locked">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Project Controls Hub — Keturah Resort (Rev-09)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-canvas: #060a13;
@@ -2016,14 +2016,30 @@
 
 </style>
 <link rel="stylesheet" href="./engineering-analytics.css" />
+  <link rel="stylesheet" href="./review-access.css" />
   <script src="./schedule-charts.js?v=20261223-charts"></script>
   <script src="./authority-approvals-data.js?v=20261223-pdf"></script>
   <script src="./authority-approvals.js?v=20261223-charts"></script>
   <script src="./engineering-analytics.js"></script>
   <script src="./construction-try-error.js?v=20261222-hierarchy-05"></script>
   <script src="./construction-dashboard.js?v=20261222-wbs-dashboard-01"></script>
+  <script src="./review-access.js" defer></script>
 </head>
 <body>
+  <div id="reviewAccessGate" class="review-access" role="dialog" aria-modal="true" aria-labelledby="reviewAccessTitle" aria-describedby="reviewAccessDescription">
+    <div class="review-access__panel">
+      <p class="review-access__eyebrow">KETURAH RESORT · REVIEW ACCESS</p>
+      <h1 id="reviewAccessTitle">Project Controls Hub</h1>
+      <p id="reviewAccessDescription" class="review-access__description">Enter the review code provided by the project owner to continue.</p>
+      <p class="review-access__description" lang="ar" dir="rtl">أدخل رمز المراجعة المرسل إليك لفتح المنصة.</p>
+      <form id="reviewAccessForm" class="review-access__form">
+        <label for="reviewAccessCode">Review code</label>
+        <input id="reviewAccessCode" name="reviewCode" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="off" required aria-describedby="reviewAccessStatus" />
+        <button type="submit">Continue to project</button>
+      </form>
+      <p id="reviewAccessStatus" class="review-access__status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
   <header class="mobile-header">
     <div class="mobile-brand">
       <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation Menu">
