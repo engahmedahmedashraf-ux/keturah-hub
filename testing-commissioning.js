@@ -23,7 +23,7 @@
       <div>
         <p class="tc-kicker">Keturah Resort · Rev 09 · testing &amp; commissioning</p>
         <h2 class="tc-title">The commissioning <span>runway</span></h2>
-        <p class="tc-lede">A live, filterable view of system testing across the Mansions, Plot 16 and Plot 14 workfronts. Follow the baseline, late dates, budget and float all the way to handover.</p>
+        <p class="tc-lede">A live, filterable view of system testing across the Mansions, Plot 16 and Plot 14 workfronts. Track baseline and late dates, budget, and float across all five building systems.</p>
       </div>
       <div class="tc-revision">DD · 26 NOV 2026</div>
     </header>

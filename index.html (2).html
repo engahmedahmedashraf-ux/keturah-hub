@@ -5099,7 +5099,7 @@
           <button type="button" role="tab" aria-selected="true" class="filter-btn active" data-summary-tab="Engineering">Engineering</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Procurement">Procurement</button>
           <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Construction for Try and Error">Construction for Try and Error</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Authorities & Handover">Testing and Commissioning</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-summary-tab="Testing and Commissioning">Testing and Commissioning</button>
         </div>
       </div>
       <div class="eng-subtabs-bar" id="engineeringSubTabs" role="tablist" aria-label="Engineering Sub-Tabs">
@@ -5244,7 +5244,7 @@
   const isMethodStatement = isEng && activeEngSub === 'Method Statement';
           const isShopDrawing = isEng && activeEngSub === 'Shop Drawing';
           const isProcurement = phaseName === 'Procurement';
-          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Authorities & Handover'].includes(phaseName);
+          const hasPhaseOverview = ['Construction', 'Construction for Try and Error', 'Testing and Commissioning'].includes(phaseName);
           if (engBar) engBar.style.display = isEng ? 'flex' : 'none';
           if (phaseOverviewPanel) {
             if (hasPhaseOverview) {
@@ -5273,7 +5273,7 @@
           if (phaseName === 'Construction' && typeof window.initConstructionTab === 'function') {
             window.initConstructionTab();
           }
-          if (phaseName === 'Construction for Try and Error' || phaseName === 'Authorities & Handover') activateFrame(phaseOverviewPanel);
+          if (phaseName === 'Construction for Try and Error' || phaseName === 'Testing and Commissioning') activateFrame(phaseOverviewPanel);
           if (matPanel) matPanel.style.display = isMaterial ? 'block' : 'none';
   if (prequalificationPanel) prequalificationPanel.style.display = isPrequalification ? 'block' : 'none';
   if (methodStatementPanel) methodStatementPanel.style.display = isMethodStatement ? 'block' : 'none';
@@ -5417,12 +5417,12 @@ window.initMaterialTab = function() {
             ></iframe>
           `;
         }
-        if (phaseName === 'Authorities & Handover') {
+        if (phaseName === 'Testing and Commissioning') {
           return `
             <iframe
               class="authority-handover-frame"
               data-src="./authority-handover-dashboard.html"
-              title="Keturah Resort Authorities, Handover and Testing & Commissioning Dashboard"
+              title="Keturah Resort Testing and Commissioning Dashboard"
               loading="lazy"
               sandbox="allow-scripts allow-downloads"
               style="display:block;width:100%;height:calc(100vh - 250px);min-height:800px;border:0;border-radius:10px;background:#080d17;"
