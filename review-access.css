@@ -8,11 +8,20 @@ html[data-access-lock="locked"] body > :not(#reviewAccessGate) {
   visibility: hidden;
 }
 
+.review-access,
+.review-access[hidden] {
+  display: grid;
+}
+
+.review-access[hidden],
+.department-session-card[hidden] {
+  display: none;
+}
+
 .review-access {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
-  display: grid;
   min-height: 100vh;
   min-height: 100dvh;
   place-items: center;
@@ -54,12 +63,6 @@ html[data-access-lock="locked"] body > :not(#reviewAccessGate) {
   line-height: 1.55;
 }
 
-.review-access__description[lang="ar"] {
-  font-family: "Noto Sans Arabic", var(--font-sans, sans-serif);
-  line-height: 1.8;
-  text-align: right;
-}
-
 .review-access__form {
   display: grid;
   gap: 10px;
@@ -72,7 +75,8 @@ html[data-access-lock="locked"] body > :not(#reviewAccessGate) {
   font-weight: 600;
 }
 
-.review-access__form input {
+.review-access__form input,
+.review-access__form select {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -81,12 +85,16 @@ html[data-access-lock="locked"] body > :not(#reviewAccessGate) {
   outline: none;
   background: var(--bg-inset, #080e1a);
   color: var(--text-primary, #f8fafc);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 20px;
-  letter-spacing: 0.3em;
+  font-size: 15px;
 }
 
-.review-access__form input:focus-visible {
+.review-access__form input {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.04em;
+}
+
+.review-access__form input:focus-visible,
+.review-access__form select:focus-visible {
   border-color: var(--accent-sky, #38bdf8);
   box-shadow: 0 0 0 3px var(--accent-sky-soft, rgba(56, 189, 248, 0.14));
 }
@@ -108,15 +116,18 @@ html[data-access-lock="locked"] body > :not(#reviewAccessGate) {
   transition: filter 150ms ease, transform 150ms ease;
 }
 
-.review-access__form button:hover {
+.review-access__form button:hover,
+.department-lock-btn:hover {
   filter: brightness(1.08);
 }
 
-.review-access__form button:active {
+.review-access__form button:active,
+.department-lock-btn:active {
   transform: translateY(1px);
 }
 
-.review-access__form button:focus-visible {
+.review-access__form button:focus-visible,
+.department-lock-btn:focus-visible {
   outline: 3px solid var(--text-primary, #f8fafc);
   outline-offset: 3px;
 }
@@ -126,6 +137,42 @@ html[data-access-lock="locked"] body > :not(#reviewAccessGate) {
   margin: 12px 0 0;
   color: var(--accent-rose, #f43f5e);
   font-size: 13px;
+}
+
+.department-session-card {
+  display: grid;
+  gap: 12px;
+}
+
+.department-session-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.department-session-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.department-session-copy .creator-name,
+.department-session-copy .creator-role {
+  display: block;
+}
+
+.department-lock-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent-sky-border);
+  border-radius: var(--radius-sm);
+  background: var(--accent-sky-soft);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  transition: filter 150ms ease, transform 150ms ease;
 }
 
 @media (max-width: 520px) {

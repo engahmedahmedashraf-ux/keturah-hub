@@ -171,6 +171,7 @@
     }
 
     .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    #sidebarNav .nav-btn[hidden] { display: none; }
 
     .nav-btn {
       width: 100%;
@@ -2028,14 +2029,19 @@
 <body>
   <div id="reviewAccessGate" class="review-access" role="dialog" aria-modal="true" aria-labelledby="reviewAccessTitle" aria-describedby="reviewAccessDescription">
     <div class="review-access__panel">
-      <p class="review-access__eyebrow">KETURAH RESORT · REVIEW ACCESS</p>
+      <p class="review-access__eyebrow">KETURAH RESORT · DEPARTMENT ACCESS</p>
       <h1 id="reviewAccessTitle">Project Controls Hub</h1>
-      <p id="reviewAccessDescription" class="review-access__description">Enter the review code provided by the project owner to continue.</p>
-      <p class="review-access__description" lang="ar" dir="rtl">أدخل رمز المراجعة المرسل إليك لفتح المنصة.</p>
+      <p id="reviewAccessDescription" class="review-access__description">Choose your department and enter its passcode to continue.</p>
       <form id="reviewAccessForm" class="review-access__form">
-        <label for="reviewAccessCode">Review code</label>
-        <input id="reviewAccessCode" name="reviewCode" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="off" required aria-describedby="reviewAccessStatus" />
-        <button type="submit">Continue to project</button>
+        <label for="departmentSelect">Department</label>
+        <select id="departmentSelect" name="department" required aria-describedby="reviewAccessStatus">
+          <option value="planning">Planning</option>
+          <option value="contracts">Contracts</option>
+          <option value="quality">Quality</option>
+        </select>
+        <label for="reviewAccessCode">Passcode</label>
+        <input id="reviewAccessCode" name="passcode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="reviewAccessStatus" />
+        <button type="submit">Open workspace</button>
       </form>
       <p id="reviewAccessStatus" class="review-access__status" role="status" aria-live="polite"></p>
     </div>
@@ -2120,24 +2126,16 @@
       </div>
 
       <div class="sidebar-footer">
-        <div class="creator-card active" id="creatorProfileCard">
-          <div class="creator-top">
-            <button type="button" class="creator-trigger" id="creatorPortfolioBtn" title="Open Executive Portfolio">
-              <span class="ad-avatar">AD</span>
-              <span style="min-width:0;flex:1;">
-                <span class="creator-name" style="display:block;">Created by Ahmed Danaf</span>
-                <span class="creator-role" style="display:block;">Planning &amp; Cost Engineer · Ketu...</span>
-              </span>
-            </button>
-            <a
-              href="https://www.linkedin.com/in/ahmed-danaf-pmp-cma-ccp-pmi-sp-pmi-rmp-prmg-2854b767/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="li-badge-link"
-              title="Open LinkedIn Profile"
-            >in</a>
+        <section class="creator-card department-session-card" id="departmentSessionCard" hidden aria-label="Active department session">
+          <div class="department-session-identity">
+            <span class="ad-avatar" aria-hidden="true">KH</span>
+            <span class="department-session-copy">
+              <span class="creator-name">ACTIVE DEPARTMENT</span>
+              <span class="creator-role" id="departmentSessionName"></span>
+            </span>
           </div>
-        </div>
+          <button type="button" class="department-lock-btn" id="departmentLockButton">Switch Role / Lock</button>
+        </section>
       </div>
     </aside>
 
@@ -2510,6 +2508,13 @@
         }
       };
 
+      const DEPARTMENT_ACCESS = Object.freeze({
+        planning: Object.freeze({ label: 'Planning', allowedViews: ['baseline', 'updates'], defaultView: 'baseline' }),
+        contracts: Object.freeze({ label: 'Contracts', allowedViews: ['letters'], defaultView: 'letters' }),
+        quality: Object.freeze({ label: 'Quality', allowedViews: ['progress'], defaultView: 'progress' })
+      });
+      let activeDepartment = null;
+
       const workspaceMain = document.getElementById('workspaceMain');
       const viewCache = new Map();
       const baselineSubtabPanels = new Map();
@@ -2518,9 +2523,48 @@
       const sidebar = document.getElementById('sidebar');
       const sidebarBackdrop = document.getElementById('sidebarBackdrop');
       const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-      const creatorPortfolioBtn = document.getElementById('creatorPortfolioBtn');
-      const creatorProfileCard = document.getElementById('creatorProfileCard');
+      const departmentSessionCard = document.getElementById('departmentSessionCard');
+      const departmentSessionName = document.getElementById('departmentSessionName');
+      const departmentLockButton = document.getElementById('departmentLockButton');
       const tooltipEl = document.getElementById('chartGlassTooltip');
+
+      departmentLockButton?.addEventListener('click', () => {
+        document.dispatchEvent(new Event('keturah:request-lock'));
+      });
+
+      function isAllowedView(view) {
+        return Boolean(DEPARTMENT_ACCESS[activeDepartment]?.allowedViews.includes(view));
+      }
+
+      function clearRenderedViews() {
+        viewCache.clear();
+        baselineSubtabPanels.clear();
+        activeViewHost = null;
+        renderedViewKey = null;
+        workspaceMain.replaceChildren();
+      }
+
+      function applyDepartmentAccess(event) {
+        const department = event.detail?.department;
+        const access = DEPARTMENT_ACCESS[department];
+        if (!access) return;
+
+        activeDepartment = department;
+        state.activeView = access.defaultView;
+        state.baselineSubTab = 'Summary Program';
+        clearRenderedViews();
+        render();
+      }
+
+      function clearDepartmentAccess() {
+        activeDepartment = null;
+        state.activeView = 'baseline';
+        clearRenderedViews();
+        syncNavigationActive();
+      }
+
+      document.addEventListener('keturah:department-change', applyDepartmentAccess);
+      document.addEventListener('keturah:department-lock', clearDepartmentAccess);
 
       function showGlassTooltip(htmlContent, clientX, clientY, accentColor) {
         if (!tooltipEl) return;
@@ -2713,18 +2757,11 @@
         sidebarBackdrop.addEventListener('click', () => setMobileMenu(false));
       }
 
-      if (creatorPortfolioBtn) {
-        creatorPortfolioBtn.addEventListener('click', () => {
-          state.activeView = 'creator_profile';
-          render();
-          setMobileMenu(false);
-        });
-      }
-
       document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const navKey = btn.getAttribute('data-nav');
-          if (navKey && state.activeView !== navKey) {
+          if (!isAllowedView(navKey)) return;
+          if (state.activeView !== navKey) {
             state.activeView = navKey;
             render();
             setMobileMenu(false);
@@ -2733,8 +2770,12 @@
       });
 
       function syncNavigationActive() {
+        const access = DEPARTMENT_ACCESS[activeDepartment];
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
-          const isActive = state.activeView !== 'creator_profile' && btn.getAttribute('data-nav') === state.activeView;
+          const navKey = btn.getAttribute('data-nav');
+          const isAllowed = Boolean(access?.allowedViews.includes(navKey));
+          const isActive = isAllowed && navKey === state.activeView;
+          btn.hidden = !isAllowed;
           btn.classList.toggle('active', isActive);
           const existingDot = btn.querySelector('.nav-dot');
           if (isActive && !existingDot) {
@@ -2746,8 +2787,11 @@
           }
         });
 
-        if (creatorProfileCard) {
-          creatorProfileCard.classList.toggle('active', state.activeView === 'creator_profile');
+        if (departmentSessionCard) {
+          departmentSessionCard.hidden = !access;
+        }
+        if (departmentSessionName && access) {
+          departmentSessionName.textContent = access.label;
         }
       }
 
@@ -5664,6 +5708,7 @@ window.initMaterialTab = function() {
       }
 
       function renderBaselineSubtabContent(sub) {
+        if (activeDepartment !== 'planning' || !BASELINE_SUBTABS.includes(sub)) return '';
         if (sub === NARRATIVE_TAB_LABEL) return renderNarrativeReportSubTab();
         if (sub === 'Resource Loading') return renderResourceLoadingContainer();
         if (sub === 'Summary Program') return renderSummaryProgramSubTab();
@@ -5683,6 +5728,7 @@ window.initMaterialTab = function() {
       }
 
       function activateBaselineSubtab(sub, refresh = false) {
+        if (activeDepartment !== 'planning' || state.activeView !== 'baseline' || !BASELINE_SUBTABS.includes(sub)) return;
         const root = activeViewHost?.querySelector('#baselineViewRoot');
         const body = root?.querySelector('#baselineSubtabBody');
         if (!root || !body) return;
@@ -5715,6 +5761,7 @@ window.initMaterialTab = function() {
       }
 
       function renderApprovedBaselineView() {
+        if (activeDepartment !== 'planning' || state.activeView !== 'baseline') return;
         const hasShell = Boolean(activeViewHost?.querySelector('#baselineViewRoot'));
         if (!hasShell) {
           activeViewHost.innerHTML = `
@@ -5748,6 +5795,15 @@ window.initMaterialTab = function() {
 
       function render() {
         hideGlassTooltip();
+        const access = DEPARTMENT_ACCESS[activeDepartment];
+        if (!access) {
+          clearRenderedViews();
+          syncNavigationActive();
+          return;
+        }
+        if (!access.allowedViews.includes(state.activeView)) {
+          state.activeView = access.defaultView;
+        }
         syncNavigationActive();
 
         const targetView = state.activeView;
