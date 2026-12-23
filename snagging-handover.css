@@ -14,10 +14,10 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--bg); }
-body { padding: 22px; font-size: 13px; line-height: 1.5; }
+body { padding: 12px; font-size: 13px; line-height: 1.5; }
 button, select, input { font: inherit; }
 button { color: inherit; }
-.report { width: min(1600px, 100%); margin: 0 auto; }
+.report { width: 100%; max-width: none; margin: 0; }
 .hero { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; padding: 10px 2px 22px; border-bottom:1px solid var(--line); }
 .eyebrow, .section-kicker, .revision span, .metric-label { margin:0; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
 .eyebrow, .section-kicker { color:var(--blue); }
