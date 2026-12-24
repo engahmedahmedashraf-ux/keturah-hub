@@ -634,34 +634,64 @@
     .empty-canvas-title { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
     .empty-canvas-sub { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
 
-    .progress-visualization { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; }
-    .progress-visualization-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 2px 2px 17px; border-bottom: 1px solid var(--border-subtle); }
-    .progress-visualization-heading { display: flex; flex-direction: column; gap: 8px; max-width: 68ch; min-width: 0; }
+    .progress-visualization { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+    .progress-visualization-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 2px 2px 16px; border-bottom: 1px solid var(--border-subtle); }
+    .progress-visualization-heading { display: flex; flex-direction: column; gap: 8px; max-width: 72ch; min-width: 0; }
     .progress-visualization-eyebrow { margin: 0; color: var(--accent-sky); font: 700 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
     .progress-visualization-heading h2 { margin: 0; color: var(--text-primary); font-size: clamp(24px, 3vw, 36px); font-weight: 800; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
-    .progress-visualization-heading p { max-width: 64ch; margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.55; }
+    .progress-visualization-heading p { max-width: 72ch; margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.55; }
     .progress-visualization-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border: 1px solid var(--accent-gold-border); border-radius: 999px; background: var(--accent-gold-soft); color: var(--text-primary); font: 700 10px var(--font-mono); letter-spacing: .06em; white-space: nowrap; }
-    .progress-visualization-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(230px, .62fr); align-items: stretch; gap: 14px; }
-    .progress-render-shell { display: flex; flex-direction: column; min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-inset); box-shadow: var(--shadow-card); }
-    .progress-render-image { display: block; width: 100%; height: auto; max-height: min(68vh, 720px); object-fit: contain; object-position: center; }
-    .progress-render-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 11px 14px; border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 12px; line-height: 1.45; }
-    .progress-render-caption a { color: var(--accent-sky); font-weight: 700; text-decoration: none; text-underline-offset: 3px; }
-    .progress-render-caption a:hover, .progress-render-caption a:focus-visible { text-decoration: underline; }
-    .progress-view-context { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
-    .progress-context-card { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; padding: 15px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
-    .progress-context-label { color: var(--accent-sky); font: 700 9px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
-    .progress-context-card h3 { margin: 0; color: var(--text-primary); font-size: 15px; font-weight: 750; }
-    .progress-context-card p { margin: 0; color: var(--text-muted); font-size: 12px; line-height: 1.55; }
+    .progress-viewer-layout { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 14px; min-width: 0; }
+    .progress-scene-shell { position: relative; min-width: 0; height: min(72vh, 760px); min-height: 540px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-inset); box-shadow: var(--shadow-card); isolation: isolate; }
+    .progress-scene-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .progress-scene-shell.is-walking .progress-scene-canvas { cursor: crosshair; }
+    .progress-scene-controls { position: absolute; z-index: 4; top: 14px; left: 14px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 28px); padding: 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-sidebar); box-shadow: var(--shadow-card); }
+    .progress-scene-controls button, .progress-walk-pad button { min-height: 36px; padding: 0 11px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-secondary); font: 700 11px var(--font-sans); cursor: pointer; }
+    .progress-scene-controls button:hover, .progress-walk-pad button:hover { border-color: var(--accent-sky-border); color: var(--text-primary); }
+    .progress-scene-controls button:focus-visible, .progress-walk-pad button:focus-visible, .progress-plot-select:focus-visible, .progress-reference summary:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
+    .progress-scene-controls button[aria-pressed="true"] { border-color: var(--accent-sky-border); background: var(--accent-sky-soft); color: var(--text-primary); }
+    .progress-scene-controls button:disabled { opacity: .45; cursor: not-allowed; }
+    .progress-scene-selection { position: absolute; z-index: 3; bottom: 14px; left: 14px; display: flex; flex-direction: column; gap: 4px; width: min(390px, calc(100% - 28px)); padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-sidebar); pointer-events: none; }
+    .progress-scene-selection-label { color: var(--accent-sky); font: 700 9px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+    .progress-scene-selection strong { color: var(--text-primary); font-size: 13px; }
+    .progress-scene-selection span:last-child { color: var(--text-muted); font-size: 11px; line-height: 1.45; }
+    .progress-scene-status { position: absolute; z-index: 6; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg-inset); color: var(--text-secondary); font-size: 13px; text-align: center; }
+    .progress-scene-status.is-hidden { display: none; }
+    .progress-walk-pad { position: absolute; z-index: 4; right: 14px; bottom: 14px; display: none; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 40px); gap: 5px; }
+    .progress-walk-pad.is-visible { display: grid; }
+    .progress-walk-pad button { min-width: 40px; min-height: 40px; padding: 0; font-size: 17px; touch-action: none; user-select: none; }
+    .progress-walk-pad [data-move="forward"] { grid-column: 2; grid-row: 1; }
+    .progress-walk-pad [data-move="left"] { grid-column: 1; grid-row: 2; }
+    .progress-walk-pad [data-move="back"] { grid-column: 2; grid-row: 2; }
+    .progress-walk-pad [data-move="right"] { grid-column: 3; grid-row: 2; }
+    .progress-scene-aside { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .progress-scene-panel { padding: 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+    .progress-scene-panel-label { display: block; margin-bottom: 8px; color: var(--accent-sky); font: 700 9px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+    .progress-scene-panel strong { display: block; color: var(--text-primary); font-size: 14px; }
+    .progress-scene-panel p { margin: 7px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.55; }
+    .progress-plot-label { display: block; margin-top: 10px; color: var(--text-muted); font-size: 11px; font-weight: 650; }
+    .progress-plot-select { width: 100%; min-height: 38px; margin-top: 5px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--text-primary); font: 600 12px var(--font-sans); }
+    .progress-model-note { margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.55; }
+    .progress-reference { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+    .progress-reference summary { padding: 12px 14px; color: var(--text-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .progress-reference figure { margin: 0; padding: 0 10px 10px; }
+    .progress-reference img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+    .progress-reference figcaption { margin-top: 7px; color: var(--text-muted); font-size: 10px; line-height: 1.45; }
 
-    @media (max-width: 900px) {
-      .progress-visualization-grid { grid-template-columns: minmax(0, 1fr); }
-      .progress-view-context { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; }
+    @media (max-width: 1100px) {
+      .progress-viewer-layout { grid-template-columns: minmax(0, 1fr); }
+      .progress-scene-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .progress-reference { grid-column: 1 / -1; }
     }
     @media (max-width: 620px) {
-      .progress-visualization-grid { gap: 10px; }
-      .progress-view-context { grid-template-columns: minmax(0, 1fr); }
-      .progress-visualization-tag { white-space: normal; }
-      .progress-render-caption { align-items: flex-start; flex-direction: column; }
+      .progress-scene-shell { height: 62vh; min-height: 390px; }
+      .progress-scene-controls { top: 8px; left: 8px; gap: 4px; max-width: calc(100% - 16px); padding: 4px; }
+      .progress-scene-controls button { min-height: 34px; padding: 0 8px; font-size: 10px; }
+      .progress-scene-selection { bottom: 8px; left: 8px; width: calc(100% - 16px); padding: 9px 10px; }
+      .progress-walk-pad { right: 8px; bottom: 94px; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(2, 36px); }
+      .progress-walk-pad button { min-width: 36px; min-height: 36px; }
+      .progress-scene-aside { grid-template-columns: minmax(0, 1fr); }
+      .progress-reference { grid-column: auto; }
     }
 
     .phase-overview { display: flex; flex-direction: column; gap: 14px; }
@@ -2127,7 +2157,15 @@
   <script src="./construction-try-error.js?v=20261222-hierarchy-05"></script>
   <script src="./construction-dashboard.js?v=20261222-wbs-dashboard-01"></script>
   <script src="./review-access.js" defer></script>
-</head>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.188.0",
+        "three/addons/": "https://esm.sh/three@0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+  </head>
 <body>
   <div id="reviewAccessGate" class="review-access" role="dialog" aria-modal="true" aria-labelledby="reviewAccessTitle" aria-describedby="reviewAccessDescription">
     <div class="review-access__panel">
@@ -4200,64 +4238,88 @@
       }
 
       function renderProgressView() {
-        activeViewHost.innerHTML = `
+        const host = activeViewHost;
+        host.innerHTML = `
           <section class="card card-pad progress-page" aria-labelledby="progressPageTitle">
             <header class="empty-shell-header">
               <div>
                 <div class="page-kicker">KETURAH RESORT · DUBAI · REV-09</div>
                 <h1 class="page-title" id="progressPageTitle">Progress</h1>
               </div>
-              <span class="status-chip">Site visualization</span>
+              <span class="status-chip">Interactive 3D model</span>
             </header>
 
             <div class="progress-visualization">
               <header class="progress-visualization-header">
                 <div class="progress-visualization-heading">
-                  <p class="progress-visualization-eyebrow">Waterfront masterplan · aerial view</p>
-                  <h2>Project visualization</h2>
-                  <p>The original site render is shown in full, with its building labels and red-marked area preserved exactly as provided.</p>
+                  <p class="progress-visualization-eyebrow">Waterfront masterplan · live 3D scene</p>
+                  <h2>Walk the site</h2>
+                  <p>Orbit, pan, and zoom around the development, or switch to Walkthrough to move between the buildings. The model follows the supplied aerial layout; exact architecture requires the original BIM/GLB model.</p>
                 </div>
-                <span class="progress-visualization-tag">ORIGINAL SITE RENDER</span>
+                <span class="progress-visualization-tag">INTERACTIVE SITE MODEL</span>
               </header>
 
-              <div class="progress-visualization-grid">
-                <figure class="progress-render-shell">
-                  <img
-                    class="progress-render-image"
-                    src="./site-progress-reference.png"
-                    alt="Original aerial architectural render of a waterfront development, with labeled buildings, marina piers, and a red-circled area in the landscape."
-                    width="361"
-                    height="198"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption class="progress-render-caption">
-                    <span>Reference image · displayed without edits or cropping</span>
-                    <a href="./site-progress-reference.png" target="_blank" rel="noopener noreferrer" aria-label="Open the original site render in a new tab">Open original image ↗</a>
-                  </figcaption>
-                </figure>
+              <div class="progress-viewer-layout">
+                <section class="progress-scene-shell" data-progress-scene aria-label="Interactive 3D waterfront site model">
+                  <canvas class="progress-scene-canvas" data-progress-canvas aria-label="Three-dimensional site model. Use the controls to orbit, zoom, pan, and walk through the site."></canvas>
+                  <div class="progress-scene-controls" role="toolbar" aria-label="3D navigation controls">
+                    <button type="button" data-scene-mode="orbit" aria-pressed="true">Orbit</button>
+                    <button type="button" data-scene-mode="walk" aria-pressed="false">Walkthrough</button>
+                    <button type="button" data-scene-action="zoom-in" aria-label="Zoom in">+</button>
+                    <button type="button" data-scene-action="zoom-out" aria-label="Zoom out">−</button>
+                    <button type="button" data-scene-action="reset">Reset view</button>
+                  </div>
+                  <div class="progress-scene-selection" aria-hidden="true">
+                    <span class="progress-scene-selection-label">Selected site asset</span>
+                    <strong data-scene-selection>Choose a building</strong>
+                    <span data-scene-selection-detail>Click a building or choose a plot from the side panel.</span>
+                  </div>
+                  <div class="progress-walk-pad" data-walk-pad role="group" aria-label="Walkthrough movement controls">
+                    <button type="button" data-move="forward" aria-label="Move forward">↑</button>
+                    <button type="button" data-move="left" aria-label="Move left">←</button>
+                    <button type="button" data-move="back" aria-label="Move backward">↓</button>
+                    <button type="button" data-move="right" aria-label="Move right">→</button>
+                  </div>
+                  <div class="progress-scene-status" data-scene-status role="status" aria-live="polite">Loading interactive 3D model…</div>
+                </section>
 
-                <aside class="progress-view-context" aria-label="Details visible in the site render">
-                  <section class="progress-context-card">
-                    <span class="progress-context-label">Waterfront</span>
-                    <h3>Marina frontage</h3>
-                    <p>The shoreline and access piers anchor the lower edge of the aerial view.</p>
+                <aside class="progress-scene-aside" aria-label="Model details and controls">
+                  <section class="progress-scene-panel">
+                    <span class="progress-scene-panel-label">Explore a plot</span>
+                    <strong data-selected-plot>Nothing selected</strong>
+                    <p data-selected-description>Choose a labeled building in the scene or use this list to focus the camera.</p>
+                    <label class="progress-plot-label" for="progressPlotSelect">Choose a building or villa</label>
+                    <select class="progress-plot-select" id="progressPlotSelect" data-plot-select>
+                      <option value="">Choose a building or villa</option>
+                    </select>
                   </section>
-                  <section class="progress-context-card">
-                    <span class="progress-context-label">Site layout</span>
-                    <h3>Residential clusters</h3>
-                    <p>Multiple labeled building groups are visible across the central site.</p>
+                  <section class="progress-scene-panel">
+                    <span class="progress-scene-panel-label">Controls</span>
+                    <strong>Orbit or walk through</strong>
+                    <p>Orbit: drag to rotate, right-drag to pan, and scroll to zoom. Walkthrough: WASD or the arrow pad to move; drag in the scene to look; press Escape to exit.</p>
                   </section>
-                  <section class="progress-context-card">
-                    <span class="progress-context-label">Source annotation</span>
-                    <h3>Marked area retained</h3>
-                    <p>The red outline remains untouched in the original image.</p>
-                  </section>
+                  <p class="progress-model-note">This is a navigable concept model built from the supplied image, not an exact BIM reconstruction. A source GLB/GLTF or IFC model is needed for architectural accuracy.</p>
+                  <details class="progress-reference">
+                    <summary>View the supplied aerial reference</summary>
+                    <figure>
+                      <img src="./site-progress-reference.png" alt="Aerial architectural rendering of the waterfront development, labeled with villa and tower plot IDs." width="1334" height="735" loading="lazy" decoding="async" />
+                      <figcaption>The source image is preserved unchanged and available here as a reference.</figcaption>
+                    </figure>
+                  </details>
                 </aside>
               </div>
             </div>
           </section>
         `;
+
+        import('./progress-visualization.js')
+          .then(({ mountProgressVisualization }) => {
+            if (host.isConnected) mountProgressVisualization(host.querySelector('[data-progress-scene]'));
+          })
+          .catch(() => {
+            const status = host.querySelector('[data-scene-status]');
+            if (status) status.textContent = 'The 3D rendering library could not be loaded. Check the connection and reload the Progress tab.';
+          });
       }
 
       window.__CHART_SERIES_REGISTRY = window.__CHART_SERIES_REGISTRY || {};
