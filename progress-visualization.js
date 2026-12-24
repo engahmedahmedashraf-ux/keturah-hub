@@ -60,11 +60,7 @@ export async function mountProgressVisualization(root) {
   const assetDialog = visualization.querySelector('[data-progress-asset-dialog]');
   const assetDialogTitle = assetDialog?.querySelector('[data-progress-asset-title]');
   const assetDialogLabel = assetDialog?.querySelector('[data-progress-asset-label]');
-  const assetDialogStart = assetDialog?.querySelector('[data-progress-asset-start]');
   const assetDialogFinish = assetDialog?.querySelector('[data-progress-asset-finish]');
-  const assetDialogCount = assetDialog?.querySelector('[data-progress-asset-count]');
-  const assetDialogBody = assetDialog?.querySelector('[data-progress-asset-rows]');
-  const assetDialogEmpty = assetDialog?.querySelector('[data-progress-asset-empty]');
   const dateFormatter = new Intl.DateTimeFormat('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
   });
@@ -153,7 +149,6 @@ export async function mountProgressVisualization(root) {
           title: area,
           label: meta?.label || `Mansion ${String(mansionNumber).padStart(2, '0')}`,
           meta,
-          rows: activities.filter((activity) => activity.group === 'MANSIONS' && activity.mansionNumber === mansionNumber),
         };
       }
 
@@ -167,52 +162,25 @@ export async function mountProgressVisualization(root) {
           const fields = [unit.id, unit.name, unit.label].map(normalizeAssetCode);
           return fields.some((field) => field.endsWith(unitCode));
         });
-        const rows = activities.filter((activity) => {
-          if (activity.group !== group) return false;
-          const fields = [activity.unitId, activity.assetId, activity.unit, activity.asset].map(normalizeAssetCode);
-          return fields.some((field) => field.endsWith(unitCode));
-        });
         return {
           title: meta?.label || `Building ${unitCode.toUpperCase()}`,
           label: group === 'PLOT16' ? 'Plot 16' : 'Plot 14',
           meta,
-          rows,
         };
       }
 
       const area = fallbackArea || assetLabel;
       const meta = area === 'Plot 16' ? source.plot16 : area === 'Plot 14' ? source.plot14 : null;
-      return { title: assetLabel || area, label: area || '', meta, rows: [] };
+      return { title: assetLabel || area, label: area || '', meta };
     }
 
     function renderAssetDetails(assetLabel, fallbackArea) {
-      if (!assetDialog || !assetDialogTitle || !assetDialogBody) return;
+      if (!assetDialog || !assetDialogTitle) return;
       const details = assetDetailsFor(assetLabel, fallbackArea);
       assetDialogTitle.textContent = details.title;
       if (assetDialogLabel) assetDialogLabel.textContent = details.label;
-      if (assetDialogStart) assetDialogStart.textContent = formatDate(details.meta?.baselineStart);
       if (assetDialogFinish) assetDialogFinish.textContent = formatDate(details.meta?.baselineFinish);
-      if (assetDialogCount) assetDialogCount.textContent = `${formatNumber(details.rows.length)} scheduled activities`;
-      assetDialogBody.replaceChildren();
-
-      details.rows.forEach((activity) => {
-        const row = document.createElement('tr');
-        const name = document.createElement('th');
-        const target = document.createElement('td');
-        name.scope = 'row';
-        name.textContent = activity.name || 'Scheduled activity';
-        target.textContent = formatDate(activity.baselineFinish);
-        row.append(name, target);
-        assetDialogBody.append(row);
-      });
-
-      if (assetDialogEmpty) {
-        assetDialogEmpty.hidden = details.rows.length > 0;
-        assetDialogEmpty.textContent = details.rows.length
-          ? ''
-          : 'No asset-level target dates are mapped for this selection. Plot 14 may be left blank.';
-      }
-      if (!assetDialog.open) assetDialog.showModal();
+      if (!assetDialog.open) assetDialog.show();
     }
 
     function updateDistribution(metrics) {
