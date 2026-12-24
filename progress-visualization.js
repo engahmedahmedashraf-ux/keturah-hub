@@ -33,7 +33,8 @@ export async function mountProgressVisualization(root) {
 
   const stage = root.querySelector('[data-progress-stage]');
   const status = root.querySelector('[data-progress-status]');
-  const dateInput = root.querySelector('[data-progress-date]');
+  const dateInput = root.querySelector('[data-progress-date]')
+    || root.parentElement?.querySelector('[data-progress-date]');
   const areasHost = root.querySelector('[data-progress-areas]');
   const summaryArea = root.querySelector('[data-progress-area]');
   const summaryTotal = root.querySelector('[data-progress-total]');
@@ -41,16 +42,16 @@ export async function mountProgressVisualization(root) {
   const summaryLowFloat = root.querySelector('[data-progress-low-float]');
   const controls = root.querySelector('.ov3-ctl');
 
-  if (!stage || !status || !dateInput || !areasHost || !summaryArea || !summaryTotal || !summaryWindow || !summaryLowFloat) {
+  if (!stage) {
     root.dataset.sceneMounted = 'false';
-    if (status) status.textContent = 'The Progress view is missing required viewer elements.';
+    if (status) status.textContent = 'The Progress view is missing its 3D stage.';
     return;
   }
 
   try {
     if (!window.KTR3D?.init) throw new Error('The 3D model script did not load.');
 
-    status.textContent = 'Loading the REV-09 schedule…';
+    if (status) status.textContent = 'Loading the REV-09 schedule…';
     const scheduleUrl = new URL('./construction-data.json', import.meta.url);
     const scheduleController = new AbortController();
     const scheduleTimeout = window.setTimeout(() => scheduleController.abort(), 10000);
@@ -95,7 +96,7 @@ export async function mountProgressVisualization(root) {
     let modelAreas = Array.from(byArea.keys());
     let selectedArea = 'all';
     const allRows = activities;
-    const asOfValue = () => dateInput.value || new Date().toISOString().slice(0, 10);
+    const asOfValue = () => dateInput?.value || new Date().toISOString().slice(0, 10);
     const selectedRows = () => {
       if (selectedArea === 'all') return allRows;
       if (selectedArea === 'Shared and enabling works') return unplaced;
@@ -104,13 +105,14 @@ export async function mountProgressVisualization(root) {
 
     function updateSummary() {
       const metrics = getMetrics(selectedRows(), asOfValue());
-      summaryArea.textContent = selectedArea === 'all' ? 'All areas' : selectedArea;
-      summaryTotal.textContent = formatNumber(metrics.t);
-      summaryWindow.textContent = formatNumber(metrics.ur);
-      summaryLowFloat.textContent = formatNumber(metrics.od);
+      if (summaryArea) summaryArea.textContent = selectedArea === 'all' ? 'All areas' : selectedArea;
+      if (summaryTotal) summaryTotal.textContent = formatNumber(metrics.t);
+      if (summaryWindow) summaryWindow.textContent = formatNumber(metrics.ur);
+      if (summaryLowFloat) summaryLowFloat.textContent = formatNumber(metrics.od);
     }
 
     function renderAreaButtons() {
+      if (!areasHost) return;
       const names = ['All areas', ...modelAreas];
       if (unplaced.length) names.push('Shared and enabling works');
       areasHost.replaceChildren();
@@ -198,17 +200,17 @@ export async function mountProgressVisualization(root) {
       else if (action === 'home') selectArea('all');
     });
 
-    dateInput.addEventListener('change', () => {
+    dateInput?.addEventListener('change', () => {
       updateViewerData();
       if (selectedArea !== 'all' && selectedArea !== 'Shared and enabling works') viewer.select(selectedArea);
     });
 
     updateViewerData();
-    status.hidden = true;
+    if (status) status.hidden = true;
   } catch (error) {
     root.dataset.sceneMounted = 'false';
     const detail = error instanceof Error ? error.message : 'An unknown viewer error occurred.';
-    status.textContent = `Progress viewer error: ${detail} Reload the Progress tab to retry.`;
+    if (status) status.textContent = `Progress viewer error: ${detail} Reload the Progress tab to retry.`;
     console.warn('Progress visualization could not be initialized:', error);
   }
 }
