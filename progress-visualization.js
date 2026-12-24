@@ -60,7 +60,7 @@ export async function mountProgressVisualization(root) {
   const assetDialog = visualization.querySelector('[data-progress-asset-dialog]');
   const assetDialogTitle = assetDialog?.querySelector('[data-progress-asset-title]');
   const assetDialogLabel = assetDialog?.querySelector('[data-progress-asset-label]');
-  const assetDialogFinish = assetDialog?.querySelector('[data-progress-asset-finish]');
+  const assetDialogRows = assetDialog?.querySelector('[data-progress-asset-rows]');
   const dateFormatter = new Intl.DateTimeFormat('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
   });
@@ -69,6 +69,24 @@ export async function mountProgressVisualization(root) {
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
   };
+  const targetFinish = (activity) => activity.lateFinish || activity.baselineFinish || '';
+  const actualFinish = (activity) => activity.actualFinish || '';
+  const delayInDays = (activity) => {
+    const target = targetFinish(activity);
+    const actual = actualFinish(activity);
+    if (!target || !actual) return null;
+    const targetTime = Date.parse(`${target}T00:00:00Z`);
+    const actualTime = Date.parse(`${actual}T00:00:00Z`);
+    if (!Number.isFinite(targetTime) || !Number.isFinite(actualTime)) return null;
+    return Math.round((actualTime - targetTime) / 86400000);
+  };
+  const formatDelay = (activity) => {
+    const days = delayInDays(activity);
+    if (days === null) return '—';
+    if (days === 0) return 'On time';
+    return `${Math.abs(days)} days ${days > 0 ? 'late' : 'early'}`;
+  };
+  const floorActivityPattern = /\b(?:floor|level|roof|basement|raft|slab)\b/i;
   const normalizeAssetCode = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
   if (!stage) {
@@ -174,12 +192,68 @@ export async function mountProgressVisualization(root) {
       return { title: assetLabel || area, label: area || '', meta };
     }
 
+    function assetScheduleRows(details) {
+      const meta = details.meta;
+      const assetId = meta?.id;
+      const assetActivities = activities.filter((activity) => (
+        (assetId && (activity.assetId === assetId || activity.unitId === assetId))
+        || (Number.isInteger(meta?.number) && activity.mansionNumber === meta.number)
+      ));
+      const floorActivities = assetActivities.filter((activity) => floorActivityPattern.test(activity.name || ''));
+      const milestones = (floorActivities.length ? floorActivities : assetActivities)
+        .sort((left, right) => targetFinish(left).localeCompare(targetFinish(right)));
+      const overallFinish = meta && (meta.lateFinish || meta.baselineFinish)
+        ? [{ ...meta, name: 'Overall asset finish', isOverall: true }]
+        : [];
+      return [...overallFinish, ...milestones];
+    }
+
     function renderAssetDetails(assetLabel, fallbackArea) {
       if (!assetDialog || !assetDialogTitle) return;
       const details = assetDetailsFor(assetLabel, fallbackArea);
       assetDialogTitle.textContent = details.title;
       if (assetDialogLabel) assetDialogLabel.textContent = details.label;
-      if (assetDialogFinish) assetDialogFinish.textContent = formatDate(details.meta?.baselineFinish);
+
+      if (assetDialogRows) {
+        const fragment = document.createDocumentFragment();
+        const rows = assetScheduleRows(details);
+        rows.forEach((activity) => {
+          const row = document.createElement('tr');
+          if (activity.isOverall) row.classList.add('is-summary');
+
+          const milestone = document.createElement('th');
+          milestone.scope = 'row';
+          milestone.textContent = activity.name || 'Scheduled activity';
+
+          const target = document.createElement('td');
+          target.textContent = formatDate(targetFinish(activity));
+
+          const baseline = document.createElement('td');
+          baseline.textContent = formatDate(activity.baselineFinish);
+
+          const actual = document.createElement('td');
+          actual.textContent = formatDate(actualFinish(activity));
+
+          const delay = document.createElement('td');
+          const days = delayInDays(activity);
+          delay.textContent = formatDelay(activity);
+          if (days !== null) delay.dataset.delay = days > 0 ? 'late' : days < 0 ? 'early' : 'on-time';
+
+          row.append(milestone, target, baseline, actual, delay);
+          fragment.append(row);
+        });
+
+        if (!rows.length) {
+          const row = document.createElement('tr');
+          const message = document.createElement('td');
+          message.colSpan = 5;
+          message.textContent = 'No floor or level milestones are available for this asset.';
+          row.append(message);
+          fragment.append(row);
+        }
+        assetDialogRows.replaceChildren(fragment);
+      }
+
       if (!assetDialog.open) assetDialog.show();
     }
 
