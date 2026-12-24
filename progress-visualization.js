@@ -57,6 +57,23 @@ export async function mountProgressVisualization(root) {
   const summaryShare = root.querySelector('[data-progress-share]');
   const distribution = root.querySelector('[data-progress-distribution]');
   const controls = root.querySelector('.ov3-ctl');
+  const assetDialog = visualization.querySelector('[data-progress-asset-dialog]');
+  const assetDialogTitle = assetDialog?.querySelector('[data-progress-asset-title]');
+  const assetDialogLabel = assetDialog?.querySelector('[data-progress-asset-label]');
+  const assetDialogStart = assetDialog?.querySelector('[data-progress-asset-start]');
+  const assetDialogFinish = assetDialog?.querySelector('[data-progress-asset-finish]');
+  const assetDialogCount = assetDialog?.querySelector('[data-progress-asset-count]');
+  const assetDialogBody = assetDialog?.querySelector('[data-progress-asset-rows]');
+  const assetDialogEmpty = assetDialog?.querySelector('[data-progress-asset-empty]');
+  const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
+  });
+  const formatDate = (value) => {
+    if (!value) return '—';
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
+  };
+  const normalizeAssetCode = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
   if (!stage) {
     root.dataset.sceneMounted = 'false';
@@ -124,6 +141,79 @@ export async function mountProgressVisualization(root) {
       if (area === 'Shared and enabling works') return unplaced;
       return byArea.get(area) || [];
     };
+
+    function assetDetailsFor(assetLabel, fallbackArea) {
+      const code = normalizeAssetCode(assetLabel);
+      const mansionMatch = code.match(/^(?:m|mansion)0?(\d{1,2})$/);
+      if (mansionMatch) {
+        const mansionNumber = Number(mansionMatch[1]);
+        const area = `Mansion ${String(mansionNumber).padStart(2, '0')}`;
+        const meta = source.assets?.find((asset) => asset.number === mansionNumber);
+        return {
+          title: area,
+          label: meta?.label || `Mansion ${String(mansionNumber).padStart(2, '0')}`,
+          meta,
+          rows: activities.filter((activity) => activity.group === 'MANSIONS' && activity.mansionNumber === mansionNumber),
+        };
+      }
+
+      const buildingMatch = code.match(/^([bgcf])0?(\d{1,2})?$/);
+      if (buildingMatch) {
+        const digits = buildingMatch[2] ? String(Number(buildingMatch[2])).padStart(2, '0') : '';
+        const unitCode = `${buildingMatch[1]}${digits}`;
+        const group = buildingMatch[1] === 'b' ? 'PLOT16' : 'PLOT14';
+        const units = group === 'PLOT16' ? source.plot16?.units || [] : source.plot14?.units || [];
+        const meta = units.find((unit) => {
+          const fields = [unit.id, unit.name, unit.label].map(normalizeAssetCode);
+          return fields.some((field) => field.endsWith(unitCode));
+        });
+        const rows = activities.filter((activity) => {
+          if (activity.group !== group) return false;
+          const fields = [activity.unitId, activity.assetId, activity.unit, activity.asset].map(normalizeAssetCode);
+          return fields.some((field) => field.endsWith(unitCode));
+        });
+        return {
+          title: meta?.label || `Building ${unitCode.toUpperCase()}`,
+          label: group === 'PLOT16' ? 'Plot 16' : 'Plot 14',
+          meta,
+          rows,
+        };
+      }
+
+      const area = fallbackArea || assetLabel;
+      const meta = area === 'Plot 16' ? source.plot16 : area === 'Plot 14' ? source.plot14 : null;
+      return { title: assetLabel || area, label: area || '', meta, rows: [] };
+    }
+
+    function renderAssetDetails(assetLabel, fallbackArea) {
+      if (!assetDialog || !assetDialogTitle || !assetDialogBody) return;
+      const details = assetDetailsFor(assetLabel, fallbackArea);
+      assetDialogTitle.textContent = details.title;
+      if (assetDialogLabel) assetDialogLabel.textContent = details.label;
+      if (assetDialogStart) assetDialogStart.textContent = formatDate(details.meta?.baselineStart);
+      if (assetDialogFinish) assetDialogFinish.textContent = formatDate(details.meta?.baselineFinish);
+      if (assetDialogCount) assetDialogCount.textContent = `${formatNumber(details.rows.length)} scheduled activities`;
+      assetDialogBody.replaceChildren();
+
+      details.rows.forEach((activity) => {
+        const row = document.createElement('tr');
+        const name = document.createElement('th');
+        const target = document.createElement('td');
+        name.scope = 'row';
+        name.textContent = activity.name || 'Scheduled activity';
+        target.textContent = formatDate(activity.baselineFinish);
+        row.append(name, target);
+        assetDialogBody.append(row);
+      });
+
+      if (assetDialogEmpty) {
+        assetDialogEmpty.hidden = details.rows.length > 0;
+        assetDialogEmpty.textContent = details.rows.length
+          ? ''
+          : 'No asset-level target dates are mapped for this selection. Plot 14 may be left blank.';
+      }
+      if (!assetDialog.open) assetDialog.showModal();
+    }
 
     function updateDistribution(metrics) {
       if (!distribution) return;
@@ -250,9 +340,19 @@ export async function mountProgressVisualization(root) {
 
     viewer = window.KTR3D.init(stage, {
       reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      pick: (area) => selectArea(area),
+      pick: (area) => {
+        selectArea(area);
+        renderAssetDetails(area, area);
+      },
       aria: (area, metrics, label) => `${label || area} (${area}): ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
     });
+    assetDialog?.querySelector('[data-progress-asset-close]')?.addEventListener('click', () => assetDialog.close());
+    stage.addEventListener('click', (event) => {
+      const label = event.target?.closest?.('.ov3-l[data-area]');
+      if (!label) return;
+      renderAssetDetails(label.textContent.trim(), label.dataset.area || '');
+    });
+
     const viewerAreas = Object.keys(viewer?.areas || {});
     if (!viewerAreas.length) throw new Error('The 3D model did not expose any plot areas.');
 
