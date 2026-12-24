@@ -644,6 +644,9 @@
     .progress-viewer-layout { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 14px; min-width: 0; }
     .progress-scene-shell { position: relative; min-width: 0; height: min(72vh, 760px); min-height: 540px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-inset); box-shadow: var(--shadow-card); isolation: isolate; }
     .progress-scene-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .progress-label-layer { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+    .progress-asset-label { display: flex; align-items: center; justify-content: center; min-width: 54px; min-height: 28px; padding: 0 7px; border: 2px solid #f8fff3; border-radius: 3px; background: #24783a; box-shadow: 0 3px 9px rgb(5 20 10 / 48%); color: #fff; font: 800 13px/1 var(--font-mono); letter-spacing: .02em; text-shadow: 0 1px 2px rgb(0 0 0 / 45%); white-space: nowrap; }
+    .progress-asset-label--villa { min-width: 56px; }
     .progress-scene-shell.is-walking .progress-scene-canvas { cursor: crosshair; }
     .progress-scene-controls { position: absolute; z-index: 4; top: 14px; left: 14px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 28px); padding: 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-sidebar); box-shadow: var(--shadow-card); }
     .progress-scene-controls button, .progress-walk-pad button { min-height: 36px; padding: 0 11px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-secondary); font: 700 11px var(--font-sans); cursor: pointer; }
@@ -687,6 +690,8 @@
       .progress-scene-shell { height: 62vh; min-height: 390px; }
       .progress-scene-controls { top: 8px; left: 8px; gap: 4px; max-width: calc(100% - 16px); padding: 4px; }
       .progress-scene-controls button { min-height: 34px; padding: 0 8px; font-size: 10px; }
+      .progress-asset-label { min-width: 44px; min-height: 24px; padding: 0 4px; border-width: 1px; font-size: 11px; }
+      .progress-asset-label--villa { min-width: 46px; }
       .progress-scene-selection { bottom: 8px; left: 8px; width: calc(100% - 16px); padding: 9px 10px; }
       .progress-walk-pad { right: 8px; bottom: 94px; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(2, 36px); }
       .progress-walk-pad button { min-width: 36px; min-height: 36px; }

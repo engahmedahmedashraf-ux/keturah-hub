@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
 const TOWER_PLOTS = [
   { id: 'G-01', x: -71, z: -7, width: 12, depth: 13, floors: 9 },
@@ -43,9 +44,14 @@ export function mountProgressVisualization(root) {
     return;
   }
 
+  const labelRenderer = new CSS2DRenderer();
+  labelRenderer.domElement.className = 'progress-label-layer';
+  labelRenderer.domElement.setAttribute('aria-hidden', 'true');
+  root.appendChild(labelRenderer.domElement);
+
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xb9cbd0);
-  scene.fog = new THREE.Fog(0xb9cbd0, 185, 390);
+  scene.background = new THREE.Color(0xc6d3d2);
+  scene.fog = new THREE.Fog(0xc6d3d2, 320, 820);
 
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 800);
   camera.position.set(0, 104, 142);
@@ -77,9 +83,32 @@ export function mountProgressVisualization(root) {
   const ambient = new THREE.AmbientLight(0xffffff, 0.28);
   scene.add(ambient);
 
+  const textureLoader = new THREE.TextureLoader();
+  const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  const loadTiledTexture = (url, repeatX, repeatY) => {
+    const texture = textureLoader.load(url);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeatX, repeatY);
+    texture.anisotropy = maxAnisotropy;
+    return texture;
+  };
+  const groundTexture = loadTiledTexture('/textures/resort-landscape.png', 22, 22);
+  const waterTexture = loadTiledTexture('/textures/marina-water.png', 16, 14);
+  const facadeTexture = loadTiledTexture('/textures/waterfront-facade.png', 2.1, 1);
+  facadeTexture.wrapT = THREE.ClampToEdgeWrapping;
+  const facadeMaterial = new THREE.MeshStandardMaterial({
+    map: facadeTexture,
+    color: 0xffffff,
+    roughness: 0.48,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
+  });
+
   const standardMaterials = {
-    ground: new THREE.MeshStandardMaterial({ color: 0x71815a, roughness: 1 }),
-    water: new THREE.MeshStandardMaterial({ color: 0x256578, roughness: 0.28, metalness: 0.12 }),
+    ground: new THREE.MeshStandardMaterial({ map: groundTexture, color: 0xffffff, roughness: 1 }),
+    water: new THREE.MeshStandardMaterial({ map: waterTexture, color: 0xffffff, roughness: 0.52, metalness: 0.02 }),
     promenade: new THREE.MeshStandardMaterial({ color: 0xd1cbbb, roughness: 0.88 }),
     road: new THREE.MeshStandardMaterial({ color: 0x333b3b, roughness: 0.94 }),
     roadLine: new THREE.MeshStandardMaterial({ color: 0xd6d0b8, roughness: 0.86 }),
@@ -101,6 +130,7 @@ export function mountProgressVisualization(root) {
   const pickableMeshes = [];
   const plotBounds = new Map();
   const buildingFootprints = [];
+  const facadePanels = [];
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const dummy = new THREE.Object3D();
   const identityQuaternion = new THREE.Quaternion();
@@ -128,30 +158,18 @@ export function mountProgressVisualization(root) {
     return mesh;
   }
 
-  function addPlotLabel(text, x, y, z, width = 6.8) {
-    const labelCanvas = document.createElement('canvas');
-    labelCanvas.width = 512;
-    labelCanvas.height = 176;
-    const context = labelCanvas.getContext('2d');
-    if (!context) return;
+  function addPlotLabel(text, x, y, z) {
+    const element = document.createElement('span');
+    element.className = `progress-asset-label ${text.startsWith('M-') ? 'progress-asset-label--villa' : 'progress-asset-label--tower'}`;
+    element.textContent = text;
 
-    context.fillStyle = '#3e8a42';
-    context.fillRect(5, 5, 502, 166);
-    context.strokeStyle = '#f4f6ed';
-    context.lineWidth = 8;
-    context.strokeRect(7, 7, 498, 162);
-    context.fillStyle = '#ffffff';
-    context.font = '700 76px Inter, Arial, sans-serif';
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(text, 256, 90, 470);
+    const label = new CSS2DObject(element);
+    label.position.set(x, y, z);
+    scene.add(label);
+  }
 
-    const texture = new THREE.CanvasTexture(labelCanvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
-    sprite.position.set(x, y, z);
-    sprite.scale.set(width, width * 0.36, 1);
-    scene.add(sprite);
+  function addFacadePanel(x, y, z, width, height, rotationY = 0) {
+    facadePanels.push({ x, y, z, width, height, rotationY });
   }
 
   function registerPlot(plot, maxY, labelY) {
@@ -160,7 +178,7 @@ export function mountProgressVisualization(root) {
       new THREE.Vector3(plot.x + plot.width / 2 + 1.8, maxY, plot.z + plot.depth / 2 + 2.4),
     ));
     buildingFootprints.push({ id: plot.id, x: plot.x, z: plot.z, width: plot.width, depth: plot.depth, entryWidth: plot.id.startsWith('M-') ? 2.4 : 3.2 });
-    addPlotLabel(plot.id, plot.x, labelY, plot.z, plot.id.startsWith('M-') ? 4.8 : 6.5);
+    addPlotLabel(plot.id, plot.x, labelY, plot.z);
   }
 
   function buildTower(plot, index) {
@@ -205,6 +223,14 @@ export function mountProgressVisualization(root) {
       addPart('balcony', plot.id, plot.x + offsetX + floorWidth * 0.53, floorBaseY + 0.56, plot.z + offsetZ, 1.4, 0.14, floorDepth * 0.66, 0xe6e5dc);
       addPart('rail', plot.id, plot.x + offsetX + floorWidth * 1.02, floorBaseY + 1.02, plot.z + offsetZ, 0.08, 0.7, floorDepth * 0.64, 0xb8c8c8);
       addPart('concrete', plot.id, plot.x + offsetX - floorWidth * 0.42, windowY, plot.z + offsetZ, 0.26, 2.5, floorDepth * 0.82, 0xe5e6df);
+
+      const frontFace = plot.z + offsetZ + floorDepth * 0.39 + 0.035;
+      const backFace = plot.z + offsetZ - floorDepth * 0.39 - 0.035;
+      const sideFace = floorWidth * 0.43 + 0.035;
+      addFacadePanel(plot.x + offsetX, windowY, frontFace, floorWidth * 0.86, 2.38);
+      addFacadePanel(plot.x + offsetX, windowY, backFace, floorWidth * 0.86, 2.38, Math.PI);
+      addFacadePanel(plot.x + offsetX - sideFace, windowY, plot.z + offsetZ, floorDepth * 0.78, 2.38, -Math.PI / 2);
+      addFacadePanel(plot.x + offsetX + sideFace, windowY, plot.z + offsetZ, floorDepth * 0.78, 2.38, Math.PI / 2);
     }
 
     const towerTop = lobbyHeight + plot.floors * floorHeight;
@@ -212,7 +238,7 @@ export function mountProgressVisualization(root) {
     addPart('roof', plot.id, plot.x - plot.width * 0.25, towerTop + 0.62, plot.z - plot.depth * 0.2, 2.2, 0.55, 2.1, 0x557548);
     addPart('roof', plot.id, plot.x + plot.width * 0.28, towerTop + 0.62, plot.z + plot.depth * 0.18, 2.4, 0.55, 2.3, 0x678552);
 
-    registerPlot(plot, towerTop + 2.2, towerTop + 4.3);
+    registerPlot(plot, towerTop + 2.2, towerTop + 1.85);
   }
 
   function buildVilla(plot, index) {
@@ -238,12 +264,12 @@ export function mountProgressVisualization(root) {
     addPart('balcony', plot.id, plot.x - 4.5, 0.18, plot.z + plot.depth / 2 + 3.2, 0.5, 0.35, 5.8, 0xd3cdbd);
     addPart('balcony', plot.id, plot.x + 4.5, 0.18, plot.z + plot.depth / 2 + 3.2, 0.5, 0.35, 5.8, 0xd3cdbd);
 
-    registerPlot(plot, wallHeight + 1.8, 7.4);
+    registerPlot(plot, wallHeight + 1.8, wallHeight + 1.75);
   }
 
   function buildGround() {
-    addGroundPlane(standardMaterials.ground, 0, -0.48, -38, 224, 238);
-    addGroundPlane(standardMaterials.water, 0, -0.32, 98, 236, 122);
+    addGroundPlane(standardMaterials.ground, 0, -0.48, -440, 1000, 1000);
+    addGroundPlane(standardMaterials.water, 0, -0.32, 500, 1000, 900);
 
     addStaticBox(standardMaterials.promenade, 0, -0.04, 35.2, 204, 0.32, 6.2);
     addStaticBox(standardMaterials.stone, 0, -0.09, 39.1, 204, 0.5, 1.2);
@@ -294,12 +320,12 @@ export function mountProgressVisualization(root) {
     }
 
     const trunkMesh = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.22, 0.34, 2.8, 7),
+      new THREE.CylinderGeometry(0.22, 0.34, 2.8, 10),
       new THREE.MeshStandardMaterial({ color: 0x66513d, roughness: 1 }),
       trees.length,
     );
     const crownMesh = new THREE.InstancedMesh(
-      new THREE.IcosahedronGeometry(1.7, 1),
+      new THREE.SphereGeometry(1.7, 16, 12),
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96 }),
       trees.length,
     );
@@ -359,11 +385,30 @@ export function mountProgressVisualization(root) {
     });
   }
 
+  function flushFacadePanels() {
+    if (!facadePanels.length) return;
+    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), facadeMaterial, facadePanels.length);
+    mesh.receiveShadow = true;
+
+    facadePanels.forEach((panel, index) => {
+      dummy.position.set(panel.x, panel.y, panel.z);
+      dummy.rotation.set(0, panel.rotationY, 0);
+      dummy.scale.set(panel.width, panel.height, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(index, dummy.matrix);
+    });
+
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    scene.add(mesh);
+  }
+
   function buildSiteModel() {
     buildGround();
     TOWER_PLOTS.forEach(buildTower);
     VILLA_PLOTS.forEach(buildVilla);
     flushBuildingBatches();
+    flushFacadePanels();
     createTrees();
   }
 
@@ -629,6 +674,7 @@ export function mountProgressVisualization(root) {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
+    labelRenderer.setSize(width, height);
   }
 
   function dispose() {
@@ -643,6 +689,7 @@ export function mountProgressVisualization(root) {
     canvas.removeEventListener('pointermove', onCanvasPointerMove);
     canvas.removeEventListener('pointerup', onCanvasPointerUp);
     canvas.removeEventListener('pointercancel', onCanvasPointerUp);
+    labelRenderer.domElement.remove();
     renderer.dispose();
   }
 
@@ -673,5 +720,6 @@ export function mountProgressVisualization(root) {
     if (walkMode) moveWalkCamera(delta);
     else orbitControls.update();
     renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
   });
 }
