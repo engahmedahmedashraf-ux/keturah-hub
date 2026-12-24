@@ -219,6 +219,15 @@ export async function mountProgressVisualization(root) {
       });
     }
 
+    function updateViewerData() {
+      if (!viewer?.data) return;
+      const metricsByArea = Object.fromEntries(modelAreas.map((area) => [
+        area,
+        getMetrics(byArea.get(area) || [], asOfValue()),
+      ]));
+      viewer.data(metricsByArea);
+    }
+
     function selectArea(area) {
       selectedArea = area || 'all';
       if (viewer) {
