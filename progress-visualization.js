@@ -64,7 +64,7 @@ export async function mountProgressVisualization(root) {
     });
 
     let viewer = null;
-    let modelAreas = [];
+    let modelAreas = Array.from(byArea.keys());
     let selectedArea = 'all';
     const allRows = activities;
     const asOfValue = () => dateInput.value || new Date().toISOString().slice(0, 10);
@@ -136,6 +136,11 @@ export async function mountProgressVisualization(root) {
       updateSummary();
       renderAreaButtons();
     }
+
+    updateSummary();
+    renderAreaButtons();
+    if (status) status.textContent = 'Preparing the 3D site view…';
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     viewer = window.KTR3D.init(stage, {
       reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
