@@ -41,18 +41,43 @@ export async function mountProgressVisualization(root) {
   const summaryLowFloat = root.querySelector('[data-progress-low-float]');
   const controls = root.querySelector('.ov3-ctl');
 
-  if (!stage || !dateInput || !areasHost) return;
+  if (!stage || !status || !dateInput || !areasHost || !summaryArea || !summaryTotal || !summaryWindow || !summaryLowFloat) {
+    root.dataset.sceneMounted = 'false';
+    if (status) status.textContent = 'The Progress view is missing required viewer elements.';
+    return;
+  }
 
   try {
-    if (!window.KTR3D?.init) throw new Error('The reference 3D engine is unavailable.');
+    if (!window.KTR3D?.init) throw new Error('The 3D model script did not load.');
 
-    if (status) status.textContent = 'Loading schedule data…';
-    const response = await fetch('./construction-data.json', {
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error('The Rev-09 schedule could not be loaded.');
-    const source = await response.json();
-    const activities = Array.isArray(source.activities) ? source.activities : [];
+    status.textContent = 'Loading the REV-09 schedule…';
+    const scheduleUrl = new URL('./construction-data.json', import.meta.url);
+    const scheduleController = new AbortController();
+    const scheduleTimeout = window.setTimeout(() => scheduleController.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(scheduleUrl, { signal: scheduleController.signal });
+    } finally {
+      window.clearTimeout(scheduleTimeout);
+    }
+    if (!response.ok) throw new Error(`REV-09 schedule request failed (HTTP ${response.status}).`);
+
+    let source;
+    try {
+      source = await response.json();
+    } catch {
+      throw new Error('The REV-09 schedule file is not valid JSON.');
+    }
+    if (!source || typeof source !== 'object') {
+      throw new Error('The REV-09 schedule response is empty or malformed.');
+    }
+    if (!/\brev(?:ision)?[\s-]*0?9\b/i.test(source.source?.title || '')) {
+      throw new Error('The loaded schedule is not labeled REV-09.');
+    }
+    if (!Array.isArray(source.activities) || source.activities.length === 0) {
+      throw new Error('The REV-09 schedule contains no activities.');
+    }
+    const activities = source.activities;
     const byArea = new Map();
     const unplaced = [];
 
@@ -150,7 +175,19 @@ export async function mountProgressVisualization(root) {
       pick: (area) => selectArea(area),
       aria: (area, metrics) => `${area}: ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float`,
     });
-    modelAreas = Object.keys(viewer.areas);
+    const viewerAreas = Object.keys(viewer?.areas || {});
+    if (!viewerAreas.length) throw new Error('The 3D model did not expose any plot areas.');
+
+    const viewerAreasWithoutSchedule = viewerAreas.filter((area) => !byArea.has(area));
+    const scheduleAreasWithoutViewer = Array.from(byArea.keys()).filter((area) => !viewerAreas.includes(area));
+    if (viewerAreasWithoutSchedule.length || scheduleAreasWithoutViewer.length) {
+      const details = [
+        viewerAreasWithoutSchedule.length ? `Missing REV-09 data for: ${viewerAreasWithoutSchedule.join(', ')}` : '',
+        scheduleAreasWithoutViewer.length ? `Not present in the 3D model: ${scheduleAreasWithoutViewer.join(', ')}` : '',
+      ].filter(Boolean).join('. ');
+      throw new Error(`REV-09 schedule areas do not match the 3D model. ${details}.`);
+    }
+    modelAreas = viewerAreas;
 
     controls?.addEventListener('click', (event) => {
       const action = event.target.closest('button')?.dataset.z;
@@ -170,7 +207,8 @@ export async function mountProgressVisualization(root) {
     status.hidden = true;
   } catch (error) {
     root.dataset.sceneMounted = 'false';
-    if (status) status.textContent = 'The 3D model or construction schedule could not be loaded. Reload the Progress tab and try again.';
+    const detail = error instanceof Error ? error.message : 'An unknown viewer error occurred.';
+    status.textContent = `Progress viewer error: ${detail} Reload the Progress tab to retry.`;
     console.warn('Progress visualization could not be initialized:', error);
   }
 }

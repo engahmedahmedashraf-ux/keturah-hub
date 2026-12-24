@@ -17,14 +17,37 @@
   if (!gate || !form || !departmentSelect || !codeInput || !status) return;
 
   const lockedElements = Array.from(document.body.children).filter((element) => element !== gate);
+  let memoryDepartment = null;
+
+  function readSessionDepartment() {
+    try {
+      return window.sessionStorage.getItem(SESSION_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function saveSessionDepartment(department) {
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, department);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function clearSessionDepartment() {
+    try {
+      window.sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Storage cleanup is optional when sandbox access is restricted.
+    }
+  }
 
   function setLocked(clearSession = true) {
     if (clearSession) {
-      try {
-        sessionStorage.removeItem(SESSION_KEY);
-      } catch {
-        // The page remains locked if session storage is unavailable.
-      }
+      memoryDepartment = null;
+      clearSessionDepartment();
     }
 
     document.documentElement.setAttribute("data-access-lock", "locked");
@@ -42,14 +65,8 @@
 
   function setUnlocked(department, persistSession) {
     if (persistSession) {
-      try {
-        sessionStorage.setItem(SESSION_KEY, department);
-      } catch {
-        codeInput.setAttribute("aria-invalid", "true");
-        status.textContent = "Session access could not be saved in this browser. Enable session storage and try again.";
-        codeInput.focus();
-        return false;
-      }
+      const saved = saveSessionDepartment(department);
+      memoryDepartment = saved ? null : department;
     }
 
     document.documentElement.dataset.department = department;
@@ -100,21 +117,12 @@
     }
   });
 
-  let storedDepartment = null;
-  try {
-    storedDepartment = sessionStorage.getItem(SESSION_KEY);
-  } catch {
-    storedDepartment = null;
-  }
+  const storedDepartment = readSessionDepartment() || memoryDepartment;
 
   if (Object.prototype.hasOwnProperty.call(PASSCODE_DIGESTS, storedDepartment)) {
     setUnlocked(storedDepartment, false);
   } else {
-    try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      // Access is still locked; storage cleanup is optional.
-    }
+    clearSessionDepartment();
     setLocked(false);
   }
 })();
