@@ -634,60 +634,78 @@
     .empty-canvas-title { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
     .empty-canvas-sub { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
 
-    .progress-visualization { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
-    .progress-visualization-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 16px 18px; border: 1px solid rgba(184,145,63,.22); border-radius: 16px; background: linear-gradient(160deg,#fff,#fbf9f5); box-shadow: 0 12px 26px -18px rgba(60,45,15,.3); }
+    .progress-visualization { --ov3-ink: #091821; --ov3-pearl: #f3f2ea; --ov3-gold: #e1bd76; --ov3-cyan: #8ac9cc; --ov3-coral: #ef9382; display: flex; flex-direction: column; gap: 12px; margin-top: 20px; color: var(--ov3-pearl); }
+    .progress-visualization-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; padding: 16px 18px; border: 1px solid rgba(243,242,234,.12); border-radius: 18px; background: linear-gradient(145deg,rgba(9,24,33,.98),rgba(9,24,33,.86)); box-shadow: 0 18px 44px rgba(0,0,0,.2); }
     .progress-visualization-heading { display: flex; flex-direction: column; gap: 5px; max-width: 72ch; min-width: 0; }
-    .progress-visualization-eyebrow { margin: 0; color: #9a7630; font: 700 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
-    .progress-visualization-heading h2 { margin: 0; color: #1b1d21; font: 500 clamp(24px, 3vw, 32px)/1.12 Georgia, "Times New Roman", serif; text-wrap: balance; }
-    .progress-visualization-heading p { max-width: 72ch; margin: 0; color: #5f5b53; font-size: 13px; line-height: 1.5; }
-    .progress-asof { display: flex; align-items: center; gap: 9px; color: #5f5b53; font-size: 12px; white-space: nowrap; }
-    .progress-asof input { min-height: 40px; min-width: 154px; padding: 7px 10px; border: 1px solid rgba(184,145,63,.45); border-radius: 10px; background: linear-gradient(180deg,#fff,#f7f4ee); color: #1b1d21; font: inherit; box-shadow: inset 0 1px 0 #fff,0 5px 12px -6px rgba(40,30,10,.3); }
-    .progress-asof input:focus-visible { outline: 2px solid #b8913f; outline-offset: 2px; }
-    .progress-source-note { margin: 0; color: #8a857b; font-size: 11px; line-height: 1.5; }
-    .ov3 { display: grid; grid-template-columns: 248px minmax(0,1fr); margin: 0; border: 1px solid rgba(184,145,63,.28); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 22px 44px -22px rgba(60,45,15,.35),0 2px 6px rgba(40,30,10,.06); }
-    .ov3-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 18px 16px; color: #1b1d21; }
-    .ov3-side h3 { margin: 0; color: #1b1d21; font: 400 20px/1.25 Georgia,"Times New Roman",serif; }
-    .ov3-now { margin: 3px 0 0; color: #5f5b53; font-size: 12px; }
-    .ov3-fig b { display: block; color: #1b1d21; font: 400 42px/1 Georgia,"Times New Roman",serif; font-variant-numeric: lining-nums tabular-nums; }
-    .ov3-fig span { display: block; margin-top: 5px; color: #5f5b53; font-size: 12px; line-height: 1.4; }
-    .ov3-fig + .ov3-fig { border-top: 1px solid rgba(30,25,15,.12); padding-top: 14px; }
-    .ov3-fig.od b { color: #c8102e; }
-    .ov3-leg { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #5f5b53; font-size: 11px; }
-    .ov3-leg i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; }
-    .ov3 .a { background: #b8913f; }
-    .ov3 .u { background: #4f86d9; }
-    .ov3 .o { background: #c8102e; }
-    .ov3-oth { max-height: 250px; margin-top: auto; overflow: auto; color: #5f5b53; font-size: 11px; }
-    .ov3-oth p { margin: 0 0 5px; }
-    .ov3-oth button { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 28px; padding: 4px 0; border: 0; border-top: 1px solid rgba(30,25,15,.09); background: none; color: #1b1d21; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
-    .ov3-oth button:hover,.ov3-oth button.on { color: #8a6724; }
-    .ov3-oth button.on { font-weight: 700; }
-    .ov3-oth button:focus-visible,.ov3-ctl button:focus-visible { outline: 2px solid #1b1d21; outline-offset: 2px; }
-    .ov3-oth em { margin-left: 5px; color: #c8102e; font-style: normal; font-weight: 700; }
-    .ov3-oth button > span:last-child { white-space: nowrap; }
-    .ov3-stage { position: relative; min-height: clamp(440px,60vh,640px); overflow: hidden; background: #c9d6df; isolation: isolate; }
+    .progress-visualization-eyebrow { margin: 0; color: var(--ov3-gold); font: 700 10px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+    .progress-visualization-heading h2 { margin: 0; color: var(--ov3-pearl); font: 600 clamp(24px, 3vw, 32px)/1.12 var(--font-sans, "Segoe UI", Arial, sans-serif); text-wrap: balance; }
+    .progress-visualization-heading p { max-width: 72ch; margin: 0; color: rgba(243,242,234,.72); font-size: 13px; line-height: 1.5; }
+    .progress-visualization-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+    .progress-asof { display: flex; align-items: center; gap: 9px; color: rgba(243,242,234,.72); font-size: 12px; white-space: nowrap; }
+    .progress-asof input { min-height: 40px; min-width: 154px; padding: 7px 10px; border: 1px solid rgba(243,242,234,.18); border-radius: 10px; background: rgba(243,242,234,.08); color: var(--ov3-pearl); font: inherit; color-scheme: dark; }
+    .progress-asof input:focus-visible,.progress-filters button:focus-visible,.ov3-area-search:focus-visible { outline: 2px solid var(--ov3-gold); outline-offset: 2px; }
+    .progress-filters { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid rgba(243,242,234,.12); border-radius: 12px; background: rgba(243,242,234,.05); }
+    .progress-filters button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: rgba(243,242,234,.7); font: 600 11px/1 var(--font-sans, "Segoe UI", Arial, sans-serif); white-space: nowrap; cursor: pointer; }
+    .progress-filters button:hover,.progress-filters button.is-active { background: rgba(243,242,234,.12); color: var(--ov3-pearl); }
+    .progress-filters button.is-active { box-shadow: inset 0 0 0 1px rgba(225,189,118,.35); }
+    .progress-source-note { margin: 0; color: rgba(243,242,234,.58); font-size: 11px; line-height: 1.5; }
+    .ov3 { position: relative; height: clamp(600px, 72vh, 760px); min-height: 600px; margin: 0; overflow: hidden; border: 1px solid rgba(243,242,234,.14); border-radius: 22px; background: var(--ov3-ink); box-shadow: 0 28px 70px rgba(0,0,0,.28); isolation: isolate; }
+    .ov3-stage { position: absolute; inset: 0; z-index: 0; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 62% 44%,rgba(138,201,204,.12),transparent 45%),linear-gradient(180deg,#091821,#091821); isolation: isolate; }
     .ov3-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
     .ov3-stage canvas.drag { cursor: grabbing !important; }
-    .ov3-l { position: absolute; top: 0; left: 0; z-index: 2; display: block; min-width: 46px; padding: 4px 7px 5px; border: 0; border-radius: 6px; background: rgba(255,255,255,.93); box-shadow: 0 2px 8px rgba(20,25,35,.28); color: #1b1d21; font: 600 12px/1.15 "Segoe UI",Inter,Arial,sans-serif; text-align: center; cursor: pointer; white-space: nowrap; transition: background .25s,opacity .3s,box-shadow .25s; }
-    .ov3-l .n { display: block; color: #5f5b53; font-size: 11px; font-weight: 500; }
-    .ov3-l .r b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .ov3-l .r em { margin-left: 4px; color: #c8102e; font-size: 12px; font-style: normal; font-weight: 700; }
-    .ov3-l .ov3-sb { display: flex; gap: 1px; height: 3px; margin-top: 3px; overflow: hidden; border-radius: 2px; }
-    .ov3-l .ov3-sb i { display: block; height: 3px; }
-    .ov3-l.big .n { color: #1b1d21; font-size: 12.5px; font-weight: 600; }
-    .ov3-l.big .r b { font-size: 17px; }
-    .ov3-l:hover,.ov3-l.hov { z-index: 4; background: #fff; box-shadow: 0 0 0 2px #b8913f,0 4px 12px rgba(20,25,35,.35); }
-    .ov3-l.on { z-index: 3; background: #fff; box-shadow: 0 0 0 2px #b8913f,0 4px 14px rgba(20,25,35,.4); }
-    .ov3-l.off { opacity: .85; }
-    .ov3-pin { position: absolute; top: 0; left: -.5px; z-index: 1; width: 1px; background: rgba(255,255,255,.95); box-shadow: 0 0 2px rgba(0,0,0,.5); pointer-events: none; }
-    .ov3-ctl { position: absolute; right: 12px; bottom: 12px; z-index: 5; display: flex; gap: 6px; }
-    .ov3-ctl button { height: 36px; min-width: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(255,255,255,.93); color: #1b1d21; font: 600 13px/1 "Segoe UI",Inter,Arial,sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(20,25,35,.28); }
-    .ov3-ctl button:hover { background: #fff; color: #8a6724; }
-    .ov3-hint { position: absolute; bottom: 14px; left: 14px; z-index: 1; max-width: calc(100% - 320px); margin: 0; color: #fff; font-size: 12px; line-height: 1.4; text-shadow: 0 1px 3px rgba(0,20,40,.8); pointer-events: none; }
-    .ov3-status { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 24px; background: rgba(255,255,255,.94); color: #5f5b53; font-size: 13px; text-align: center; }
+    .ov3-side { position: absolute; top: 16px; left: 16px; z-index: 4; display: flex; flex-direction: column; gap: 12px; width: min(352px,calc(100% - 32px)); max-height: calc(100% - 32px); min-width: 0; padding: 18px; overflow: hidden; border: 1px solid rgba(243,242,234,.16); border-radius: 18px; background: rgba(9,24,33,.86); color: var(--ov3-pearl); box-shadow: 0 18px 48px rgba(0,0,0,.3); backdrop-filter: blur(18px) saturate(120%); }
+    .ov3-hd { display: flex; flex-direction: column; gap: 5px; }
+    .ov3-kicker { margin: 0; color: var(--ov3-gold); font: 700 9px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+    .ov3-side h3 { margin: 0; color: var(--ov3-pearl); font: 600 19px/1.25 var(--font-sans, "Segoe UI", Arial, sans-serif); }
+    .ov3-now { margin: 1px 0 0; overflow: hidden; color: rgba(243,242,234,.66); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .ov3-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+    .ov3-fig { min-width: 0; padding: 11px 10px 10px; border: 1px solid rgba(243,242,234,.1); border-radius: 12px; background: rgba(243,242,234,.055); }
+    .ov3-fig b { display: block; color: var(--ov3-pearl); font: 650 clamp(21px,2vw,28px)/1.05 var(--font-sans, "Segoe UI", Arial, sans-serif); font-variant-numeric: lining-nums tabular-nums; }
+    .ov3-fig span { display: block; margin-top: 6px; color: rgba(243,242,234,.68); font-size: 10px; line-height: 1.4; }
+    .ov3-fig.od b { color: var(--ov3-coral); }
+    .ov3-distribution { display: flex; flex-direction: column; gap: 8px; }
+    .ov3-dist-head { display: flex; justify-content: space-between; gap: 8px; color: rgba(243,242,234,.7); font-size: 10px; }
+    .ov3-dist-head strong { color: var(--ov3-pearl); font-variant-numeric: tabular-nums; }
+    .ov3-bar { display: flex; width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: rgba(243,242,234,.08); }
+    .ov3-bar i { display: block; height: 100%; min-width: 0; transition: width .35s ease; }
+    .ov3 .a { background: var(--ov3-gold); }
+    .ov3 .u { background: var(--ov3-cyan); }
+    .ov3 .o { background: var(--ov3-coral); }
+    .ov3-leg { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; color: rgba(243,242,234,.7); font-size: 10px; }
+    .ov3-leg i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; }
+    .ov3-oth { display: flex; flex: 1; flex-direction: column; gap: 7px; min-height: 0; margin-top: 2px; overflow: hidden; color: var(--ov3-pearl); }
+    .ov3-oth p { margin: 0; font-size: 11px; font-weight: 700; }
+    .ov3-area-search { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid rgba(243,242,234,.14); border-radius: 10px; background: rgba(243,242,234,.055); color: var(--ov3-pearl); font: inherit; font-size: 11px; }
+    .ov3-area-search::placeholder { color: rgba(243,242,234,.46); }
+    .ov3-area-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow: auto; scrollbar-color: rgba(243,242,234,.22) transparent; }
+    .ov3-area-list button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 31px; padding: 5px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: rgba(243,242,234,.77); font: 500 11px/1.3 var(--font-sans, "Segoe UI", Arial, sans-serif); text-align: left; cursor: pointer; }
+    .ov3-area-list button:hover,.ov3-area-list button.on { border-color: rgba(225,189,118,.24); background: rgba(243,242,234,.075); color: var(--ov3-pearl); }
+    .ov3-area-list button.on { font-weight: 700; }
+    .ov3-area-list button:focus-visible,.ov3-ctl button:focus-visible { outline: 2px solid var(--ov3-gold); outline-offset: 2px; }
+    .ov3-area-list button > span:last-child { display: flex; align-items: center; gap: 7px; color: rgba(243,242,234,.66); font: 500 10px var(--font-mono); white-space: nowrap; }
+    .ov3-area-list em { color: var(--ov3-coral); font-style: normal; }
+    .ov3-area-empty { margin: 4px 0; color: rgba(243,242,234,.58); font-size: 11px; }
+    .ov3-l { position: absolute; top: 0; left: 0; z-index: 2; display: inline-flex; align-items: center; gap: 7px; min-height: 25px; padding: 4px 9px; border: 1px solid rgba(243,242,234,.24); border-radius: 999px; background: rgba(9,24,33,.78); color: var(--ov3-pearl); box-shadow: 0 8px 22px rgba(0,0,0,.24); backdrop-filter: blur(12px); font: 600 10px/1 var(--font-mono); text-align: left; cursor: pointer; white-space: nowrap; transition: opacity .25s,border-color .2s,background .2s,box-shadow .2s; }
+    .ov3-l::before { display: block; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ov3-gold); content: ""; box-shadow: 0 0 10px rgba(225,189,118,.6); }
+    .ov3-l.baseline::before { background: var(--ov3-cyan); box-shadow: 0 0 10px rgba(138,201,204,.56); }
+    .ov3-l.low-float::before,.ov3-l.risk::before { background: var(--ov3-coral); box-shadow: 0 0 10px rgba(239,147,130,.62); }
+    .ov3-l .n { display: inline; color: inherit; font-size: inherit; font-weight: 650; }
+    .ov3-l .r,.ov3-l .ov3-sb { display: none; }
+    .ov3-l:hover,.ov3-l:focus-visible,.ov3-l.hov { z-index: 5; border-color: var(--ov3-gold); background: rgba(9,24,33,.96); box-shadow: 0 0 0 2px rgba(225,189,118,.24),0 10px 24px rgba(0,0,0,.34); }
+    .ov3-l.on { z-index: 4; border-color: var(--ov3-gold); box-shadow: 0 0 0 2px rgba(225,189,118,.3),0 10px 26px rgba(0,0,0,.36); }
+    .ov3-l.off { opacity: .42; }
+    .ov3-l.filter-off { visibility: hidden !important; pointer-events: none !important; }
+    .ov3-stage.labels-hidden .ov3-l,.ov3-stage.labels-hidden .ov3-pin { visibility: hidden !important; pointer-events: none !important; }
+    .ov3-pin { position: absolute; top: 0; left: -.5px; z-index: 1; width: 1px; background: rgba(243,242,234,.52); box-shadow: 0 0 3px rgba(0,0,0,.55); pointer-events: none; }
+    .ov3-ctl { position: absolute; right: 14px; bottom: 14px; z-index: 6; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100% - 28px); padding: 6px; border: 1px solid rgba(243,242,234,.14); border-radius: 14px; background: rgba(9,24,33,.78); box-shadow: 0 12px 30px rgba(0,0,0,.24); backdrop-filter: blur(14px); }
+    .ov3-ctl button { min-height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ov3-pearl); font: 600 10px/1 var(--font-sans, "Segoe UI", Arial, sans-serif); cursor: pointer; transition: background .2s,border-color .2s; }
+    .ov3-ctl button:hover,.ov3-ctl button[aria-pressed="true"] { border-color: rgba(225,189,118,.25); background: rgba(243,242,234,.1); }
+    .ov3-hint { position: absolute; top: 16px; right: 16px; z-index: 1; max-width: min(280px,calc(100% - 420px)); margin: 0; color: rgba(243,242,234,.72); font-size: 11px; line-height: 1.5; text-align: right; text-shadow: 0 2px 12px rgba(0,0,0,.5); pointer-events: none; }
+    .ov3-status { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 24px; background: rgba(9,24,33,.92); color: var(--ov3-pearl); font-size: 13px; text-align: center; backdrop-filter: blur(12px); }
     .ov3-status[hidden] { display: none; }
-    @media (max-width:1000px) { .ov3 { grid-template-columns: minmax(0,1fr); } .ov3-stage { order: -1; height: 460px; } .ov3-side { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; } .ov3-hd,.ov3-leg,.ov3-oth { grid-column: 1/-1; } .ov3-fig + .ov3-fig { border-top: 0; padding-top: 0; } }
-    @media (max-width:700px) { .progress-visualization-header { align-items: flex-start; } .progress-asof { width: 100%; justify-content: space-between; } .progress-asof input { flex: 1; min-width: 0; } .ov3-stage { height: 430px; } .ov3-l { min-width: 25px; padding: 2px 3px 3px; border-radius: 4px; } .ov3-l .n { font-size: 9.5px; } .ov3-l .r b { font-size: 11px; } .ov3-l .r em { display: block; margin: 0; font-size: 10px; line-height: 1; } .ov3-l.big .n { font-size: 11px; } .ov3-l.big .r b { font-size: 13px; } .ov3-hint { display: none; } .ov3-side { padding: 18px 16px; } .ov3-ctl { right: 8px; bottom: 8px; gap: 4px; } .ov3-ctl button { min-width: 32px; height: 34px; padding: 0 8px; } }
+    .ov3-stage:fullscreen { background: var(--ov3-ink); }
+    @media (max-width:1000px) { .progress-visualization-tools { justify-content: flex-start; width: 100%; } .ov3 { height: min(82vh,780px); min-height: 680px; } .ov3-side { top: auto; right: 12px; bottom: 66px; left: 12px; width: auto; max-height: 300px; padding: 14px; } .ov3-oth { max-height: 130px; } .ov3-hint { max-width: 300px; } }
+    @media (max-width:700px) { .progress-visualization-header { align-items: flex-start; padding: 14px; } .progress-visualization-tools { align-items: flex-start; flex-direction: column; gap: 9px; } .progress-asof { width: 100%; justify-content: space-between; } .progress-asof input { flex: 1; min-width: 0; } .progress-filters { width: 100%; } .progress-filters button { flex: 1; padding: 0 6px; font-size: 10px; } .ov3 { height: 780px; min-height: 780px; border-radius: 18px; } .ov3-side { right: 8px; bottom: 70px; left: 8px; max-height: 338px; padding: 12px; gap: 9px; } .ov3-kpis { gap: 5px; } .ov3-fig { padding: 9px 7px; } .ov3-fig b { font-size: 21px; } .ov3-fig span { font-size: 9px; } .ov3-leg { gap: 5px; font-size: 9px; } .ov3-oth { max-height: 120px; } .ov3-area-list { max-height: 92px; } .ov3-hint { display: none; } .ov3-ctl { right: 8px; bottom: 8px; left: 8px; justify-content: center; max-width: none; gap: 2px; padding: 4px; } .ov3-ctl button { min-height: 32px; padding: 0 7px; font-size: 9px; } }
 
     .phase-overview { display: flex; flex-direction: column; gap: 14px; }
     .phase-frame-shell { position: relative; min-width: 0; overflow: hidden; border-radius: 10px; background: #080d17; }
@@ -2152,7 +2170,7 @@
   <script src="./construction-try-error.js?v=20261222-hierarchy-05"></script>
   <script src="./construction-dashboard.js?v=20261222-wbs-dashboard-01"></script>
   <script src="./review-access.js" defer></script>
-  <script src="./progress-three-scene.js?v=20261224-rev09-storage" defer></script>
+  <script src="./progress-three-scene.js?v=20261224-rev09-executive" defer></script>
   </head>
 <body>
   <div id="reviewAccessGate" class="review-access" role="dialog" aria-modal="true" aria-labelledby="reviewAccessTitle" aria-describedby="reviewAccessDescription">
@@ -4242,46 +4260,74 @@
               <header class="progress-visualization-header">
                 <div class="progress-visualization-heading">
                   <p class="progress-visualization-eyebrow">Waterfront masterplan · interactive model</p>
-                  <h2>Site overview</h2>
-                  <p>Choose a plot or change the date to see its scheduled work, baseline window, and low-float activities.</p>
+                  <h2>Executive site overview</h2>
+                  <p>Select a mansion or plot to focus the model and inspect its REV-09 schedule signals.</p>
                 </div>
-                <label class="progress-asof">Count schedule as of
-                  <input type="date" data-progress-date aria-label="Count schedule as of date" value="${today}" />
-                </label>
+                <div class="progress-visualization-tools">
+                  <label class="progress-asof">Count schedule as of
+                    <input type="date" data-progress-date aria-label="Count schedule as of date" value="${today}" />
+                  </label>
+                  <div class="progress-filters" data-progress-filters role="group" aria-label="Filter site areas">
+                    <button type="button" class="is-active" data-progress-filter="all" aria-pressed="true">All</button>
+                    <button type="button" data-progress-filter="low-float" aria-pressed="false">Low-float only</button>
+                    <button type="button" data-progress-filter="high-risk" aria-pressed="false" title="Baseline-window activities with 30 days or less total float">High risk</button>
+                  </div>
+                </div>
               </header>
 
               <section class="ov3" data-progress-overview aria-label="Interactive three-dimensional site overview">
-                <aside class="ov3-side" aria-label="Schedule summary and plot selection">
+                <aside class="ov3-side" aria-label="REV-09 schedule inspector">
                   <div class="ov3-hd">
+                    <p class="ov3-kicker">Portfolio signal</p>
                     <h3>Site overview</h3>
-                    <p class="ov3-now" data-progress-area>All areas</p>
+                    <p class="ov3-now" data-progress-area aria-live="polite">All areas</p>
                   </div>
-                  <div class="ov3-fig">
-                    <b data-progress-total>0</b>
-                    <span>Scheduled activities in this selection</span>
+                  <div class="ov3-kpis" aria-label="Selected schedule metrics">
+                    <div class="ov3-fig">
+                      <b data-progress-total>0</b>
+                      <span>Scheduled</span>
+                    </div>
+                    <div class="ov3-fig">
+                      <b data-progress-window>0</b>
+                      <span>Baseline window</span>
+                    </div>
+                    <div class="ov3-fig od">
+                      <b data-progress-low-float>0</b>
+                      <span>Low-float · ≤60d</span>
+                    </div>
                   </div>
-                  <div class="ov3-fig od">
-                    <b data-progress-window>0</b>
-                    <span>In the baseline window · low float ≤60 days: <strong data-progress-low-float>0</strong></span>
-                  </div>
-                  <div class="ov3-leg" aria-label="Legend">
-                    <span><i class="a"></i>Scheduled</span>
-                    <span><i class="u"></i>Baseline window</span>
-                    <span><i class="o"></i>Window with ≤60d float</span>
+                  <div class="ov3-distribution">
+                    <div class="ov3-dist-head">
+                      <span>Schedule distribution</span>
+                      <strong data-progress-share>0% in baseline</strong>
+                    </div>
+                    <div class="ov3-bar" data-progress-distribution role="img" aria-label="Schedule distribution">
+                      <i class="a" data-progress-segment="scheduled"></i>
+                      <i class="u" data-progress-segment="baseline"></i>
+                      <i class="o" data-progress-segment="low-float"></i>
+                    </div>
+                    <div class="ov3-leg" aria-label="Schedule distribution legend">
+                      <span><i class="a"></i>Scheduled outside baseline</span>
+                      <span><i class="u"></i>Baseline window</span>
+                      <span><i class="o"></i>Low-float ≤60d</span>
+                    </div>
                   </div>
                   <div class="ov3-oth">
                     <p>Explore an area</p>
-                    <div data-progress-areas></div>
+                    <input class="ov3-area-search" data-progress-search type="search" placeholder="Search mansions and plots" aria-label="Search mansions and plots" />
+                    <div class="ov3-area-list" data-progress-areas></div>
                   </div>
                 </aside>
                 <div class="ov3-stage" data-progress-stage aria-label="Rotatable 3D resort model">
-                  <p class="ov3-hint">Black number: scheduled activities. Red number: low-float work in the selected baseline window. Drag to rotate; choose a plot to focus.</p>
+                  <p class="ov3-hint">Compact pins mark each plot. Hover for schedule detail; select an area to focus and highlight it.</p>
                   <div class="ov3-ctl" role="toolbar" aria-label="3D model controls">
+                    <button type="button" data-z="home" title="Reset camera to the full site">Reset view</button>
+                    <button type="button" data-z="labels" aria-pressed="true" title="Show or hide plot labels">Labels on</button>
+                    <button type="button" data-z="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">Fullscreen</button>
                     <button type="button" data-z="l" aria-label="Turn left" title="Turn left">↶</button>
                     <button type="button" data-z="r" aria-label="Turn right" title="Turn right">↷</button>
                     <button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button>
                     <button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button>
-                    <button type="button" data-z="home">Whole site</button>
                   </div>
                   <div class="ov3-status" data-progress-status role="status" aria-live="polite">Loading the REV-09 schedule and 3D model…</div>
                 </div>
@@ -4301,7 +4347,7 @@
           }
         }, 12000);
 
-        const moduleUrl = new URL('./progress-visualization.js?v=20261224-rev09-storage', document.baseURI);
+        const moduleUrl = new URL('./progress-visualization.js?v=20261224-rev09-executive', document.baseURI);
         import(moduleUrl.href)
           .then(({ mountProgressVisualization }) => {
             window.clearTimeout(moduleLoadTimeout);

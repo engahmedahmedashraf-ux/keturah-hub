@@ -20,11 +20,23 @@ function baselineWindow(activity, asOf) {
 
 function getMetrics(activities, asOf) {
   const active = activities.filter((activity) => baselineWindow(activity, asOf));
+  const hasFloatValue = (activity) => activity.totalFloatDays !== null
+    && activity.totalFloatDays !== undefined
+    && activity.totalFloatDays !== ''
+    && Number.isFinite(Number(activity.totalFloatDays));
+  const lowFloat = active.filter((activity) => hasFloatValue(activity) && Number(activity.totalFloatDays) <= 60);
   return {
     t: activities.length,
     ur: active.length,
-    od: active.filter((activity) => Number(activity.totalFloatDays) <= 60).length,
+    od: lowFloat.length,
+    hr: lowFloat.filter((activity) => Number(activity.totalFloatDays) <= 30).length,
   };
+}
+
+function matchesFilter(metrics, filter) {
+  if (filter === 'low-float') return metrics.od > 0;
+  if (filter === 'high-risk') return metrics.hr > 0;
+  return true;
 }
 
 export async function mountProgressVisualization(root) {
@@ -36,10 +48,14 @@ export async function mountProgressVisualization(root) {
   const dateInput = root.querySelector('[data-progress-date]')
     || root.parentElement?.querySelector('[data-progress-date]');
   const areasHost = root.querySelector('[data-progress-areas]');
+  const areaSearch = root.querySelector('[data-progress-search]');
+  const filterHost = root.querySelector('[data-progress-filters]');
   const summaryArea = root.querySelector('[data-progress-area]');
   const summaryTotal = root.querySelector('[data-progress-total]');
   const summaryWindow = root.querySelector('[data-progress-window]');
   const summaryLowFloat = root.querySelector('[data-progress-low-float]');
+  const summaryShare = root.querySelector('[data-progress-share]');
+  const distribution = root.querySelector('[data-progress-distribution]');
   const controls = root.querySelector('.ov3-ctl');
 
   if (!stage) {
@@ -78,10 +94,10 @@ export async function mountProgressVisualization(root) {
     if (!Array.isArray(source.activities) || source.activities.length === 0) {
       throw new Error('The REV-09 schedule contains no activities.');
     }
+
     const activities = source.activities;
     const byArea = new Map();
     const unplaced = [];
-
     activities.forEach((activity) => {
       const area = activityArea(activity);
       if (!area) {
@@ -95,6 +111,7 @@ export async function mountProgressVisualization(root) {
     let viewer = null;
     let modelAreas = Array.from(byArea.keys());
     let selectedArea = 'all';
+    let activeFilter = 'all';
     const allRows = activities;
     const asOfValue = () => dateInput?.value || new Date().toISOString().slice(0, 10);
     const selectedRows = () => {
@@ -102,6 +119,30 @@ export async function mountProgressVisualization(root) {
       if (selectedArea === 'Shared and enabling works') return unplaced;
       return byArea.get(selectedArea) || [];
     };
+    const rowsForArea = (area) => {
+      if (area === 'all') return allRows;
+      if (area === 'Shared and enabling works') return unplaced;
+      return byArea.get(area) || [];
+    };
+
+    function updateDistribution(metrics) {
+      if (!distribution) return;
+      const denominator = metrics.t || 1;
+      const share = metrics.t ? Math.round((metrics.ur / metrics.t) * 100) : 0;
+      if (summaryShare) summaryShare.textContent = `${share}% in baseline`;
+      distribution.setAttribute('aria-label', `${formatNumber(metrics.t)} scheduled activities; ${formatNumber(metrics.ur)} in the baseline window; ${formatNumber(metrics.od)} with 60 days or less total float`);
+      const segments = [
+        ['scheduled', Math.max(0, metrics.t - metrics.ur), 'Scheduled outside baseline'],
+        ['baseline', Math.max(0, metrics.ur - metrics.od), 'Baseline window, above 60 days float'],
+        ['low-float', metrics.od, 'Low-float, 60 days or less'],
+      ];
+      segments.forEach(([name, count, label]) => {
+        const segment = distribution.querySelector(`[data-progress-segment="${name}"]`);
+        if (!segment) return;
+        segment.style.width = `${(count / denominator) * 100}%`;
+        segment.title = `${label}: ${formatNumber(count)}`;
+      });
+    }
 
     function updateSummary() {
       const metrics = getMetrics(selectedRows(), asOfValue());
@@ -109,22 +150,31 @@ export async function mountProgressVisualization(root) {
       if (summaryTotal) summaryTotal.textContent = formatNumber(metrics.t);
       if (summaryWindow) summaryWindow.textContent = formatNumber(metrics.ur);
       if (summaryLowFloat) summaryLowFloat.textContent = formatNumber(metrics.od);
+      updateDistribution(metrics);
+    }
+
+    function renderFilters() {
+      filterHost?.querySelectorAll('[data-progress-filter]').forEach((button) => {
+        const active = button.dataset.progressFilter === activeFilter;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
     }
 
     function renderAreaButtons() {
       if (!areasHost) return;
+      const query = areaSearch?.value.trim().toLocaleLowerCase() || '';
       const names = ['All areas', ...modelAreas];
       if (unplaced.length) names.push('Shared and enabling works');
       areasHost.replaceChildren();
+      let visibleCount = 0;
 
       names.forEach((name) => {
         const area = name === 'All areas' ? 'all' : name;
-        const rows = area === 'all'
-          ? allRows
-          : area === 'Shared and enabling works'
-            ? unplaced
-            : byArea.get(area) || [];
+        const rows = rowsForArea(area);
         const metrics = getMetrics(rows, asOfValue());
+        if (area !== 'all' && query && !name.toLocaleLowerCase().includes(query)) return;
+        if (area !== 'all' && !matchesFilter(metrics, activeFilter)) return;
         const button = document.createElement('button');
         const label = document.createElement('span');
         const value = document.createElement('span');
@@ -132,25 +182,41 @@ export async function mountProgressVisualization(root) {
         value.textContent = formatNumber(metrics.t);
         if (metrics.od) {
           const lowFloat = document.createElement('em');
-          lowFloat.textContent = formatNumber(metrics.od);
+          lowFloat.textContent = `${formatNumber(metrics.od)} ≤60d`;
           value.append(lowFloat);
         }
         button.type = 'button';
+        button.dataset.area = area;
         button.className = selectedArea === area ? 'on' : '';
         button.setAttribute('aria-pressed', String(selectedArea === area));
         button.append(label, value);
         button.addEventListener('click', () => selectArea(area));
         areasHost.append(button);
+        if (area !== 'all') visibleCount += 1;
       });
+
+      if (!visibleCount) {
+        const empty = document.createElement('p');
+        empty.className = 'ov3-area-empty';
+        empty.textContent = 'No areas match this search and filter.';
+        areasHost.append(empty);
+      }
     }
 
-    function updateViewerData() {
+    function applyFilter() {
       if (!viewer) return;
-      const asOf = asOfValue();
-      const modelData = Object.fromEntries(modelAreas.map((area) => [area, getMetrics(byArea.get(area) || [], asOf)]));
-      viewer.data(modelData);
-      updateSummary();
-      renderAreaButtons();
+      stage.querySelectorAll('.ov3-l[data-area]').forEach((label) => {
+        const metrics = getMetrics(byArea.get(label.dataset.area) || [], asOfValue());
+        const hidden = !matchesFilter(metrics, activeFilter);
+        label.classList.toggle('filter-off', hidden);
+        if (hidden) {
+          label.setAttribute('aria-hidden', 'true');
+          label.tabIndex = -1;
+        } else {
+          label.removeAttribute('aria-hidden');
+          label.removeAttribute('tabindex');
+        }
+      });
     }
 
     function selectArea(area) {
@@ -159,7 +225,7 @@ export async function mountProgressVisualization(root) {
         if (selectedArea === 'all') {
           viewer.select('');
           viewer.home();
-        } else {
+        } else if (selectedArea !== 'Shared and enabling works') {
           viewer.select(selectedArea);
         }
       }
@@ -168,6 +234,7 @@ export async function mountProgressVisualization(root) {
     }
 
     updateSummary();
+    renderFilters();
     renderAreaButtons();
     if (status) status.textContent = 'Preparing the 3D site view…';
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -175,7 +242,7 @@ export async function mountProgressVisualization(root) {
     viewer = window.KTR3D.init(stage, {
       reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       pick: (area) => selectArea(area),
-      aria: (area, metrics) => `${area}: ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float`,
+      aria: (area, metrics) => `${area}: ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
     });
     const viewerAreas = Object.keys(viewer?.areas || {});
     if (!viewerAreas.length) throw new Error('The 3D model did not expose any plot areas.');
@@ -191,21 +258,62 @@ export async function mountProgressVisualization(root) {
     }
     modelAreas = viewerAreas;
 
+    filterHost?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-progress-filter]');
+      if (!button) return;
+      activeFilter = button.dataset.progressFilter || 'all';
+      if (selectedArea !== 'all' && !matchesFilter(getMetrics(rowsForArea(selectedArea), asOfValue()), activeFilter)) {
+        selectArea('all');
+      }
+      renderFilters();
+      applyFilter();
+      renderAreaButtons();
+    });
+
+    areaSearch?.addEventListener('input', renderAreaButtons);
     controls?.addEventListener('click', (event) => {
-      const action = event.target.closest('button')?.dataset.z;
+      const button = event.target.closest('button');
+      const action = button?.dataset.z;
       if (action === 'in') viewer.zoomBy(0.8);
       else if (action === 'out') viewer.zoomBy(1.25);
       else if (action === 'l') viewer.turn(-0.5);
       else if (action === 'r') viewer.turn(0.5);
       else if (action === 'home') selectArea('all');
+      else if (action === 'labels') {
+        const showLabels = button.getAttribute('aria-pressed') !== 'true';
+        stage.classList.toggle('labels-hidden', !showLabels);
+        button.setAttribute('aria-pressed', String(showLabels));
+        button.textContent = showLabels ? 'Labels on' : 'Labels off';
+      } else if (action === 'fullscreen') {
+        const fullscreenAction = document.fullscreenElement === stage
+          ? document.exitFullscreen?.()
+          : stage.requestFullscreen?.();
+        fullscreenAction?.catch(() => {
+          button.title = 'Fullscreen is unavailable in this preview context';
+        });
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const fullscreenButton = controls?.querySelector('[data-z="fullscreen"]');
+      const isFullscreen = document.fullscreenElement === stage;
+      if (!fullscreenButton) return;
+      fullscreenButton.textContent = isFullscreen ? 'Exit fullscreen' : 'Fullscreen';
+      fullscreenButton.setAttribute('aria-label', isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen');
+      fullscreenButton.title = isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
     });
 
     dateInput?.addEventListener('change', () => {
       updateViewerData();
-      if (selectedArea !== 'all' && selectedArea !== 'Shared and enabling works') viewer.select(selectedArea);
+      if (selectedArea !== 'all' && !matchesFilter(getMetrics(rowsForArea(selectedArea), asOfValue()), activeFilter)) {
+        selectArea('all');
+      }
+      applyFilter();
+      renderAreaButtons();
     });
 
     updateViewerData();
+    applyFilter();
     if (status) status.hidden = true;
   } catch (error) {
     root.dataset.sceneMounted = 'false';
