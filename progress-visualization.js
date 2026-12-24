@@ -158,32 +158,38 @@ export async function mountProgressVisualization(root) {
 
     function assetDetailsFor(assetLabel, fallbackArea) {
       const code = normalizeAssetCode(assetLabel);
-      const mansionMatch = code.match(/^(?:m|mansion)0?(\d{1,2})$/);
-      if (mansionMatch) {
-        const mansionNumber = Number(mansionMatch[1]);
+      const mansionMeta = source.assets?.find((asset) => {
+        const number = String(asset.number);
+        const paddedNumber = number.padStart(2, '0');
+        const aliases = [`m${number}`, `m${paddedNumber}`, `mansion${number}`, `mansion${paddedNumber}`];
+        return aliases.some((alias) => code === alias || code.startsWith(alias));
+      });
+      if (mansionMeta) {
+        const mansionNumber = Number(mansionMeta.number);
         const area = `Mansion ${String(mansionNumber).padStart(2, '0')}`;
-        const meta = source.assets?.find((asset) => asset.number === mansionNumber);
         return {
           title: area,
-          label: meta?.label || `Mansion ${String(mansionNumber).padStart(2, '0')}`,
-          meta,
+          label: mansionMeta.label || area,
+          meta: mansionMeta,
         };
       }
 
-      const buildingMatch = code.match(/^([bgcf])0?(\d{1,2})?$/);
-      if (buildingMatch) {
-        const digits = buildingMatch[2] ? String(Number(buildingMatch[2])).padStart(2, '0') : '';
-        const unitCode = `${buildingMatch[1]}${digits}`;
-        const group = buildingMatch[1] === 'b' ? 'PLOT16' : 'PLOT14';
-        const units = group === 'PLOT16' ? source.plot16?.units || [] : source.plot14?.units || [];
-        const meta = units.find((unit) => {
-          const fields = [unit.id, unit.name, unit.label].map(normalizeAssetCode);
-          return fields.some((field) => field.endsWith(unitCode));
-        });
+      const units = [
+        ...(source.plot14?.units || []).map((unit) => ({ unit, group: 'PLOT14' })),
+        ...(source.plot16?.units || []).map((unit) => ({ unit, group: 'PLOT16' })),
+      ];
+      const matchingUnit = units.find(({ unit }) => {
+        const match = normalizeAssetCode(unit.id).match(/([bgcf])0?(\d{1,2})$/);
+        if (!match) return false;
+        const unitCode = `${match[1]}${String(Number(match[2])).padStart(2, '0')}`;
+        return code === unitCode || code.startsWith(unitCode);
+      });
+      if (matchingUnit) {
+        const { unit, group } = matchingUnit;
         return {
-          title: meta?.label || `Building ${unitCode.toUpperCase()}`,
+          title: unit.label || unit.name || 'Building',
           label: group === 'PLOT16' ? 'Plot 16' : 'Plot 14',
-          meta,
+          meta: unit,
         };
       }
 
@@ -360,9 +366,9 @@ export async function mountProgressVisualization(root) {
       viewer.data(metricsByArea);
     }
 
-    function selectArea(area) {
+    function selectArea(area, { syncViewer = true } = {}) {
       selectedArea = area || 'all';
-      if (viewer) {
+      if (viewer && syncViewer) {
         if (selectedArea === 'all') {
           viewer.select('');
           viewer.home();
@@ -383,7 +389,7 @@ export async function mountProgressVisualization(root) {
     viewer = window.KTR3D.init(stage, {
       reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       pick: (area) => {
-        selectArea(area);
+        selectArea(area, { syncViewer: false });
         renderAssetDetails(area, area);
       },
       aria: (area, metrics, label) => `${label || area} (${area}): ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
