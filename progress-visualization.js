@@ -251,7 +251,7 @@ export async function mountProgressVisualization(root) {
     viewer = window.KTR3D.init(stage, {
       reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       pick: (area) => selectArea(area),
-      aria: (area, metrics) => `${area}: ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
+      aria: (area, metrics, label) => `${label || area} (${area}): ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
     });
     const viewerAreas = Object.keys(viewer?.areas || {});
     if (!viewerAreas.length) throw new Error('The 3D model did not expose any plot areas.');

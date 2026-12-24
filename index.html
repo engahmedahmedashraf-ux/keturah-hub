@@ -685,14 +685,12 @@
     .ov3-area-list button > span:last-child { display: flex; align-items: center; gap: 7px; color: rgba(243,242,234,.66); font: 500 10px var(--font-mono); white-space: nowrap; }
     .ov3-area-list em { color: var(--ov3-coral); font-style: normal; }
     .ov3-area-empty { margin: 4px 0; color: rgba(243,242,234,.58); font-size: 11px; }
-    .ov3-l { position: absolute; top: 0; left: 0; z-index: 2; display: inline-flex; align-items: center; gap: 7px; min-height: 25px; padding: 4px 9px; border: 1px solid rgba(243,242,234,.24); border-radius: 999px; background: rgba(9,24,33,.78); color: var(--ov3-pearl); box-shadow: 0 8px 22px rgba(0,0,0,.24); backdrop-filter: blur(12px); font: 600 10px/1 var(--font-mono); text-align: left; cursor: pointer; white-space: nowrap; transition: opacity .25s,border-color .2s,background .2s,box-shadow .2s; }
-    .ov3-l::before { display: block; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ov3-gold); content: ""; box-shadow: 0 0 10px rgba(225,189,118,.6); }
-    .ov3-l.baseline::before { background: var(--ov3-cyan); box-shadow: 0 0 10px rgba(138,201,204,.56); }
-    .ov3-l.low-float::before,.ov3-l.risk::before { background: var(--ov3-coral); box-shadow: 0 0 10px rgba(239,147,130,.62); }
-    .ov3-l .n { display: inline; color: inherit; font-size: inherit; font-weight: 650; }
+    .ov3-l { position: absolute; top: 0; left: 0; z-index: 2; display: inline-flex; align-items: center; justify-content: center; min-width: 54px; min-height: 32px; padding: 7px 9px; border: 1px solid #226d2c; border-radius: 3px; background: #42a33d; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.34); font: 700 12px/1 var(--font-sans, Arial, sans-serif); text-align: center; cursor: pointer; white-space: nowrap; transition: opacity .25s,border-color .2s,background .2s,box-shadow .2s; }
+    .ov3-l::before { display: none; content: none; }
+    .ov3-l .n { display: inline; color: inherit; font-size: inherit; font-weight: 700; }
     .ov3-l .r,.ov3-l .ov3-sb { display: none; }
-    .ov3-l:hover,.ov3-l:focus-visible,.ov3-l.hov { z-index: 5; border-color: var(--ov3-gold); background: rgba(9,24,33,.96); box-shadow: 0 0 0 2px rgba(225,189,118,.24),0 10px 24px rgba(0,0,0,.34); }
-    .ov3-l.on { z-index: 4; border-color: var(--ov3-gold); box-shadow: 0 0 0 2px rgba(225,189,118,.3),0 10px 26px rgba(0,0,0,.36); }
+    .ov3-l:hover,.ov3-l:focus-visible,.ov3-l.hov { z-index: 5; border-color: #fff; background: #347e31; box-shadow: 0 0 0 2px rgba(255,255,255,.35),0 8px 18px rgba(0,0,0,.34); }
+    .ov3-l.on { z-index: 4; border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.45),0 8px 18px rgba(0,0,0,.36); }
     .ov3-l.off { opacity: .42; }
     .ov3-l.filter-off { visibility: hidden !important; pointer-events: none !important; }
     .ov3-stage.labels-hidden .ov3-l,.ov3-stage.labels-hidden .ov3-pin { visibility: hidden !important; pointer-events: none !important; }
@@ -2170,7 +2168,7 @@
   <script src="./construction-try-error.js?v=20261222-hierarchy-05"></script>
   <script src="./construction-dashboard.js?v=20261222-wbs-dashboard-01"></script>
   <script src="./review-access.js" defer></script>
-  <script src="./progress-three-scene.js?v=20261224-rev09-daylight" defer></script>
+  <script src="./progress-three-scene.js?v=20261224-rev09-building-labels" defer></script>
   </head>
 <body>
   <div id="reviewAccessGate" class="review-access" role="dialog" aria-modal="true" aria-labelledby="reviewAccessTitle" aria-describedby="reviewAccessDescription">
@@ -4276,50 +4274,8 @@
               </header>
 
               <section class="ov3" data-progress-overview aria-label="Interactive three-dimensional site overview">
-                <aside class="ov3-side" aria-label="REV-09 schedule inspector">
-                  <div class="ov3-hd">
-                    <p class="ov3-kicker">Portfolio signal</p>
-                    <h3>Site overview</h3>
-                    <p class="ov3-now" data-progress-area aria-live="polite">All areas</p>
-                  </div>
-                  <div class="ov3-kpis" aria-label="Selected schedule metrics">
-                    <div class="ov3-fig">
-                      <b data-progress-total>0</b>
-                      <span>Scheduled</span>
-                    </div>
-                    <div class="ov3-fig">
-                      <b data-progress-window>0</b>
-                      <span>Baseline window</span>
-                    </div>
-                    <div class="ov3-fig od">
-                      <b data-progress-low-float>0</b>
-                      <span>Low-float · ≤60d</span>
-                    </div>
-                  </div>
-                  <div class="ov3-distribution">
-                    <div class="ov3-dist-head">
-                      <span>Schedule distribution</span>
-                      <strong data-progress-share>0% in baseline</strong>
-                    </div>
-                    <div class="ov3-bar" data-progress-distribution role="img" aria-label="Schedule distribution">
-                      <i class="a" data-progress-segment="scheduled"></i>
-                      <i class="u" data-progress-segment="baseline"></i>
-                      <i class="o" data-progress-segment="low-float"></i>
-                    </div>
-                    <div class="ov3-leg" aria-label="Schedule distribution legend">
-                      <span><i class="a"></i>Scheduled outside baseline</span>
-                      <span><i class="u"></i>Baseline window</span>
-                      <span><i class="o"></i>Low-float ≤60d</span>
-                    </div>
-                  </div>
-                  <div class="ov3-oth">
-                    <p>Explore an area</p>
-                    <input class="ov3-area-search" data-progress-search type="search" placeholder="Search mansions and plots" aria-label="Search mansions and plots" />
-                    <div class="ov3-area-list" data-progress-areas></div>
-                  </div>
-                </aside>
                 <div class="ov3-stage" data-progress-stage aria-label="Rotatable 3D resort model">
-                  <p class="ov3-hint">Compact pins mark each plot. Hover for schedule detail; select an area to focus and highlight it.</p>
+                  <p class="ov3-hint">Green labels identify each building. Hover for schedule detail; select a label to focus its area.</p>
                   <div class="ov3-ctl" role="toolbar" aria-label="3D model controls">
                     <button type="button" data-z="home" title="Reset camera to the full site">Reset view</button>
                     <button type="button" data-z="labels" aria-pressed="true" title="Show or hide plot labels">Labels on</button>
@@ -4347,7 +4303,7 @@
           }
         }, 12000);
 
-        const moduleUrl = new URL('./progress-visualization.js?v=20261224-rev09-executive', document.baseURI);
+        const moduleUrl = new URL('./progress-visualization.js?v=20261224-rev09-building-labels', document.baseURI);
         import(moduleUrl.href)
           .then(({ mountProgressVisualization }) => {
             window.clearTimeout(moduleLoadTimeout);
