@@ -43,13 +43,13 @@ export async function mountProgressVisualization(root) {
   if (!root || root.dataset.sceneMounted === 'true') return;
   root.dataset.sceneMounted = 'true';
 
+  const visualization = root.closest('.progress-visualization') || root;
   const stage = root.querySelector('[data-progress-stage]');
   const status = root.querySelector('[data-progress-status]');
-  const dateInput = root.querySelector('[data-progress-date]')
-    || root.parentElement?.querySelector('[data-progress-date]');
+  const dateInput = visualization.querySelector('[data-progress-date]');
   const areasHost = root.querySelector('[data-progress-areas]');
   const areaSearch = root.querySelector('[data-progress-search]');
-  const filterHost = root.querySelector('[data-progress-filters]');
+  const filterHost = visualization.querySelector('[data-progress-filters]');
   const summaryArea = root.querySelector('[data-progress-area]');
   const summaryTotal = root.querySelector('[data-progress-total]');
   const summaryWindow = root.querySelector('[data-progress-window]');
@@ -267,8 +267,8 @@ export async function mountProgressVisualization(root) {
     }
     modelAreas = viewerAreas;
 
-    const tourTrigger = root.querySelector('[data-progress-tour-start]');
-    const tourDialog = root.querySelector('[data-progress-tour-dialog]');
+    const tourTrigger = visualization.querySelector('[data-progress-tour-start]');
+    const tourDialog = visualization.querySelector('[data-progress-tour-dialog]');
     if (tourTrigger && tourDialog?.showModal) {
       const tourCount = tourDialog.querySelector('[data-progress-tour-count]');
       const tourTitle = tourDialog.querySelector('[data-progress-tour-title]');
@@ -302,10 +302,10 @@ export async function mountProgressVisualization(root) {
 
       function renderTourStep() {
         const step = tourSteps[activeTourStep];
-        root.querySelectorAll('.progress-tour-highlight').forEach((element) => {
+        visualization.querySelectorAll('.progress-tour-highlight').forEach((element) => {
           element.classList.remove('progress-tour-highlight');
         });
-        const target = root.querySelector(step.selector) || stage;
+        const target = visualization.querySelector(step.selector) || stage;
         target.classList.add('progress-tour-highlight');
         tourCount.textContent = `Step ${activeTourStep + 1} of ${tourSteps.length}`;
         tourTitle.textContent = step.title;
@@ -335,7 +335,7 @@ export async function mountProgressVisualization(root) {
       });
       closeButton.addEventListener('click', () => tourDialog.close());
       tourDialog.addEventListener('close', () => {
-        root.querySelectorAll('.progress-tour-highlight').forEach((element) => {
+        visualization.querySelectorAll('.progress-tour-highlight').forEach((element) => {
           element.classList.remove('progress-tour-highlight');
         });
       });
