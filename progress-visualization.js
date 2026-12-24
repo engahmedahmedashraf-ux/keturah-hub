@@ -267,6 +267,80 @@ export async function mountProgressVisualization(root) {
     }
     modelAreas = viewerAreas;
 
+    const tourTrigger = root.querySelector('[data-progress-tour-start]');
+    const tourDialog = root.querySelector('[data-progress-tour-dialog]');
+    if (tourTrigger && tourDialog?.showModal) {
+      const tourCount = tourDialog.querySelector('[data-progress-tour-count]');
+      const tourTitle = tourDialog.querySelector('[data-progress-tour-title]');
+      const tourDescription = tourDialog.querySelector('[data-progress-tour-description]');
+      const previousButton = tourDialog.querySelector('[data-progress-tour-previous]');
+      const nextButton = tourDialog.querySelector('[data-progress-tour-next]');
+      const closeButton = tourDialog.querySelector('[data-progress-tour-close]');
+      const tourSteps = [
+        {
+          selector: '[data-progress-date]',
+          title: 'Choose a schedule date',
+          description: 'Set the as-of date to calculate which REV-09 activities are active and their float.',
+        },
+        {
+          selector: '[data-progress-filters]',
+          title: 'Narrow by schedule risk',
+          description: 'Low-float shows areas with 60 days or less total float. High risk narrows that to 30 days or less.',
+        },
+        {
+          selector: '.ov3-l[data-area]:not(.filter-off)',
+          title: 'Find and focus a building',
+          description: 'Green tags identify each plotted building. Select a tag to focus that area and inspect its schedule signals.',
+        },
+        {
+          selector: '.ov3-ctl',
+          title: 'Navigate the 3D model',
+          description: 'Reset view restores the full site; Labels toggles tags; the arrows turn the view, + and − zoom, and Fullscreen expands the model.',
+        },
+      ];
+      let activeTourStep = 0;
+
+      function renderTourStep() {
+        const step = tourSteps[activeTourStep];
+        root.querySelectorAll('.progress-tour-highlight').forEach((element) => {
+          element.classList.remove('progress-tour-highlight');
+        });
+        const target = root.querySelector(step.selector) || stage;
+        target.classList.add('progress-tour-highlight');
+        tourCount.textContent = `Step ${activeTourStep + 1} of ${tourSteps.length}`;
+        tourTitle.textContent = step.title;
+        tourDescription.textContent = step.description;
+        previousButton.disabled = activeTourStep === 0;
+        nextButton.textContent = activeTourStep === tourSteps.length - 1 ? 'Finish walkthrough' : 'Next';
+      }
+
+      tourTrigger.addEventListener('click', () => {
+        activeTourStep = 0;
+        renderTourStep();
+        tourDialog.showModal();
+        closeButton.focus();
+      });
+      previousButton.addEventListener('click', () => {
+        if (activeTourStep === 0) return;
+        activeTourStep -= 1;
+        renderTourStep();
+      });
+      nextButton.addEventListener('click', () => {
+        if (activeTourStep === tourSteps.length - 1) {
+          tourDialog.close();
+          return;
+        }
+        activeTourStep += 1;
+        renderTourStep();
+      });
+      closeButton.addEventListener('click', () => tourDialog.close());
+      tourDialog.addEventListener('close', () => {
+        root.querySelectorAll('.progress-tour-highlight').forEach((element) => {
+          element.classList.remove('progress-tour-highlight');
+        });
+      });
+    }
+
     filterHost?.addEventListener('click', (event) => {
       const button = event.target.closest('[data-progress-filter]');
       if (!button) return;
