@@ -46,7 +46,10 @@ export async function mountProgressVisualization(root) {
   try {
     if (!window.KTR3D?.init) throw new Error('The reference 3D engine is unavailable.');
 
-    const response = await fetch('./construction-data.json');
+    if (status) status.textContent = 'Loading schedule data…';
+    const response = await fetch('./construction-data.json', {
+      signal: AbortSignal.timeout(10000),
+    });
     if (!response.ok) throw new Error('The Rev-09 schedule could not be loaded.');
     const source = await response.json();
     const activities = Array.isArray(source.activities) ? source.activities : [];

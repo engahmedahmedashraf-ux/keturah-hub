@@ -2152,7 +2152,7 @@
   <script src="./construction-try-error.js?v=20261222-hierarchy-05"></script>
   <script src="./construction-dashboard.js?v=20261222-wbs-dashboard-01"></script>
   <script src="./review-access.js" defer></script>
-  <script src="./progress-three-scene.js" defer></script>
+  <script src="./progress-three-scene.js?v=20261224-progress-startup" defer></script>
   </head>
 <body>
   <div id="reviewAccessGate" class="review-access" role="dialog" aria-modal="true" aria-labelledby="reviewAccessTitle" aria-describedby="reviewAccessDescription">
@@ -4283,7 +4283,7 @@
                     <button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button>
                     <button type="button" data-z="home">Whole site</button>
                   </div>
-                  <div class="ov3-status" data-progress-status role="status" aria-live="polite">Loading the supplied 3D site model…</div>
+                  <div class="ov3-status" data-progress-status role="status" aria-live="polite">Connecting to the 3D viewer…</div>
                 </div>
               </section>
               <p class="progress-source-note">The 3D model and plot locations are taken from the supplied QA/QC dashboard. Activity counts are calculated from the Rev-09 construction schedule.</p>
@@ -4291,13 +4291,26 @@
           </section>
         `;
 
-        import('./progress-visualization.js')
+        const progressRoot = host.querySelector('[data-progress-overview]');
+        const initialStatus = progressRoot?.querySelector('[data-progress-status]');
+        if (initialStatus) initialStatus.textContent = 'Connecting to the 3D viewer…';
+        const moduleLoadTimeout = window.setTimeout(() => {
+          const status = progressRoot?.querySelector('[data-progress-status]');
+          if (status && !status.hidden && progressRoot.isConnected) {
+            status.textContent = 'The viewer is taking longer than expected. Reload the Progress tab to retry.';
+          }
+        }, 12000);
+
+        import('./progress-visualization.js?v=20261224-progress-startup')
           .then(({ mountProgressVisualization }) => {
-            if (host.isConnected) mountProgressVisualization(host.querySelector('[data-progress-overview]'));
+            window.clearTimeout(moduleLoadTimeout);
+            if (progressRoot?.isConnected) mountProgressVisualization(progressRoot);
           })
-          .catch(() => {
-            const status = host.querySelector('[data-progress-status]');
-            if (status) status.textContent = 'The site model could not be loaded. Reload the Progress tab and try again.';
+          .catch((error) => {
+            window.clearTimeout(moduleLoadTimeout);
+            const status = progressRoot?.querySelector('[data-progress-status]');
+            if (status) status.textContent = 'The 3D viewer could not load. Reload the Progress tab to retry.';
+            console.error('[v0] Progress viewer module failed to load:', error);
           });
       }
 
