@@ -1082,6 +1082,74 @@
     .baseline-table tr:last-child td { border-bottom: none; }
     .baseline-table tr:hover td { background: rgba(22, 34, 59, 0.55); }
 
+    .critical-path-report { display: flex; flex-direction: column; gap: 14px; }
+    .critical-path-header, .critical-path-panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+    .critical-path-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 20px 22px; }
+    .critical-path-eyebrow { margin: 0; color: var(--accent-sky); font-family: var(--font-mono); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+    .critical-path-title { margin: 5px 0 3px; color: var(--text-primary); font-size: clamp(21px, 2vw, 28px); font-weight: 800; line-height: 1.2; }
+    .critical-path-subtitle { margin: 0; color: var(--text-muted); font-size: 13px; }
+    .critical-path-source { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--accent-sky-border); border-radius: var(--radius-sm); background: var(--bg-surface-elevated); color: var(--text-primary); font-size: 12px; font-weight: 700; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    .critical-path-source:hover { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
+    .critical-path-source:focus-visible, .critical-path-search:focus-visible, .critical-path-select:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
+    .critical-path-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .critical-path-metric { min-width: 0; padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-inset); }
+    .critical-path-metric-label { display: block; color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .critical-path-metric-value { display: block; margin-top: 5px; color: var(--text-primary); font-family: var(--font-mono); font-size: clamp(15px, 1.3vw, 20px); font-weight: 800; line-height: 1.25; }
+    .critical-path-metric-value.is-critical { color: var(--accent-gold); }
+    .critical-path-panel { min-width: 0; padding: 18px 20px; }
+    .critical-path-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .critical-path-panel-title { margin: 0; color: var(--text-primary); font-size: 15px; font-weight: 800; }
+    .critical-path-panel-copy { margin: 3px 0 0; color: var(--text-muted); font-size: 12px; }
+    .critical-path-gantt-viewport { overflow-x: auto; margin-top: 16px; padding: 4px 2px; }
+    .critical-path-gantt { min-width: 960px; }
+    .critical-path-gantt-axis, .critical-path-gantt-row { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 16px; }
+    .critical-path-gantt-axis { align-items: end; min-height: 40px; border-bottom: 1px solid var(--border-subtle); }
+    .critical-path-gantt-axis-label { padding-bottom: 8px; color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .critical-path-gantt-axis-track { position: relative; min-height: 34px; }
+    .critical-path-gantt-axis-tick { position: absolute; bottom: 6px; left: var(--tick-position); transform: translateX(-50%); color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
+    .critical-path-gantt-axis-tick.is-start { transform: none; }
+    .critical-path-gantt-axis-tick.is-end { transform: translateX(-100%); }
+    .critical-path-gantt-row { align-items: center; min-height: 48px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
+    .critical-path-gantt-row:last-child { border-bottom: none; }
+    .critical-path-gantt-label { display: flex; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 0; }
+    .critical-path-gantt-label strong { overflow: hidden; color: var(--text-primary); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+    .critical-path-gantt-label span { overflow: hidden; color: var(--text-muted); font-family: var(--font-mono); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .critical-path-gantt-track { position: relative; min-height: 32px; background: var(--bg-inset); }
+    .critical-path-gantt-gridline { position: absolute; z-index: 1; inset-block: 0; left: var(--tick-position); width: 1px; background: rgba(148, 163, 184, 0.12); pointer-events: none; }
+    .critical-path-gantt-bar { position: absolute; z-index: 2; top: 50%; left: var(--bar-start); width: var(--bar-width); height: 13px; min-width: 3px; transform: translateY(-50%); border: 1px solid var(--accent-gold-border); border-radius: 3px; background: var(--accent-gold); }
+    .critical-path-gantt-marker { position: absolute; z-index: 3; top: 50%; left: var(--marker-position); width: 11px; height: 11px; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid var(--bg-surface); background: var(--accent-gold); }
+    .critical-path-gantt-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--text-muted); font-size: 10px; }
+    .critical-path-gantt-legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .critical-path-gantt-legend-bar { width: 18px; height: 8px; border: 1px solid var(--accent-gold-border); border-radius: 2px; background: var(--accent-gold); }
+    .critical-path-gantt-legend-marker { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--accent-gold-border); background: var(--accent-gold); }
+    .critical-path-gantt-empty { margin: 0; padding: 24px; color: var(--text-muted); font-size: 12px; text-align: center; }
+    .critical-path-overlap-note { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+    .critical-path-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; }
+    .critical-path-search { flex: 1 1 260px; min-width: 220px; min-height: 36px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--text-primary); font-size: 12px; }
+    .critical-path-search::placeholder { color: var(--text-dim); }
+    .critical-path-select { min-height: 36px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface-elevated); color: var(--text-primary); font-size: 12px; }
+    .critical-path-count { margin: 0 0 0 auto; color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; }
+    .critical-path-table { min-width: 1040px; }
+    .critical-path-table .critical-activity-code { color: var(--accent-sky); white-space: nowrap; }
+    .critical-path-table .critical-duration { text-align: center; }
+    .critical-path-empty { padding: 24px !important; color: var(--text-muted) !important; font-family: var(--font-sans) !important; text-align: center; }
+    .critical-path-footnote { margin: 0; color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+
+    @media (max-width: 1180px) {
+      .critical-path-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .critical-path-header { align-items: stretch; flex-direction: column; padding: 16px; }
+      .critical-path-source { width: 100%; }
+      .critical-path-panel { padding: 15px 12px; }
+      .critical-path-panel-heading { align-items: flex-start; flex-direction: column; }
+      .critical-path-metric { padding: 12px; }
+      .critical-path-metric-value { font-size: 14px; }
+      .critical-path-search { min-width: 100%; }
+      .critical-path-count { width: 100%; margin-left: 0; }
+    }
+
     .narrative-hero {
       background: linear-gradient(135deg, rgba(22, 34, 59, 0.95) 0%, rgba(11, 17, 32, 0.98) 100%);
       border: 1px solid var(--accent-gold-border);
@@ -2339,25 +2407,36 @@
       ];
 
       const NARRATIVE_MILESTONES = [
-        { category: 'Contractual', name: 'Project Commencement Date (Notice to Proceed)', start: '16-Mar-2026', finish: '16-Mar-2026', critical: true },
-        { category: 'Mobilization', name: 'Site Mobilization, Hoarding, Temp Power & Site Offices', start: '16-Mar-2026', finish: '15-May-2026', critical: false },
-        { category: 'Engineering', name: 'Baseline Engineering Mobilization & DDA IFC Release (Phase 1)', start: '20-Mar-2026', finish: '28-Aug-2026', critical: true },
-        { category: 'Engineering', name: 'Long-Lead MEP & Facade Procurement (Chillers, Lifts, Glazing)', start: '01-Apr-2026', finish: '15-Feb-2027', critical: false },
-        { category: 'Mansions', name: 'Mansions 02–06 Substructure, Rafts & Basement Tie-In (Plot 16)', start: '25-Mar-2026', finish: '18-Sep-2026', critical: false },
-        { category: 'Mansions', name: 'Mansions 13 down to 07 Sequential Substructure & Rafts (CP Driver)', start: '02-Apr-2026', finish: '24-Oct-2026', critical: true },
-        { category: 'Mansions', name: 'All 12 Mansions (Earth, Water, Sky) Superstructure Top-Out', start: '15-Jun-2026', finish: '30-Apr-2027', critical: false },
-        { category: 'Mansions', name: 'All 12 Mansions Internal Luxury Finishes, MEP & Pools Completion', start: '01-Dec-2026', finish: '15-Sep-2028', critical: false },
-        { category: 'Plot 16', name: 'Plot 16 (Bldgs B1 & B2) Substructure & 2-Level Basement Rafts', start: '01-Apr-2026', finish: '12-Oct-2026', critical: false },
-        { category: 'Plot 16', name: 'Plot 16 (Bldgs B1 & B2) Superstructure Top-Out (2B+G+7+R)', start: '14-Oct-2026', finish: '18-Aug-2027', critical: false },
-        { category: 'Plot 16', name: 'Plot 16 Internal Finishes, Facade & MEP Energization', start: '15-Mar-2027', finish: '20-Oct-2028', critical: false },
-        { category: 'Plot 14', name: 'Plot 14 (Bldgs C2, C3, G1, G2, F) Substructure & Superstructure', start: '20-Jul-2026', finish: '30-Nov-2027', critical: false },
-        { category: 'Plot 14', name: 'Plot 14 Building C04 Substructure & Raft Foundation (Longest Path)', start: '26-Oct-2026', finish: '18-Feb-2027', critical: true },
-        { category: 'Plot 14', name: 'Plot 14 Building C04 Superstructure Top-Out (1B+G+7+R)', start: '20-Feb-2027', finish: '12-Jan-2028', critical: true },
-        { category: 'Plot 14', name: 'Plot 14 Building C04 Internal Finishes, Facade & MEP Works', start: '15-Jul-2027', finish: '18-Nov-2028', critical: true },
-        { category: 'Closeout', name: 'Site-Wide Infrastructure, Landscaping & Resort Amenities Completion', start: '01-Jun-2027', finish: '15-Jan-2029', critical: false },
-        { category: 'Closeout', name: 'Integrated Testing & Commissioning (DEWA, DCD Hassantuk, Telecom)', start: '19-Nov-2028', finish: '12-Feb-2029', critical: true },
-        { category: 'Closeout', name: 'DDA Final Inspections, Building Completion Certificate (BCC) & Snagging', start: '13-Feb-2029', finish: '14-Mar-2029', critical: true },
-        { category: 'Contractual', name: 'Project Completion & Taking-Over Certificate (TOC)', start: '15-Mar-2029', finish: '15-Mar-2029', critical: true }
+        { category: 'Contractual', activityId: 'K.MIL.GEN.0010', name: 'Project Commencement', duration: 0, start: '16-Mar-2026', finish: '16-Mar-2026', float: 0 },
+        { category: 'Engineering', activityId: 'WBS Summary', name: 'Engineering', duration: 122, start: '20-Mar-2026', finish: '20-Jul-2026', float: 0 },
+        { category: 'Mansions', activityId: 'WBS Summary', name: 'Villa 13 Sky — substructure & raft', duration: 100, start: '20-Jul-2026', finish: '14-Nov-2026', float: 0 },
+        { category: 'Mansions', activityId: 'WBS Summary', name: 'Villa 12 Water — substructure & raft', duration: 30, start: '14-Nov-2026', finish: '23-Dec-2026', float: 0 },
+        { category: 'Mansions', activityId: 'WBS Summary', name: 'Villa 11 Earth — substructure & raft', duration: 33, start: '23-Dec-2026', finish: '30-Jan-2027', float: 0 },
+        { category: 'Mansions', activityId: 'WBS Summary', name: 'Villa 10 Sky — substructure & raft', duration: 30, start: '30-Jan-2027', finish: '06-Mar-2027', float: 0 },
+        { category: 'Mansions', activityId: 'WBS Summary', name: 'Villa 09 Water — substructure & raft', duration: 34, start: '06-Mar-2027', finish: '20-Apr-2027', float: 0 },
+        { category: 'Mansions', activityId: 'WBS Summary', name: 'Villa 08 Earth — substructure & raft', duration: 32, start: '20-Apr-2027', finish: '29-May-2027', float: 0 },
+        { category: 'Mansions', activityId: 'WBS Summary', name: 'Villa 07 Sky — substructure & raft', duration: 22, start: '29-May-2027', finish: '25-Jun-2027', float: 0 },
+        { category: 'Plot 14', activityId: 'WBS Summary', name: 'Building C04 — Plot 14', duration: 472, start: '25-Jun-2027', finish: '09-Oct-2028', float: 0 },
+        { category: 'Testing & Commissioning', activityId: 'WBS Summary', name: 'Testing & Commissioning Works — Building C04', duration: 134, start: '07-Jul-2028', finish: '14-Dec-2028', float: 0 },
+        { category: 'Handover & Authority', activityId: 'WBS Summary', name: 'Handover Works — Snagging & De-Snagging', duration: 128, start: '09-Oct-2028', finish: '15-Mar-2029', float: 0 },
+        { category: 'Handover & Authority', activityId: 'WBS Summary', name: 'Preliminary snagging — Building C04', duration: 102, start: '09-Oct-2028', finish: '08-Feb-2029', float: 0 },
+        { category: 'Handover & Authority', activityId: 'WBS Summary', name: 'DCD approval', duration: 20, start: '03-Jan-2029', finish: '30-Jan-2029', float: 0 },
+        { category: 'Handover & Authority', activityId: 'WBS Summary', name: 'DDA approval & BCC', duration: 9, start: '30-Jan-2029', finish: '19-Feb-2029', float: 0 },
+        { category: 'Handover & Authority', activityId: 'K.14.GE.HAN.FR.1380', name: 'Building C04 de-snagging', duration: 12, start: '08-Feb-2029', finish: '27-Feb-2029', float: 0 },
+        { category: 'Handover & Authority', activityId: 'WBS Summary', name: 'Handover', duration: 14, start: '27-Feb-2029', finish: '15-Mar-2029', float: 0 },
+        { category: 'Handover & Authority', activityId: 'K.14.GE.HAN.GE.6240', name: 'Final Works — Overall Snagging Works', duration: 12, start: '27-Feb-2029', finish: '13-Mar-2029', float: 0 },
+        { category: 'Handover & Authority', activityId: 'K.14.GE.HAN.GE.5300', name: 'Final Checklist & De-Snagging Works', duration: 3, start: '12-Mar-2029', finish: '15-Mar-2029', float: 0 },
+        { category: 'Contractual', activityId: 'K.MIL.GEN.0030', name: 'Project Completion', duration: 0, start: '15-Mar-2029', finish: '15-Mar-2029', float: 0 }
+      ];
+
+      const CRITICAL_PATH_CHART_TICKS = [
+        { date: '16-Mar-2026', label: 'Mar 2026' },
+        { date: '16-Sep-2026', label: 'Sep 2026' },
+        { date: '16-Mar-2027', label: 'Mar 2027' },
+        { date: '16-Sep-2027', label: 'Sep 2027' },
+        { date: '16-Mar-2028', label: 'Mar 2028' },
+        { date: '16-Sep-2028', label: 'Sep 2028' },
+        { date: '15-Mar-2029', label: 'Mar 2029' }
       ];
 
       const NARRATIVE_TC_TESTS = [
@@ -2509,7 +2588,7 @@
           seqTab: 'tab-2a',
           holidayYear: 'ALL',
           milestoneCat: 'ALL',
-          criticalOnly: false,
+          milestoneSearch: '',
           verifiedTC: new Set(),
           searchQuery: '',
           code: {
@@ -3341,28 +3420,116 @@
         `).join('');
       }
 
-      function renderMilestonesRows() {
-        const cat = state.narrative.milestoneCat;
-        const critOnly = state.narrative.criticalOnly;
-        const list = NARRATIVE_MILESTONES.filter((m) => {
-          const matchCat = cat === 'ALL' || m.category === cat;
-          const matchCrit = !critOnly || m.critical;
-          return matchCat && matchCrit;
-        });
+      function escapeHtmlAttribute(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[character]);
+      }
 
-        return list.map((m) => `
-          <tr style="${m.critical ? 'background:rgba(244,63,94,0.04);' : ''}">
-            <td><span class="meta-chip">${m.category}</span></td>
-            <td class="text-col">${m.name}</td>
-            <td>${m.start}</td>
-            <td style="color:#fef08a;font-weight:700;">${m.finish}</td>
-            <td>
-              ${m.critical
-                ? '<span class="meta-chip rose">0d • Longest Path</span>'
-                : '<span class="meta-chip emerald">Near-Critical / Float</span>'}
-            </td>
+      function getFilteredMilestones() {
+        const category = state.narrative.milestoneCat;
+        const query = state.narrative.milestoneSearch.trim().toLowerCase();
+        return NARRATIVE_MILESTONES.filter((milestone) => {
+          const matchesCategory = category === 'ALL' || milestone.category === category;
+          const searchableText = `${milestone.category} ${milestone.activityId} ${milestone.name} ${milestone.start} ${milestone.finish}`.toLowerCase();
+          return matchesCategory && (!query || searchableText.includes(query));
+        });
+      }
+
+      function renderMilestonesRows() {
+        const milestones = getFilteredMilestones();
+        if (!milestones.length) {
+          return '<tr><td class="critical-path-empty" colspan="7">No control points match these filters.</td></tr>';
+        }
+
+        return milestones.map((milestone) => `
+          <tr>
+            <td><span class="meta-chip">${milestone.category}</span></td>
+            <td class="critical-activity-code">${milestone.activityId}</td>
+            <td class="text-col">${milestone.name}</td>
+            <td class="critical-duration">${milestone.duration}d</td>
+            <td>${milestone.start}</td>
+            <td>${milestone.finish}</td>
+            <td><span class="meta-chip amber">${milestone.float}d · Longest Path</span></td>
           </tr>
         `).join('');
+      }
+
+      function renderMilestoneCount() {
+        return `${getFilteredMilestones().length} of ${NARRATIVE_MILESTONES.length} control points`;
+      }
+
+      const BASELINE_MONTH_INDEX = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+
+      function parseBaselineDate(value) {
+        const match = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(value);
+        if (!match || BASELINE_MONTH_INDEX[match[2]] === undefined) return Number.NaN;
+        return Date.UTC(Number(match[3]), BASELINE_MONTH_INDEX[match[2]], Number(match[1]));
+      }
+
+      function getCriticalPathDateRange() {
+        const dates = NARRATIVE_MILESTONES.flatMap((milestone) => [parseBaselineDate(milestone.start), parseBaselineDate(milestone.finish)]).filter(Number.isFinite);
+        const start = Math.min(...dates);
+        const finish = Math.max(...dates);
+        return { start, duration: Math.max(finish - start, 1) };
+      }
+
+      function getCriticalPathDatePosition(value, range) {
+        return Math.min(100, Math.max(0, ((parseBaselineDate(value) - range.start) / range.duration) * 100));
+      }
+
+      function renderCriticalPathGanttRows(range) {
+        const milestones = getFilteredMilestones();
+        if (!milestones.length) return '<div class="critical-path-gantt-empty" role="listitem">No control points match these filters.</div>';
+
+        const ticks = CRITICAL_PATH_CHART_TICKS.map((tick) => getCriticalPathDatePosition(tick.date, range));
+        return milestones.map((milestone) => {
+          const startPosition = getCriticalPathDatePosition(milestone.start, range);
+          const finishPosition = getCriticalPathDatePosition(milestone.finish, range);
+          const isMilestone = milestone.duration === 0;
+          const barWidth = Math.max(finishPosition - startPosition, 0.3);
+          return `
+            <div class="critical-path-gantt-row" role="listitem">
+              <div class="critical-path-gantt-label">
+                <strong title="${escapeHtmlAttribute(milestone.name)}">${milestone.name}</strong>
+                <span>${milestone.category} · ${milestone.duration}d · ${milestone.start} → ${milestone.finish}</span>
+              </div>
+              <div class="critical-path-gantt-track" aria-hidden="true">
+                ${ticks.map((position) => `<span class="critical-path-gantt-gridline" style="--tick-position:${position.toFixed(2)}%"></span>`).join('')}
+                ${isMilestone
+                  ? `<span class="critical-path-gantt-marker" style="--marker-position:${startPosition.toFixed(2)}%"></span>`
+                  : `<span class="critical-path-gantt-bar" style="--bar-start:${startPosition.toFixed(2)}%;--bar-width:${barWidth.toFixed(2)}%"></span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCriticalPathGantt() {
+        const range = getCriticalPathDateRange();
+        return `
+          <div class="critical-path-gantt-viewport" role="region" aria-label="Critical path schedule bar chart" tabindex="0">
+            <div class="critical-path-gantt">
+              <div class="critical-path-gantt-axis">
+                <span class="critical-path-gantt-axis-label">Activity · duration · baseline dates</span>
+                <div class="critical-path-gantt-axis-track" aria-hidden="true">
+                  ${CRITICAL_PATH_CHART_TICKS.map((tick, index) => {
+                    const position = getCriticalPathDatePosition(tick.date, range);
+                    const edgeClass = index === 0 ? 'is-start' : index === CRITICAL_PATH_CHART_TICKS.length - 1 ? 'is-end' : '';
+                    return `<span class="critical-path-gantt-axis-tick ${edgeClass}" style="--tick-position:${position.toFixed(2)}%">${tick.label}</span>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div id="criticalPathGanttRows" role="list" aria-label="Critical path activities">
+                ${renderCriticalPathGanttRows(range)}
+              </div>
+            </div>
+          </div>
+        `;
       }
 
       function renderTCCardsHtml() {
@@ -3627,51 +3794,72 @@
       }
 
       function renderSection4Milestones(nState) {
+        const sourcePdfUrl = 'https://blobs.vusercontent.net/blob/Longest%20Path-2bXxQDEHfXTeif1yX3e7Etj98NgLtd.pdf';
         return `
-          <div class="narrative-sec-block narrative-filterable" data-nar-section="milestones">
-            <div class="narrative-sec-title">
-              <span>4. Summarized Program &amp; Longest Path Milestones</span>
-              <span class="meta-chip rose">0 DAYS FLOAT · CP-09</span>
-            </div>
+          <div class="critical-path-report narrative-filterable" data-nar-section="milestones">
+            <header class="critical-path-header">
+              <div>
+                <p class="critical-path-eyebrow">Approved baseline · Rev 09 · Longest Path Layout</p>
+                <h2 class="critical-path-title">Critical Path &amp; Milestones</h2>
+                <p class="critical-path-subtitle">A source-led control view of the zero-float path, major handoffs, and contractual finish.</p>
+              </div>
+              <a class="critical-path-source" href="${sourcePdfUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open the Longest Path PDF in a new tab">Open source PDF <span aria-hidden="true">↗</span></a>
+            </header>
 
-            <div class="grid-5">
-              <div class="kpi-card" style="border-left:3px solid #eab308;"><div class="kpi-label" style="color:#eab308;">20-MAR-2026</div><div class="sub-card-title" style="font-size:12.5px;">1. Engineering &amp; DDA IFC</div><p class="sub-card-body">Baseline engineering mobilization, shoring verification &amp; IFC drawing release.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #f59e0b;"><div class="kpi-label" style="color:#f59e0b;">Q2 2026 – Q4 2026</div><div class="sub-card-title" style="font-size:12.5px;">2. Villa 13 → Villa 07 Rafts</div><p class="sub-card-body">Sequential substructure &amp; raft pours from Mansion 13 down to Mansion 07 unlocking Plot 14.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #f43f5e;"><div class="kpi-label" style="color:#f43f5e;">Q4 2026 – Q1 2028</div><div class="sub-card-title" style="font-size:12.5px;">3. Bldg C04 Sub &amp; Super</div><p class="sub-card-body">Plot 14 Building C04 raft, basement, G+7+R PT frame, blockwork &amp; facade closure.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #38bdf8;"><div class="kpi-label" style="color:#38bdf8;">Q1 2028 – Q4 2028</div><div class="sub-card-title" style="font-size:12.5px;">4. Bldg C04 Finishes &amp; MEP</div><p class="sub-card-body">Luxury internal finishes, 2nd/3rd fix MEP, lift installation &amp; pre-commissioning.</p></div>
-              <div class="kpi-card" style="border-left:3px solid #10b981;"><div class="kpi-label" style="color:#10b981;">Q4 2028 – 15-MAR-2029</div><div class="sub-card-title" style="font-size:12.5px;">5. T&amp;C, BCC &amp; Completion</div><p class="sub-card-body">Integrated T&amp;C, DEWA/DCD/DDA BCC approvals &amp; Project Completion (15-Mar-2029).</p></div>
-            </div>
+            <section class="critical-path-metrics" aria-label="Baseline schedule summary">
+              <article class="critical-path-metric"><span class="critical-path-metric-label">Baseline window</span><strong class="critical-path-metric-value">16 Mar 2026 → 15 Mar 2029</strong></article>
+              <article class="critical-path-metric"><span class="critical-path-metric-label">Program duration</span><strong class="critical-path-metric-value">1,095 days</strong></article>
+              <article class="critical-path-metric"><span class="critical-path-metric-label">Longest-path total float</span><strong class="critical-path-metric-value is-critical">0 days</strong></article>
+              <article class="critical-path-metric"><span class="critical-path-metric-label">Schedule data date</span><strong class="critical-path-metric-value">26 Nov 2026</strong></article>
+            </section>
 
-            <div class="sub-card" style="margin-top:14px;">
-              <div class="entity-header" style="align-items:center;">
-                <h4 class="sub-card-title" style="margin:0;">Summary Program Milestones &amp; Key Dates (Rev. 09)</h4>
-                <div class="meta-chips-row" style="margin-top:0;align-items:center;">
-                  <select id="narMilestoneCat" class="narrative-select">
-                    <option value="ALL" ${nState.milestoneCat === 'ALL' ? 'selected' : ''}>All Categories</option>
-                    <option value="Contractual" ${nState.milestoneCat === 'Contractual' ? 'selected' : ''}>Contractual Milestones</option>
-                    <option value="Mobilization" ${nState.milestoneCat === 'Mobilization' ? 'selected' : ''}>Mobilization</option>
-                    <option value="Engineering" ${nState.milestoneCat === 'Engineering' ? 'selected' : ''}>Engineering &amp; Procurement</option>
-                    <option value="Mansions" ${nState.milestoneCat === 'Mansions' ? 'selected' : ''}>Construction — Mansions</option>
-                    <option value="Plot 16" ${nState.milestoneCat === 'Plot 16' ? 'selected' : ''}>Construction — Plot 16</option>
-                    <option value="Plot 14" ${nState.milestoneCat === 'Plot 14' ? 'selected' : ''}>Construction — Plot 14</option>
-                    <option value="Closeout" ${nState.milestoneCat === 'Closeout' ? 'selected' : ''}>Closeout &amp; Handover</option>
-                  </select>
-                  <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
-                    <input type="checkbox" id="narCriticalOnly" ${nState.criticalOnly ? 'checked' : ''} />
-                    <span>Longest Path Only</span>
-                  </label>
+            <section class="critical-path-panel" aria-labelledby="criticalPathGanttTitle">
+              <div class="critical-path-panel-heading">
+                <div>
+                  <h3 id="criticalPathGanttTitle" class="critical-path-panel-title">Critical path bar chart</h3>
+                  <p class="critical-path-panel-copy">Activity durations plotted across the approved Rev 09 baseline.</p>
+                </div>
+                <div class="critical-path-gantt-legend" aria-label="Chart legend">
+                  <span class="critical-path-gantt-legend-item"><i class="critical-path-gantt-legend-bar" aria-hidden="true"></i>Activity duration</span>
+                  <span class="critical-path-gantt-legend-item"><i class="critical-path-gantt-legend-marker" aria-hidden="true"></i>Zero-day milestone</span>
                 </div>
               </div>
+              ${renderCriticalPathGantt()}
+              <p class="critical-path-overlap-note"><strong>Handover closeout:</strong> The combined Snagging &amp; De-Snagging work runs through 15-Mar-2029, and the final checklist/de-snagging row also finishes on that date. Some activities overlap in the approved baseline.</p>
+            </section>
 
+            <section class="critical-path-panel" aria-labelledby="criticalPathRegisterTitle">
+              <div class="critical-path-panel-heading">
+                <div>
+                  <h3 id="criticalPathRegisterTitle" class="critical-path-panel-title">Longest-path activity register</h3>
+                  <p class="critical-path-panel-copy">Baseline dates and original durations transcribed from the attached Rev 09 export.</p>
+                </div>
+                <span class="meta-chip">${NARRATIVE_MILESTONES.length} ACTIVITIES / MILESTONES</span>
+              </div>
+              <div class="critical-path-controls">
+                <input id="narMilestoneSearch" class="critical-path-search" type="search" value="${escapeHtmlAttribute(nState.milestoneSearch)}" placeholder="Search activity, ID, category, or date" aria-label="Search longest-path control points" autocomplete="off" />
+                <label class="sr-only" for="narMilestoneCat">Filter milestones by category</label>
+                <select id="narMilestoneCat" class="critical-path-select">
+                  <option value="ALL" ${nState.milestoneCat === 'ALL' ? 'selected' : ''}>All categories</option>
+                  <option value="Contractual" ${nState.milestoneCat === 'Contractual' ? 'selected' : ''}>Contractual</option>
+                  <option value="Engineering" ${nState.milestoneCat === 'Engineering' ? 'selected' : ''}>Engineering</option>
+                  <option value="Mansions" ${nState.milestoneCat === 'Mansions' ? 'selected' : ''}>Mansions · Villa 13–07</option>
+                  <option value="Plot 14" ${nState.milestoneCat === 'Plot 14' ? 'selected' : ''}>Plot 14 · Building C04</option>
+                  <option value="Testing & Commissioning" ${nState.milestoneCat === 'Testing & Commissioning' ? 'selected' : ''}>Testing &amp; Commissioning</option>
+                  <option value="Handover & Authority" ${nState.milestoneCat === 'Handover & Authority' ? 'selected' : ''}>Handover &amp; Authority</option>
+                </select>
+                <p id="criticalMilestoneCount" class="critical-path-count" aria-live="polite">${renderMilestoneCount()}</p>
+              </div>
               <div class="baseline-table-wrap">
-                <table class="baseline-table">
+                <table class="baseline-table critical-path-table">
                   <thead>
-                    <tr><th>WBS / Category</th><th>Milestone / Key Activity Description</th><th>Baseline Start</th><th>Baseline Finish</th><th>Status / Float</th></tr>
+                    <tr><th>Category</th><th>Activity ID / Level</th><th>Activity / Control Point</th><th>Original Duration</th><th>Baseline Start</th><th>Baseline Finish</th><th>Total Float</th></tr>
                   </thead>
                   <tbody id="narrativeMilestonesBody">${renderMilestonesRows()}</tbody>
                 </table>
               </div>
-            </div>
+            </section>
+            <p class="critical-path-footnote">Source: Longest Path.pdf · Keturah Resort Program Rev 09 · Data date 26-Nov-2026. All listed records carry 0 total float in the supplied export. WBS summary rows are labeled explicitly; durations retain the source report's original units.</p>
           </div>
         `;
       }
@@ -3843,7 +4031,7 @@
             state.narrative.searchQuery = '';
             state.narrative.holidayYear = 'ALL';
             state.narrative.milestoneCat = 'ALL';
-            state.narrative.criticalOnly = false;
+            state.narrative.milestoneSearch = '';
             renderApprovedBaselineView();
           });
         }
@@ -3917,10 +4105,14 @@
         });
 
         const mCat = root.querySelector('#narMilestoneCat');
-        const mCrit = root.querySelector('#narCriticalOnly');
+        const mSearch = root.querySelector('#narMilestoneSearch');
         const refreshMilestones = () => {
           const mBody = root.querySelector('#narrativeMilestonesBody');
+          const ganttRows = root.querySelector('#criticalPathGanttRows');
+          const count = root.querySelector('#criticalMilestoneCount');
           if (mBody) mBody.innerHTML = renderMilestonesRows();
+          if (ganttRows) ganttRows.innerHTML = renderCriticalPathGanttRows(getCriticalPathDateRange());
+          if (count) count.textContent = renderMilestoneCount();
         };
 
         if (mCat) {
@@ -3929,9 +4121,9 @@
             refreshMilestones();
           });
         }
-        if (mCrit) {
-          mCrit.addEventListener('change', () => {
-            state.narrative.criticalOnly = mCrit.checked;
+        if (mSearch) {
+          mSearch.addEventListener('input', () => {
+            state.narrative.milestoneSearch = mSearch.value;
             refreshMilestones();
           });
         }
@@ -5709,7 +5901,7 @@ window.initMaterialTab = function() {
               <div class="grid-4">
                 <article class="kpi-card"><div class="kpi-label">Baseline revision</div><div class="sub-card-title">${meta.revision}</div></article>
                 <article class="kpi-card"><div class="kpi-label">Basis date</div><div class="sub-card-title">${meta.basisDate}</div></article>
-                <article class="kpi-card"><div class="kpi-label">Planning periods</div><div class="sub-card-title">${meta.periodsCount} months</div><p class="sub-card-body">${meta.periodSpan}</p></article>
+                <article class="kpi-card"><div class="kpi-label">Planning periods</div><div class="sub-card-title">36 months</div><p class="sub-card-body">${meta.periodSpan}</p></article>
                 <article class="kpi-card"><div class="kpi-label">Peak planned month</div><div class="sub-card-title">${meta.peakMonth}</div><p class="sub-card-body">${meta.peakAmount} · ${meta.peakShare}</p></article>
               </div>
             </section>
