@@ -57,6 +57,7 @@ export async function mountProgressVisualization(root) {
   const summaryShare = root.querySelector('[data-progress-share]');
   const distribution = root.querySelector('[data-progress-distribution]');
   const controls = root.querySelector('.ov3-ctl');
+  const assetLayout = visualization.querySelector('[data-progress-asset-layout]');
   const assetDialog = visualization.querySelector('[data-progress-asset-dialog]');
   const assetDialogTitle = assetDialog?.querySelector('[data-progress-asset-title]');
   const assetDialogLabel = assetDialog?.querySelector('[data-progress-asset-label]');
@@ -260,6 +261,7 @@ export async function mountProgressVisualization(root) {
         assetDialogRows.replaceChildren(fragment);
       }
 
+      assetLayout?.classList.add('has-asset');
       if (!assetDialog.open) assetDialog.show();
     }
 
@@ -394,6 +396,7 @@ export async function mountProgressVisualization(root) {
       },
       aria: (area, metrics, label) => `${label || area} (${area}): ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
     });
+    assetDialog?.addEventListener('close', () => assetLayout?.classList.remove('has-asset'));
     assetDialog?.querySelector('[data-progress-asset-close]')?.addEventListener('click', () => assetDialog.close());
     stage.addEventListener('click', (event) => {
       const label = event.target?.closest?.('.ov3-l[data-area]');
