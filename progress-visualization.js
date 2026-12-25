@@ -70,10 +70,69 @@ export async function mountProgressVisualization(root) {
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
   };
-  const targetFinish = (activity) => activity.lateFinish || activity.baselineFinish || '';
+  const castingTargetsByAsset = {
+    'plot16-b02': { B2: '', B1: '', GF: '', '1F': '', '2F': '2026-12-05', '3F': '2026-12-17', '4F': '2026-12-29', '5F': '2027-01-10', '6F': '2027-01-22', '7F': '2027-02-03', RF: '2027-02-15', TRF: '2027-02-21' },
+    'plot16-b01': { B2: '', B1: '', GF: '', '1F': '2026-12-17', '2F': '2026-12-29', '3F': '2027-01-10', '4F': '2027-01-22', '5F': '2027-02-03', '6F': '2027-02-15', '7F': '2027-02-27', RF: '2027-03-11', TRF: '2027-03-17' },
+    'mansion-02': { B: '', GF: '', '1F': '', '2F': '', RF: '' },
+    'mansion-03': { B: '', GF: '', '1F': '', '2F': '', RF: '2026-12-08' },
+    'mansion-04': { B: '', GF: '2026-11-30', '1F': '2026-12-25', '2F': '2027-01-19', RF: '2027-01-29' },
+    'mansion-05': { B: '', GF: '2026-12-22', '1F': '2027-01-16', '2F': '2027-02-10', RF: '2027-02-20' },
+    'mansion-06': { B: '2026-12-10', GF: '2027-01-24', '1F': '2027-02-18', '2F': '2027-03-15', RF: '2027-03-25' },
+    'mansion-07': { B: '2026-12-18', GF: '2027-01-17', '1F': '2027-02-06', '2F': '2027-02-26', RF: '2027-03-08' },
+    'mansion-08': { B: '2027-01-07', GF: '2027-02-06', '1F': '2027-02-26', '2F': '2027-03-18', RF: '2027-03-25' },
+    'mansion-09': { B: '2026-11-30', GF: '2026-12-30', '1F': '2027-01-19', '2F': '2027-02-08', RF: '2027-02-15' },
+    'mansion-10': { B: '2026-12-20', GF: '2027-01-19', '1F': '2027-02-08', '2F': '2027-02-28', RF: '2027-03-07' },
+    'mansion-11': { B: '', GF: '2026-12-21', '1F': '2027-01-15', '2F': '2027-02-09', RF: '2027-02-19' },
+    'mansion-12': { B: '', GF: '', '1F': '2026-12-11', '2F': '2027-01-05', RF: '2027-01-15' },
+    'mansion-13': { B: '', GF: '2026-12-20', '1F': '2027-01-14', '2F': '2027-02-08', RF: '2027-02-18' },
+  };
   const actualFinish = (activity) => activity.actualFinish || '';
-  const delayInDays = (activity) => {
-    const target = targetFinish(activity);
+  const isPlot14Asset = (assetId, activity) => activity.group === 'PLOT14'
+    || assetId === 'plot-14'
+    || String(assetId || '').startsWith('plot14-');
+  const castingStageFromName = (activity, assetId) => {
+    const name = String(activity.name || '').trim();
+    if (/\b(?:finishes?|mep|canopy|terrace|staircases?)\b/i.test(name)) return '';
+    if (/\b(?:top\s+roof|penthouse)\b/i.test(name)) return 'TRF';
+    if (/\bbasement\s*\(?0?2\)?(?:\s+floor)?\b/i.test(name)) return 'B2';
+    if (/\bbasement\s*\(?0?1\)?(?:\s+floor)?\b/i.test(name)) return 'B1';
+    if (/\braft\b/i.test(name)) return String(assetId || '').startsWith('mansion-') ? 'B' : 'B2';
+    if (/\bground\s+(?:floor|slab)\b/i.test(name)) return 'GF';
+    if (/\b(?:first|1st)\s+floor\b|\blevel\s*(?:0?1|one)\b/i.test(name)) return '1F';
+    if (/\b(?:second|2nd)\s+floor\b|\blevel\s*(?:0?2|two)\b/i.test(name)) return '2F';
+    if (/\b(?:third|3rd)\s+floor\b|\blevel\s*(?:0?3|three)\b/i.test(name)) return '3F';
+    if (/\b(?:fourth|4th)\s*floor\b|\blevel\s*(?:0?4|four)\b/i.test(name)) return '4F';
+    if (/\b(?:fifth|fivth|5th)\s+floor\b|\blevel\s*(?:0?5|five)\b/i.test(name)) return '5F';
+    if (/\b(?:sixth|six|6th)\s+floor\b|\blevel\s*(?:0?6|six)\b/i.test(name)) return '6F';
+    if (/\b(?:seventh|seven|7th)\s+floor\b|\blevel\s*(?:0?7|seven)\b/i.test(name)) return '7F';
+    if (/\broof\b/i.test(name)) return 'RF';
+    return '';
+  };
+  const castingStageForActivity = (activity, assetId, assetActivities) => {
+    const directStage = castingStageFromName(activity, assetId);
+    if (directStage) return directStage;
+    if (!/\bbeams\s*\/\s*pt\s+slab\b/i.test(activity.name || '')) return '';
+    const matchedStages = [...new Set(assetActivities
+      .filter((candidate) => candidate !== activity && candidate.lateFinish === activity.lateFinish)
+      .map((candidate) => castingStageFromName(candidate, assetId))
+      .filter(Boolean))];
+    return matchedStages.length === 1 ? matchedStages[0] : '';
+  };
+  const targetFinish = (activity, details, assetActivities = []) => {
+    const assetId = details?.meta?.id || activity.unitId || activity.assetId || '';
+    if (isPlot14Asset(assetId, activity)) return '';
+    const isPdfAsset = Object.prototype.hasOwnProperty.call(castingTargetsByAsset, assetId)
+      || assetId === 'plot-16'
+      || String(assetId).startsWith('plot16-')
+      || /^mansion-(?:0[2-9]|1[0-3])$/.test(String(assetId));
+    if (isPdfAsset) {
+      const stage = castingStageForActivity(activity, assetId, assetActivities);
+      return stage ? castingTargetsByAsset[assetId]?.[stage] || '' : '';
+    }
+    return activity.lateFinish || activity.baselineFinish || '';
+  };
+  const delayInDays = (activity, details, assetActivities) => {
+    const target = targetFinish(activity, details, assetActivities);
     const actual = actualFinish(activity);
     if (!target || !actual) return null;
     const targetTime = Date.parse(`${target}T00:00:00Z`);
@@ -81,8 +140,8 @@ export async function mountProgressVisualization(root) {
     if (!Number.isFinite(targetTime) || !Number.isFinite(actualTime)) return null;
     return Math.round((actualTime - targetTime) / 86400000);
   };
-  const formatDelay = (activity) => {
-    const days = delayInDays(activity);
+  const formatDelay = (activity, details, assetActivities) => {
+    const days = delayInDays(activity, details, assetActivities);
     if (days === null) return '—';
     if (days === 0) return 'On time';
     return `${Math.abs(days)} days ${days > 0 ? 'late' : 'early'}`;
@@ -208,11 +267,18 @@ export async function mountProgressVisualization(root) {
       ));
       const floorActivities = assetActivities.filter((activity) => floorActivityPattern.test(activity.name || ''));
       const milestones = (floorActivities.length ? floorActivities : assetActivities)
-        .sort((left, right) => targetFinish(left).localeCompare(targetFinish(right)));
+        .sort((left, right) => {
+          const leftTarget = targetFinish(left, details, assetActivities);
+          const rightTarget = targetFinish(right, details, assetActivities);
+          if (leftTarget && rightTarget) return leftTarget.localeCompare(rightTarget);
+          if (leftTarget) return -1;
+          if (rightTarget) return 1;
+          return (left.lateFinish || left.baselineFinish || '').localeCompare(right.lateFinish || right.baselineFinish || '');
+        });
       const overallFinish = meta && (meta.lateFinish || meta.baselineFinish)
         ? [{ ...meta, name: 'Overall asset finish', isOverall: true }]
         : [];
-      return [...overallFinish, ...milestones];
+      return { rows: [...overallFinish, ...milestones], activities: assetActivities };
     }
 
     function renderAssetDetails(assetLabel, fallbackArea) {
@@ -223,7 +289,7 @@ export async function mountProgressVisualization(root) {
 
       if (assetDialogRows) {
         const fragment = document.createDocumentFragment();
-        const rows = assetScheduleRows(details);
+        const { rows, activities: assetActivities } = assetScheduleRows(details);
         rows.forEach((activity) => {
           const row = document.createElement('tr');
           if (activity.isOverall) row.classList.add('is-summary');
@@ -233,7 +299,8 @@ export async function mountProgressVisualization(root) {
           milestone.textContent = activity.name || 'Scheduled activity';
 
           const target = document.createElement('td');
-          target.textContent = formatDate(targetFinish(activity));
+          const targetDate = targetFinish(activity, details, assetActivities);
+          target.textContent = targetDate ? formatDate(targetDate) : '';
 
           const baseline = document.createElement('td');
           baseline.textContent = formatDate(activity.baselineFinish);
@@ -242,8 +309,8 @@ export async function mountProgressVisualization(root) {
           actual.textContent = formatDate(actualFinish(activity));
 
           const delay = document.createElement('td');
-          const days = delayInDays(activity);
-          delay.textContent = formatDelay(activity);
+          const days = delayInDays(activity, details, assetActivities);
+          delay.textContent = formatDelay(activity, details, assetActivities);
           if (days !== null) delay.dataset.delay = days > 0 ? 'late' : days < 0 ? 'early' : 'on-time';
 
           row.append(milestone, target, baseline, actual, delay);

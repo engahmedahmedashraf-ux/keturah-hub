@@ -4349,7 +4349,7 @@
                       </div>
                       <button type="button" class="progress-asset-dialog-close" data-progress-asset-close aria-label="Close asset details">Close</button>
                     </header>
-                    <p class="progress-asset-schedule-note">Floor and level milestones · Target uses the Rev-09 late finish; baseline uses baseline finish.</p>
+                    <p class="progress-asset-schedule-note">Concrete casting Target dates follow the supplied 28 Nov 2026 PDF; Baseline and Actual are unchanged.</p>
                     <div class="progress-asset-table-wrap" tabindex="0" aria-label="Scrollable asset finish-date table">
                       <table class="progress-asset-table">
                         <caption class="sr-only">Selected asset milestones with target finish, baseline finish, actual finish and delay dates.</caption>
@@ -4399,7 +4399,7 @@
           }
         }, 12000);
 
-        const moduleUrl = new URL('./progress-visualization.js?v=20261224-target-date-dialog', document.baseURI);
+        const moduleUrl = new URL('./progress-visualization.js?v=20261225-casting-targets', document.baseURI);
         import(moduleUrl.href)
           .then(({ mountProgressVisualization }) => {
             window.clearTimeout(moduleLoadTimeout);
