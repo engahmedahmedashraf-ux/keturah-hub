@@ -661,8 +661,8 @@
     .progress-tour-actions { justify-content: flex-end; }
     .progress-tour-previous:disabled { opacity: .45; cursor: not-allowed; }
     .progress-tour-next { border-color: var(--ov3-gold); background: var(--ov3-gold); color: var(--ov3-ink); }
-    .progress-asset-dialog { position: fixed; inset: 50% 24px auto auto; transform: translateY(-50%); width: min(680px,calc(100vw - 32px)); max-height: min(82dvh,760px); margin: 0; padding: 0; overflow: hidden; border: 1px solid rgba(243,242,234,.2); border-radius: 18px; background: rgba(9,24,33,.98); color: var(--ov3-pearl); box-shadow: 0 24px 80px rgba(0,0,0,.48); animation: progress-asset-panel-in .2s ease-out both; }
-    .progress-asset-dialog-inner { display: flex; flex-direction: column; padding: 18px; gap: 12px; }
+    .progress-asset-dialog { position: absolute; inset: 50% auto auto 16px; z-index: 8; transform: translateY(-50%); box-sizing: border-box; width: min(680px,calc(100% - 32px)); height: min(82dvh,760px,calc(100% - 32px)); margin: 0; padding: 0; overflow: hidden; border: 1px solid rgba(243,242,234,.2); border-radius: 18px; background: rgba(9,24,33,.98); color: var(--ov3-pearl); box-shadow: 0 24px 80px rgba(0,0,0,.48); animation: progress-asset-panel-in .2s ease-out both; }
+    .progress-asset-dialog-inner { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; padding: 18px; gap: 12px; }
     .progress-asset-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
     .progress-asset-dialog-kicker { margin: 0 0 7px; color: var(--ov3-gold); font: 700 10px var(--font-mono,monospace); letter-spacing: .1em; text-transform: uppercase; }
     .progress-asset-dialog h3 { margin: 0; color: var(--ov3-pearl); font: 650 22px/1.2 var(--font-sans,Arial,sans-serif); }
@@ -670,7 +670,7 @@
     .progress-asset-dialog-close:hover { background: rgba(243,242,234,.14); }
     .progress-asset-dialog-close:focus-visible { outline: 2px solid var(--ov3-gold); outline-offset: 3px; }
     .progress-asset-schedule-note,.progress-asset-schedule-footnote { margin: 0; color: rgba(243,242,234,.72); font-size: 14px; line-height: 1.5; }
-    .progress-asset-table-wrap { max-height: min(62dvh,560px); overflow: auto; border: 1px solid rgba(243,242,234,.12); border-radius: 12px; }
+    .progress-asset-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; border: 1px solid rgba(243,242,234,.12); border-radius: 12px; }
     .progress-asset-table { width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
     .progress-asset-table caption { padding: 10px; text-align: left; }
     .progress-asset-table th,.progress-asset-table td { padding: 10px 9px; border-bottom: 1px solid rgba(243,242,234,.1); text-align: left; line-height: 1.4; }
@@ -681,11 +681,11 @@
     .progress-asset-table tbody tr.is-summary th,.progress-asset-table tbody tr.is-summary td { background: rgba(225,189,118,.1); color: var(--ov3-gold); font-weight: 700; }
     .progress-asset-table [data-delay="late"] { color: var(--ov3-coral); }
     .progress-asset-table [data-delay="early"] { color: var(--ov3-cyan); }
-    @keyframes progress-asset-panel-in { from { opacity: 0; transform: translate(12px,-50%); } to { opacity: 1; transform: translateY(-50%); } }
+    @keyframes progress-asset-panel-in { from { opacity: 0; transform: translate(-12px,-50%); } to { opacity: 1; transform: translateY(-50%); } }
     @media (max-width: 640px) {
-      .progress-asset-dialog { inset: auto 12px 12px; transform: none; width: calc(100vw - 24px); max-height: min(72dvh,700px); border-radius: 16px; animation-name: progress-asset-panel-up; }
+      .progress-asset-dialog { inset: auto 12px 12px; transform: none; width: calc(100% - 24px); height: min(72dvh,calc(100% - 24px)); border-radius: 16px; animation-name: progress-asset-panel-up; }
       .progress-asset-dialog-inner { padding: 14px; }
-      .progress-asset-table-wrap { max-height: 46dvh; }
+      .progress-asset-table-wrap { max-height: none; }
       @keyframes progress-asset-panel-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     }
     @media (prefers-reduced-motion: reduce) { .progress-asset-dialog { animation: none; } }
@@ -4342,36 +4342,36 @@
                     <button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button>
                   </div>
                   <div class="ov3-status" data-progress-status role="status" aria-live="polite">Loading the REV-09 schedule and 3D model…</div>
-                </div>
-              </section>
-              <dialog class="progress-asset-dialog" data-progress-asset-dialog aria-labelledby="progressAssetTitle">
-                <div class="progress-asset-dialog-inner">
-                  <header class="progress-asset-dialog-head">
-                    <div>
-                      <p class="progress-asset-dialog-kicker">Selected asset · <span data-progress-asset-label></span></p>
-                      <h3 id="progressAssetTitle" data-progress-asset-title></h3>
-                    </div>
-                    <button type="button" class="progress-asset-dialog-close" data-progress-asset-close aria-label="Close asset details">Close</button>
-                  </header>
-                  <p class="progress-asset-schedule-note">Floor and level milestones · Target uses the Rev-09 late finish; baseline uses baseline finish.</p>
-                  <div class="progress-asset-table-wrap" tabindex="0" aria-label="Scrollable asset finish-date table">
-                    <table class="progress-asset-table">
-                      <caption class="sr-only">Selected asset milestones with target finish, baseline finish, actual finish and delay dates.</caption>
-                      <thead>
-                        <tr>
-                          <th scope="col">Floor / milestone</th>
-                          <th scope="col">Target finish</th>
-                          <th scope="col">Baseline finish</th>
-                          <th scope="col">Actual</th>
-                          <th scope="col">Delay</th>
-                        </tr>
-                      </thead>
-                      <tbody data-progress-asset-rows></tbody>
-                    </table>
                   </div>
-                  <p class="progress-asset-schedule-footnote">Delay = actual finish minus target finish. Actual and delay stay blank until actual dates are supplied.</p>
-                </div>
-              </dialog>
+                <dialog class="progress-asset-dialog" data-progress-asset-dialog aria-labelledby="progressAssetTitle">
+                  <div class="progress-asset-dialog-inner">
+                    <header class="progress-asset-dialog-head">
+                      <div>
+                        <p class="progress-asset-dialog-kicker">Selected asset · <span data-progress-asset-label></span></p>
+                        <h3 id="progressAssetTitle" data-progress-asset-title></h3>
+                      </div>
+                      <button type="button" class="progress-asset-dialog-close" data-progress-asset-close aria-label="Close asset details">Close</button>
+                    </header>
+                    <p class="progress-asset-schedule-note">Floor and level milestones · Target uses the Rev-09 late finish; baseline uses baseline finish.</p>
+                    <div class="progress-asset-table-wrap" tabindex="0" aria-label="Scrollable asset finish-date table">
+                      <table class="progress-asset-table">
+                        <caption class="sr-only">Selected asset milestones with target finish, baseline finish, actual finish and delay dates.</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Floor / milestone</th>
+                            <th scope="col">Target finish</th>
+                            <th scope="col">Baseline finish</th>
+                            <th scope="col">Actual</th>
+                            <th scope="col">Delay</th>
+                          </tr>
+                        </thead>
+                        <tbody data-progress-asset-rows></tbody>
+                      </table>
+                    </div>
+                    <p class="progress-asset-schedule-footnote">Delay = actual finish minus target finish. Actual and delay stay blank until actual dates are supplied.</p>
+                  </div>
+                </dialog>
+              </section>
               <p class="progress-source-note">The 3D model and plot locations are taken from the supplied QA/QC dashboard. Activity counts are calculated from the Rev-09 construction schedule.</p>
             </div>
           </section>
