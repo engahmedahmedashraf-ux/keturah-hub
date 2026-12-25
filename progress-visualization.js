@@ -288,6 +288,7 @@ export async function mountProgressVisualization(root) {
         return unit.id === aliasedUnitId
           || code === unitCode
           || code === `building${unitCode}`
+          || code.startsWith(unitCode)
           || code.endsWith(unitCode);
       });
       if (matchingUnit) {
