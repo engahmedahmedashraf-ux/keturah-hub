@@ -87,9 +87,18 @@ export async function mountProgressVisualization(root) {
     'mansion-13': { B: '', GF: '2026-12-20', '1F': '2027-01-14', '2F': '2027-02-08', RF: '2027-02-18' },
   };
   const actualFinish = (activity) => activity.actualFinish || '';
-  const isPlot14Asset = (assetId, activity) => activity.group === 'PLOT14'
+  const isPlot14Asset = (assetId, activity = {}) => activity.group === 'PLOT14'
     || assetId === 'plot-14'
     || String(assetId || '').startsWith('plot14-');
+  const isUnmappedPlotAsset = (assetId) => isPlot14Asset(assetId)
+    || assetId === 'plot-16'
+    || String(assetId || '').startsWith('plot16-');
+  const mansionCastingStages = ['RF', '2F', '1F', 'GF', 'B'];
+  const plot16CastingStages = ['TRF', 'RF', '7F', '6F', '5F', '4F', '3F', '2F', '1F', 'GF', 'B1', 'B2'];
+  const castingStagesByAsset = Object.fromEntries(Object.keys(castingTargetsByAsset).map((assetId) => [
+    assetId,
+    assetId.startsWith('plot16-') ? plot16CastingStages : mansionCastingStages,
+  ]));
   const castingStageFromName = (activity, assetId) => {
     const name = String(activity.name || '').trim();
     if (/\b(?:finishes?|mep|canopy|terrace|staircases?)\b/i.test(name)) return '';
@@ -126,7 +135,7 @@ export async function mountProgressVisualization(root) {
       || String(assetId).startsWith('plot16-')
       || /^mansion-(?:0[2-9]|1[0-3])$/.test(String(assetId));
     if (isPdfAsset) {
-      const stage = castingStageForActivity(activity, assetId, assetActivities);
+      const stage = activity.castingStage || castingStageForActivity(activity, assetId, assetActivities);
       return stage ? castingTargetsByAsset[assetId]?.[stage] || '' : '';
     }
     return activity.lateFinish || activity.baselineFinish || '';
@@ -265,16 +274,30 @@ export async function mountProgressVisualization(root) {
         (assetId && (activity.assetId === assetId || activity.unitId === assetId))
         || (Number.isInteger(meta?.number) && activity.mansionNumber === meta.number)
       ));
+      const castingStages = castingStagesByAsset[assetId];
+      if (castingStages) {
+        const rows = castingStages.map((castingStage) => {
+          const matchingActivities = assetActivities.filter((activity) => (
+            castingStageForActivity(activity, assetId, assetActivities) === castingStage
+          ));
+          const preferredActivity = matchingActivities.find((activity) => {
+            const name = activity.name || '';
+            if (['B', 'B2'].includes(castingStage) && /\braft\s+stage\b/i.test(name)) return true;
+            if (castingStage === 'GF' && /\b(?:ground\s+floor\s+slab|ground\s+slab\s+stage)\b/i.test(name)) return true;
+            if (/^[1-7]F$/.test(castingStage) && /\bbeams\s*\/\s*pt\s+slab\b/i.test(name)) return true;
+            if (castingStage === 'RF' && /\broof\s+floor\b|^roof$/i.test(name)) return true;
+            if (castingStage === 'TRF' && /\b(?:top\s+roof|penthouse)\b/i.test(name)) return true;
+            return false;
+          }) || matchingActivities[0] || {};
+          return { ...preferredActivity, name: castingStage, castingStage, isCastingStage: true };
+        });
+        return { rows, activities: assetActivities };
+      }
+      if (isUnmappedPlotAsset(assetId)) return { rows: [], activities: assetActivities };
+
       const floorActivities = assetActivities.filter((activity) => floorActivityPattern.test(activity.name || ''));
       const milestones = (floorActivities.length ? floorActivities : assetActivities)
-        .sort((left, right) => {
-          const leftTarget = targetFinish(left, details, assetActivities);
-          const rightTarget = targetFinish(right, details, assetActivities);
-          if (leftTarget && rightTarget) return leftTarget.localeCompare(rightTarget);
-          if (leftTarget) return -1;
-          if (rightTarget) return 1;
-          return (left.lateFinish || left.baselineFinish || '').localeCompare(right.lateFinish || right.baselineFinish || '');
-        });
+        .sort((left, right) => targetFinish(left, details, assetActivities).localeCompare(targetFinish(right, details, assetActivities)));
       const overallFinish = meta && (meta.lateFinish || meta.baselineFinish)
         ? [{ ...meta, name: 'Overall asset finish', isOverall: true }]
         : [];
@@ -317,7 +340,7 @@ export async function mountProgressVisualization(root) {
           fragment.append(row);
         });
 
-        if (!rows.length) {
+        if (!rows.length && !isUnmappedPlotAsset(details.meta?.id)) {
           const row = document.createElement('tr');
           const message = document.createElement('td');
           message.colSpan = 5;
