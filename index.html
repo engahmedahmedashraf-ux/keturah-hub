@@ -748,6 +748,12 @@
     .ov3-status { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 24px; background: rgba(9,24,33,.92); color: var(--ov3-pearl); font-size: 13px; text-align: center; backdrop-filter: blur(12px); }
     .ov3-status[hidden] { display: none; }
     .ov3-stage:fullscreen { background: linear-gradient(180deg,#a9d2e8 0%,#e8f1f2 58%,#d9e2db 100%); }
+    .progress-asset-layout:fullscreen { box-sizing: border-box; width: 100vw; height: 100vh; min-height: 0; padding: 16px; gap: 14px; overflow: hidden; background: var(--ov3-ink); }
+    .progress-asset-layout.has-asset:fullscreen { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
+    .progress-asset-layout:fullscreen .progress-asset-dialog,.progress-asset-layout:fullscreen .ov3 { width: 100%; height: 100%; min-height: 0; max-height: none; border-radius: 16px; }
+    @media (max-width:1000px) {
+      .progress-asset-layout.has-asset:fullscreen { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
+    }
     @media (max-width:1000px) { .progress-visualization-tools { justify-content: flex-start; width: 100%; } .ov3 { height: min(82vh,780px); min-height: 680px; } .ov3-side { top: auto; right: 12px; bottom: 66px; left: 12px; width: auto; max-height: 300px; padding: 14px; } .ov3-oth { max-height: 130px; } .ov3-hint { max-width: 300px; } }
     @media (max-width:700px) { .progress-visualization-header { align-items: flex-start; padding: 14px; } .progress-visualization-tools { align-items: flex-start; flex-direction: column; gap: 9px; } .progress-asof { width: 100%; justify-content: space-between; } .progress-asof input { flex: 1; min-width: 0; } .progress-filters { width: 100%; } .progress-filters button { flex: 1; padding: 0 6px; font-size: 10px; } .ov3 { height: 780px; min-height: 780px; border-radius: 18px; } .ov3-side { right: 8px; bottom: 70px; left: 8px; max-height: 338px; padding: 12px; gap: 9px; } .ov3-kpis { gap: 5px; } .ov3-fig { padding: 9px 7px; } .ov3-fig b { font-size: 21px; } .ov3-fig span { font-size: 9px; } .ov3-leg { gap: 5px; font-size: 9px; } .ov3-oth { max-height: 120px; } .ov3-area-list { max-height: 92px; } .ov3-hint { display: none; } .ov3-ctl { right: 8px; bottom: 8px; left: 8px; justify-content: center; max-width: none; gap: 2px; padding: 4px; } .ov3-ctl button { min-height: 32px; padding: 0 7px; font-size: 9px; } }
 

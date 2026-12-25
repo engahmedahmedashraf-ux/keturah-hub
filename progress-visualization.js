@@ -518,9 +518,10 @@ export async function mountProgressVisualization(root) {
         button.setAttribute('aria-pressed', String(showLabels));
         button.textContent = showLabels ? 'Labels on' : 'Labels off';
       } else if (action === 'fullscreen') {
-        const fullscreenAction = document.fullscreenElement === stage
+        const fullscreenTarget = assetLayout || stage;
+        const fullscreenAction = document.fullscreenElement === fullscreenTarget
           ? document.exitFullscreen?.()
-          : stage.requestFullscreen?.();
+          : fullscreenTarget.requestFullscreen?.();
         fullscreenAction?.catch(() => {
           button.title = 'Fullscreen is unavailable in this preview context';
         });
@@ -529,7 +530,7 @@ export async function mountProgressVisualization(root) {
 
     document.addEventListener('fullscreenchange', () => {
       const fullscreenButton = controls?.querySelector('[data-z="fullscreen"]');
-      const isFullscreen = document.fullscreenElement === stage;
+      const isFullscreen = document.fullscreenElement === (assetLayout || stage);
       if (!fullscreenButton) return;
       fullscreenButton.textContent = isFullscreen ? 'Exit fullscreen' : 'Fullscreen';
       fullscreenButton.setAttribute('aria-label', isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen');
