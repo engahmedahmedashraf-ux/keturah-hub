@@ -125,8 +125,8 @@ export async function mountProgressVisualization(root) {
   const floorActivityPattern = /\b(?:floor|level|roof|basement|raft|slab)\b/i;
   const normalizeAssetCode = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const assetCodeAliases = new Map([
-    ['b015877', 'plot16-b01'],
-    ['b015878', 'plot16-b02'],
+    ['b025877', 'plot16-b01'],
+    ['b025878', 'plot16-b02'],
   ]);
   const normalizePlot14BuildingF = (data) => {
     const plot = data.plot14;
