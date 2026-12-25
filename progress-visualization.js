@@ -94,6 +94,7 @@ export async function mountProgressVisualization(root) {
     { key: 'GF', label: 'GF' },
     { key: 'B1', label: 'B1' },
     { key: 'B2', label: 'B2' },
+    { key: 'RAFT', label: 'Raft' },
   ];
   const castingStagesForAsset = (assetId) => {
     if (/^mansion-(?:0[2-9]|1[0-3])$/.test(String(assetId || ''))) return mansionCastingStages;
@@ -303,11 +304,9 @@ export async function mountProgressVisualization(root) {
       const castingStages = castingStagesForAsset(assetId);
       if (castingStages) {
         const approvedFinishes = concreteFinishesByAsset[assetId] || {};
-        const rows = castingStages.flatMap((castingStage) => {
-          const baselineFinish = approvedFinishes[castingStage.key];
-          return baselineFinish
-            ? [{ name: castingStage.label, baselineFinish, castingStage: castingStage.key, isCastingStage: true }]
-            : [];
+        const rows = castingStages.map((castingStage) => {
+          const baselineFinish = approvedFinishes[castingStage.key] || '';
+          return { name: castingStage.label, baselineFinish, castingStage: castingStage.key, isCastingStage: true };
         });
         return { rows, activities: assetActivities };
       }
@@ -341,7 +340,7 @@ export async function mountProgressVisualization(root) {
 
           const target = document.createElement('td');
           const targetDate = targetFinish(activity, details, assetActivities);
-          target.textContent = targetDate ? formatDate(targetDate) : '';
+          target.textContent = formatDate(targetDate);
 
           const actual = document.createElement('td');
           actual.textContent = formatDate(actualFinish(activity));
