@@ -91,11 +91,10 @@ export async function mountProgressVisualization(root) {
     { key: 'RAFT', label: 'Raft' },
   ];
   const plot16CastingStages = [
-    { key: 'ROOF', label: 'RF / TRF' },
+    { key: 'ROOF', label: 'Penthouse & Roof' },
     ...['7F', '6F', '5F', '4F', '3F', '2F', '1F'].map((label) => ({ key: label, label })),
     { key: 'GF', label: 'GF' },
     { key: 'B1', label: 'B1' },
-    { key: 'B2', label: 'B2' },
     { key: 'RAFT', label: 'Raft' },
   ];
   const castingStagesForAsset = (assetId) => {
