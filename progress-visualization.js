@@ -80,12 +80,14 @@ export async function mountProgressVisualization(root) {
     { key: '2F', label: '2F' },
     { key: '1F', label: '1F' },
     { key: 'GF', label: 'GF' },
-    { key: 'B', label: 'B' },
+    { key: 'B1', label: 'B1' },
+    { key: 'RAFT', label: 'Raft' },
   ];
   const plot14CastingStages = [
     { key: 'ROOF', label: 'RF / TRF' },
     ...['7F', '6F', '5F', '4F', '3F', '2F', '1F'].map((label) => ({ key: label, label })),
     { key: 'GF', label: 'GF' },
+    { key: 'B1', label: 'B1' },
     { key: 'RAFT', label: 'Raft' },
   ];
   const plot16CastingStages = [
