@@ -516,7 +516,9 @@ export async function mountProgressVisualization(root) {
     stage.addEventListener('click', (event) => {
       const label = event.target?.closest?.('.ov3-l[data-area]');
       if (!label) return;
-      renderAssetDetails(label.textContent.trim(), label.dataset.area || '');
+      const accessibleName = label.getAttribute('aria-label') || label.title || label.textContent.trim();
+      const assetLabel = accessibleName.split(':', 1)[0].trim();
+      renderAssetDetails(assetLabel, label.dataset.area || '');
     });
 
     const viewerAreas = Object.keys(viewer?.areas || {});
