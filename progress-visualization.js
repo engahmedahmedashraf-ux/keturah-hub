@@ -70,76 +70,40 @@ export async function mountProgressVisualization(root) {
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
   };
-  const castingTargetsByAsset = {
-    'plot16-b02': { B2: '', B1: '', GF: '', '1F': '', '2F': '2026-12-05', '3F': '2026-12-17', '4F': '2026-12-29', '5F': '2027-01-10', '6F': '2027-01-22', '7F': '2027-02-03', RF: '2027-02-15', TRF: '2027-02-21' },
-    'plot16-b01': { B2: '', B1: '', GF: '', '1F': '2026-12-17', '2F': '2026-12-29', '3F': '2027-01-10', '4F': '2027-01-22', '5F': '2027-02-03', '6F': '2027-02-15', '7F': '2027-02-27', RF: '2027-03-11', TRF: '2027-03-17' },
-    'mansion-02': { B: '', GF: '', '1F': '', '2F': '', RF: '' },
-    'mansion-03': { B: '', GF: '', '1F': '', '2F': '', RF: '2026-12-08' },
-    'mansion-04': { B: '', GF: '2026-11-30', '1F': '2026-12-25', '2F': '2027-01-19', RF: '2027-01-29' },
-    'mansion-05': { B: '', GF: '2026-12-22', '1F': '2027-01-16', '2F': '2027-02-10', RF: '2027-02-20' },
-    'mansion-06': { B: '2026-12-10', GF: '2027-01-24', '1F': '2027-02-18', '2F': '2027-03-15', RF: '2027-03-25' },
-    'mansion-07': { B: '2026-12-18', GF: '2027-01-17', '1F': '2027-02-06', '2F': '2027-02-26', RF: '2027-03-08' },
-    'mansion-08': { B: '2027-01-07', GF: '2027-02-06', '1F': '2027-02-26', '2F': '2027-03-18', RF: '2027-03-25' },
-    'mansion-09': { B: '2026-11-30', GF: '2026-12-30', '1F': '2027-01-19', '2F': '2027-02-08', RF: '2027-02-15' },
-    'mansion-10': { B: '2026-12-20', GF: '2027-01-19', '1F': '2027-02-08', '2F': '2027-02-28', RF: '2027-03-07' },
-    'mansion-11': { B: '', GF: '2026-12-21', '1F': '2027-01-15', '2F': '2027-02-09', RF: '2027-02-19' },
-    'mansion-12': { B: '', GF: '', '1F': '2026-12-11', '2F': '2027-01-05', RF: '2027-01-15' },
-    'mansion-13': { B: '', GF: '2026-12-20', '1F': '2027-01-14', '2F': '2027-02-08', RF: '2027-02-18' },
-  };
   const actualFinish = (activity) => activity.actualFinish || '';
-  const isPlot14Asset = (assetId, activity = {}) => activity.group === 'PLOT14'
-    || assetId === 'plot-14'
-    || String(assetId || '').startsWith('plot14-');
-  const isUnmappedPlotAsset = (assetId) => isPlot14Asset(assetId)
+  const isUnmappedPlotAsset = (assetId) => assetId === 'plot-14'
     || assetId === 'plot-16'
+    || String(assetId || '').startsWith('plot14-')
     || String(assetId || '').startsWith('plot16-');
-  const mansionCastingStages = ['RF', '2F', '1F', 'GF', 'B'];
-  const plot16CastingStages = ['TRF', 'RF', '7F', '6F', '5F', '4F', '3F', '2F', '1F', 'GF', 'B1', 'B2'];
-  const castingStagesByAsset = Object.fromEntries(Object.keys(castingTargetsByAsset).map((assetId) => [
-    assetId,
-    assetId.startsWith('plot16-') ? plot16CastingStages : mansionCastingStages,
-  ]));
-  const castingStageFromName = (activity, assetId) => {
-    const name = String(activity.name || '').trim();
-    if (/\b(?:finishes?|mep|canopy|terrace|staircases?)\b/i.test(name)) return '';
-    if (/\b(?:top\s+roof|penthouse)\b/i.test(name)) return 'TRF';
-    if (/\bbasement\s*\(?0?2\)?(?:\s+floor)?\b/i.test(name)) return 'B2';
-    if (/\bbasement\s*\(?0?1\)?(?:\s+floor)?\b/i.test(name)) return 'B1';
-    if (/\braft\b/i.test(name)) return String(assetId || '').startsWith('mansion-') ? 'B' : 'B2';
-    if (/\bground\s+(?:floor|slab)\b/i.test(name)) return 'GF';
-    if (/\b(?:first|1st)\s+floor\b|\blevel\s*(?:0?1|one)\b/i.test(name)) return '1F';
-    if (/\b(?:second|2nd)\s+floor\b|\blevel\s*(?:0?2|two)\b/i.test(name)) return '2F';
-    if (/\b(?:third|3rd)\s+floor\b|\blevel\s*(?:0?3|three)\b/i.test(name)) return '3F';
-    if (/\b(?:fourth|4th)\s*floor\b|\blevel\s*(?:0?4|four)\b/i.test(name)) return '4F';
-    if (/\b(?:fifth|fivth|5th)\s+floor\b|\blevel\s*(?:0?5|five)\b/i.test(name)) return '5F';
-    if (/\b(?:sixth|six|6th)\s+floor\b|\blevel\s*(?:0?6|six)\b/i.test(name)) return '6F';
-    if (/\b(?:seventh|seven|7th)\s+floor\b|\blevel\s*(?:0?7|seven)\b/i.test(name)) return '7F';
-    if (/\broof\b/i.test(name)) return 'RF';
-    return '';
+  const mansionCastingStages = [
+    { key: 'RF', label: 'RF' },
+    { key: '2F', label: '2F' },
+    { key: '1F', label: '1F' },
+    { key: 'GF', label: 'GF' },
+    { key: 'B', label: 'B' },
+  ];
+  const plot14CastingStages = [
+    { key: 'ROOF', label: 'RF / TRF' },
+    ...['7F', '6F', '5F', '4F', '3F', '2F', '1F'].map((label) => ({ key: label, label })),
+    { key: 'GF', label: 'GF' },
+    { key: 'RAFT', label: 'Raft' },
+  ];
+  const plot16CastingStages = [
+    { key: 'ROOF', label: 'RF / TRF' },
+    ...['7F', '6F', '5F', '4F', '3F', '2F', '1F'].map((label) => ({ key: label, label })),
+    { key: 'GF', label: 'GF' },
+    { key: 'B1', label: 'B1' },
+    { key: 'B2', label: 'B2' },
+  ];
+  const castingStagesForAsset = (assetId) => {
+    if (/^mansion-(?:0[2-9]|1[0-3])$/.test(String(assetId || ''))) return mansionCastingStages;
+    if (String(assetId || '').startsWith('plot14-')) return plot14CastingStages;
+    if (String(assetId || '').startsWith('plot16-')) return plot16CastingStages;
+    return null;
   };
-  const castingStageForActivity = (activity, assetId, assetActivities) => {
-    const directStage = castingStageFromName(activity, assetId);
-    if (directStage) return directStage;
-    if (!/\bbeams\s*\/\s*pt\s+slab\b/i.test(activity.name || '')) return '';
-    const matchedStages = [...new Set(assetActivities
-      .filter((candidate) => candidate !== activity && candidate.lateFinish === activity.lateFinish)
-      .map((candidate) => castingStageFromName(candidate, assetId))
-      .filter(Boolean))];
-    return matchedStages.length === 1 ? matchedStages[0] : '';
-  };
-  const targetFinish = (activity, details, assetActivities = []) => {
-    const assetId = details?.meta?.id || activity.unitId || activity.assetId || '';
-    if (isPlot14Asset(assetId, activity)) return '';
-    const isPdfAsset = Object.prototype.hasOwnProperty.call(castingTargetsByAsset, assetId)
-      || assetId === 'plot-16'
-      || String(assetId).startsWith('plot16-')
-      || /^mansion-(?:0[2-9]|1[0-3])$/.test(String(assetId));
-    if (isPdfAsset) {
-      const stage = activity.castingStage || castingStageForActivity(activity, assetId, assetActivities);
-      return stage ? castingTargetsByAsset[assetId]?.[stage] || '' : '';
-    }
-    return activity.lateFinish || activity.baselineFinish || '';
-  };
+  const targetFinish = (activity) => activity.isCastingStage
+    ? activity.baselineFinish || ''
+    : activity.lateFinish || activity.baselineFinish || '';
   const delayInDays = (activity, details, assetActivities) => {
     const target = targetFinish(activity, details, assetActivities);
     const actual = actualFinish(activity);
@@ -157,6 +121,54 @@ export async function mountProgressVisualization(root) {
   };
   const floorActivityPattern = /\b(?:floor|level|roof|basement|raft|slab)\b/i;
   const normalizeAssetCode = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const normalizePlot14BuildingF = (data) => {
+    const plot = data.plot14;
+    const c03 = plot?.units?.find((unit) => unit.id === 'plot14-c03');
+    if (!plot || !c03 || plot.units.some((unit) => unit.id === 'plot14-f')) return data;
+
+    const startIndex = data.activities.findIndex((row) =>
+      row.group === 'PLOT14' && row.unitId === c03.id && row.name === 'Building F',
+    );
+    if (startIndex < 0) return data;
+
+    const existingUnitLabels = new Set(plot.units.filter((unit) => unit.id !== c03.id).map((unit) => unit.label));
+    const boundaryIndex = data.activities.findIndex((row, index) =>
+      index > startIndex && row.group === 'PLOT14' && existingUnitLabels.has(row.name),
+    );
+    const endIndex = boundaryIndex < 0 ? data.activities.length : boundaryIndex;
+    const buildingRows = data.activities.slice(startIndex, endIndex).filter((row) =>
+      row.group === 'PLOT14' && row.unitId === c03.id,
+    );
+    const summary = buildingRows[0];
+    if (!summary) return data;
+
+    const buildingF = {
+      id: 'plot14-f',
+      label: 'Building F',
+      name: 'Building F',
+      durationDays: summary.durationDays,
+      baselineStart: summary.baselineStart,
+      baselineFinish: summary.baselineFinish,
+      lateStart: summary.lateStart,
+      lateFinish: summary.lateFinish,
+      budgetAED: summary.budgetAED,
+      totalFloatDays: summary.totalFloatDays,
+      scheduleLineCount: buildingRows.length,
+      sourceId: summary.sourceId,
+    };
+    const activities = data.activities.map((row, index) =>
+      index >= startIndex && index < endIndex && row.group === 'PLOT14' && row.unitId === c03.id
+        ? { ...row, unitId: buildingF.id, unit: buildingF.label }
+        : row,
+    );
+    const units = plot.units.map((unit) => unit.id === c03.id
+      ? { ...unit, scheduleLineCount: activities.filter((row) => row.group === 'PLOT14' && row.unitId === c03.id).length }
+      : unit);
+    const c04Index = units.findIndex((unit) => unit.id === 'plot14-c04');
+    units.splice(c04Index < 0 ? units.length : c04Index, 0, buildingF);
+
+    return { ...data, plot14: { ...plot, units }, activities };
+  };
 
   if (!stage) {
     root.dataset.sceneMounted = 'false';
@@ -193,6 +205,22 @@ export async function mountProgressVisualization(root) {
     }
     if (!Array.isArray(source.activities) || source.activities.length === 0) {
       throw new Error('The REV-09 schedule contains no activities.');
+    }
+    source = normalizePlot14BuildingF(source);
+
+    const approvedBaselineResponse = await fetch(new URL('./approved-baseline-concrete-finishes.json', import.meta.url));
+    if (!approvedBaselineResponse.ok) {
+      throw new Error(`Approved Baseline concrete finish request failed (HTTP ${approvedBaselineResponse.status}).`);
+    }
+    let approvedBaseline;
+    try {
+      approvedBaseline = await approvedBaselineResponse.json();
+    } catch {
+      throw new Error('The Approved Baseline concrete finish file is not valid JSON.');
+    }
+    const concreteFinishesByAsset = approvedBaseline?.finishesByAsset;
+    if (!concreteFinishesByAsset || typeof concreteFinishesByAsset !== 'object') {
+      throw new Error('The Approved Baseline file contains no concrete finish dates.');
     }
 
     const activities = source.activities;
@@ -248,10 +276,8 @@ export async function mountProgressVisualization(root) {
         ...(source.plot16?.units || []).map((unit) => ({ unit, group: 'PLOT16' })),
       ];
       const matchingUnit = units.find(({ unit }) => {
-        const match = normalizeAssetCode(unit.id).match(/([bgcf])0?(\d{1,2})$/);
-        if (!match) return false;
-        const unitCode = `${match[1]}${String(Number(match[2])).padStart(2, '0')}`;
-        return code === unitCode || code.startsWith(unitCode);
+        const unitCode = normalizeAssetCode(unit.id).replace(/^plot(?:14|16)/, '');
+        return code === unitCode || code === `building${unitCode}` || code.endsWith(unitCode);
       });
       if (matchingUnit) {
         const { unit, group } = matchingUnit;
@@ -274,22 +300,14 @@ export async function mountProgressVisualization(root) {
         (assetId && (activity.assetId === assetId || activity.unitId === assetId))
         || (Number.isInteger(meta?.number) && activity.mansionNumber === meta.number)
       ));
-      const castingStages = castingStagesByAsset[assetId];
+      const castingStages = castingStagesForAsset(assetId);
       if (castingStages) {
-        const rows = castingStages.map((castingStage) => {
-          const matchingActivities = assetActivities.filter((activity) => (
-            castingStageForActivity(activity, assetId, assetActivities) === castingStage
-          ));
-          const preferredActivity = matchingActivities.find((activity) => {
-            const name = activity.name || '';
-            if (['B', 'B2'].includes(castingStage) && /\braft\s+stage\b/i.test(name)) return true;
-            if (castingStage === 'GF' && /\b(?:ground\s+floor\s+slab|ground\s+slab\s+stage)\b/i.test(name)) return true;
-            if (/^[1-7]F$/.test(castingStage) && /\bbeams\s*\/\s*pt\s+slab\b/i.test(name)) return true;
-            if (castingStage === 'RF' && /\broof\s+floor\b|^roof$/i.test(name)) return true;
-            if (castingStage === 'TRF' && /\b(?:top\s+roof|penthouse)\b/i.test(name)) return true;
-            return false;
-          }) || matchingActivities[0] || {};
-          return { ...preferredActivity, name: castingStage, castingStage, isCastingStage: true };
+        const approvedFinishes = concreteFinishesByAsset[assetId] || {};
+        const rows = castingStages.flatMap((castingStage) => {
+          const baselineFinish = approvedFinishes[castingStage.key];
+          return baselineFinish
+            ? [{ name: castingStage.label, baselineFinish, castingStage: castingStage.key, isCastingStage: true }]
+            : [];
         });
         return { rows, activities: assetActivities };
       }
@@ -325,9 +343,6 @@ export async function mountProgressVisualization(root) {
           const targetDate = targetFinish(activity, details, assetActivities);
           target.textContent = targetDate ? formatDate(targetDate) : '';
 
-          const baseline = document.createElement('td');
-          baseline.textContent = formatDate(activity.baselineFinish);
-
           const actual = document.createElement('td');
           actual.textContent = formatDate(actualFinish(activity));
 
@@ -336,15 +351,15 @@ export async function mountProgressVisualization(root) {
           delay.textContent = formatDelay(activity, details, assetActivities);
           if (days !== null) delay.dataset.delay = days > 0 ? 'late' : days < 0 ? 'early' : 'on-time';
 
-          row.append(milestone, target, baseline, actual, delay);
+          row.append(milestone, target, actual, delay);
           fragment.append(row);
         });
 
-        if (!rows.length && !isUnmappedPlotAsset(details.meta?.id)) {
+        if (!rows.length) {
           const row = document.createElement('tr');
           const message = document.createElement('td');
-          message.colSpan = 5;
-          message.textContent = 'No floor or level milestones are available for this asset.';
+          message.colSpan = 4;
+          message.textContent = 'No concrete baseline finish dates are available for this asset.';
           row.append(message);
           fragment.append(row);
         }
