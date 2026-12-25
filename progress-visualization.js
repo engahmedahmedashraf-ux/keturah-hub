@@ -391,7 +391,6 @@ export async function mountProgressVisualization(root) {
     viewer = window.KTR3D.init(stage, {
       reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       pick: (area) => {
-        selectArea(area);
         renderAssetDetails(area, area);
       },
       aria: (area, metrics, label) => `${label || area} (${area}): ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
