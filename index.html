@@ -4246,14 +4246,15 @@
                       </div>
                       <button type="button" class="progress-asset-dialog-close" data-progress-asset-close aria-label="Close asset details">Close</button>
                     </header>
-                    <p class="progress-asset-schedule-note">One finish date per concrete floor, sourced from Approved Baseline → Construction. Non-concrete activities are excluded.</p>
+                    <p class="progress-asset-schedule-note">Baseline finish dates are sourced from Approved Baseline → Construction. Target dates are taken from the supplied casting-dates image; other buildings stay blank.</p>
                     <div class="progress-asset-table-wrap" tabindex="0" aria-label="Scrollable asset finish-date table">
                       <table class="progress-asset-table">
-                        <caption class="sr-only">Concrete floor baseline finish dates, actual finish dates and delay.</caption>
+                        <caption class="sr-only">Baseline finish dates, target finish dates, actual finish dates and delay.</caption>
                         <thead>
                           <tr>
                             <th scope="col">Floor / milestone</th>
-                            <th scope="col">Concrete finish</th>
+                            <th scope="col">Baseline Finish Date</th>
+                            <th scope="col">Target Finish Date</th>
                             <th scope="col">Actual</th>
                             <th scope="col">Delay</th>
                           </tr>
@@ -4261,7 +4262,7 @@
                         <tbody data-progress-asset-rows></tbody>
                       </table>
                     </div>
-                    <p class="progress-asset-schedule-footnote">Delay = actual finish minus concrete baseline finish. Actual and delay stay blank until actual dates are supplied.</p>
+                    <p class="progress-asset-schedule-footnote">Delay = actual finish minus baseline finish date. Actual and delay stay blank until actual dates are supplied.</p>
                   </div>
                 </dialog>
                 <section class="ov3" data-progress-overview aria-label="Interactive three-dimensional site overview">
@@ -4295,7 +4296,7 @@
           }
         }, 12000);
 
-        const moduleUrl = new URL('./progress-visualization.js?v=20261225-approved-concrete-finish', document.baseURI);
+        const moduleUrl = new URL('./progress-visualization.js?v=20261225-target-finish-dates', document.baseURI);
         import(moduleUrl.href)
           .then(({ mountProgressVisualization }) => {
             window.clearTimeout(moduleLoadTimeout);

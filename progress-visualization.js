@@ -89,7 +89,8 @@ export async function mountProgressVisualization(root) {
     { key: 'RAFT', label: 'Raft' },
   ];
   const plot16CastingStages = [
-    { key: 'ROOF', label: 'Penthouse & Roof' },
+    { key: 'TRF', label: 'TRF' },
+    { key: 'ROOF', label: 'RF' },
     ...['7F', '6F', '5F', '4F', '3F', '2F', '1F'].map((label) => ({ key: label, label })),
     { key: 'GF', label: 'GF' },
     { key: 'B1', label: 'B1' },
@@ -218,17 +219,32 @@ export async function mountProgressVisualization(root) {
 
     const approvedBaselineResponse = await fetch(new URL('./approved-baseline-concrete-finishes.json', import.meta.url));
     if (!approvedBaselineResponse.ok) {
-      throw new Error(`Approved Baseline concrete finish request failed (HTTP ${approvedBaselineResponse.status}).`);
+      throw new Error(`Approved Baseline finish dates request failed (HTTP ${approvedBaselineResponse.status}).`);
     }
     let approvedBaseline;
     try {
       approvedBaseline = await approvedBaselineResponse.json();
     } catch {
-      throw new Error('The Approved Baseline concrete finish file is not valid JSON.');
+      throw new Error('The Approved Baseline finish dates file is not valid JSON.');
     }
-    const concreteFinishesByAsset = approvedBaseline?.finishesByAsset;
-    if (!concreteFinishesByAsset || typeof concreteFinishesByAsset !== 'object') {
-      throw new Error('The Approved Baseline file contains no concrete finish dates.');
+    const baselineFinishesByAsset = approvedBaseline?.finishesByAsset;
+    if (!baselineFinishesByAsset || typeof baselineFinishesByAsset !== 'object') {
+      throw new Error('The Approved Baseline file contains no baseline finish dates.');
+    }
+
+    const targetFinishesResponse = await fetch(new URL('./target-finish-dates.json', import.meta.url));
+    if (!targetFinishesResponse.ok) {
+      throw new Error(`Target finish dates request failed (HTTP ${targetFinishesResponse.status}).`);
+    }
+    let targetFinishData;
+    try {
+      targetFinishData = await targetFinishesResponse.json();
+    } catch {
+      throw new Error('The target finish dates file is not valid JSON.');
+    }
+    const targetFinishesByAsset = targetFinishData?.targetFinishesByAsset;
+    if (!targetFinishesByAsset || typeof targetFinishesByAsset !== 'object') {
+      throw new Error('The target finish dates file contains no asset dates.');
     }
 
     const activities = source.activities;
@@ -315,10 +331,12 @@ export async function mountProgressVisualization(root) {
       ));
       const castingStages = castingStagesForAsset(assetId);
       if (castingStages) {
-        const approvedFinishes = concreteFinishesByAsset[assetId] || {};
+        const approvedFinishes = baselineFinishesByAsset[assetId] || {};
+        const targetFinishes = targetFinishesByAsset[assetId] || {};
         const rows = castingStages.map((castingStage) => {
           const baselineFinish = approvedFinishes[castingStage.key] || '';
-          return { name: castingStage.label, baselineFinish, castingStage: castingStage.key, isCastingStage: true };
+          const targetFinishDate = targetFinishes[castingStage.key] || '';
+          return { name: castingStage.label, baselineFinish, targetFinishDate, castingStage: castingStage.key, isCastingStage: true };
         });
         return { rows, activities: assetActivities };
       }
@@ -350,9 +368,12 @@ export async function mountProgressVisualization(root) {
           milestone.scope = 'row';
           milestone.textContent = activity.name || 'Scheduled activity';
 
+          const baseline = document.createElement('td');
+          const baselineDate = targetFinish(activity, details, assetActivities);
+          baseline.textContent = formatDate(baselineDate);
+
           const target = document.createElement('td');
-          const targetDate = targetFinish(activity, details, assetActivities);
-          target.textContent = formatDate(targetDate);
+          target.textContent = activity.targetFinishDate ? formatDate(activity.targetFinishDate) : '';
 
           const actual = document.createElement('td');
           actual.textContent = formatDate(actualFinish(activity));
@@ -362,15 +383,15 @@ export async function mountProgressVisualization(root) {
           delay.textContent = formatDelay(activity, details, assetActivities);
           if (days !== null) delay.dataset.delay = days > 0 ? 'late' : days < 0 ? 'early' : 'on-time';
 
-          row.append(milestone, target, actual, delay);
+          row.append(milestone, baseline, target, actual, delay);
           fragment.append(row);
         });
 
         if (!rows.length) {
           const row = document.createElement('tr');
           const message = document.createElement('td');
-          message.colSpan = 4;
-          message.textContent = 'No concrete baseline finish dates are available for this asset.';
+          message.colSpan = 5;
+          message.textContent = 'No baseline or target finish dates are available for this asset.';
           row.append(message);
           fragment.append(row);
         }
