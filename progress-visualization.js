@@ -84,10 +84,9 @@ export async function mountProgressVisualization(root) {
     { key: 'RAFT', label: 'Raft' },
   ];
   const plot14CastingStages = [
-    { key: 'ROOF', label: 'RF / TRF' },
+    { key: 'ROOF', label: 'Roof & Top Roof' },
     ...['7F', '6F', '5F', '4F', '3F', '2F', '1F'].map((label) => ({ key: label, label })),
     { key: 'GF', label: 'GF' },
-    { key: 'B1', label: 'B1' },
     { key: 'RAFT', label: 'Raft' },
   ];
   const plot16CastingStages = [
@@ -124,6 +123,8 @@ export async function mountProgressVisualization(root) {
   const floorActivityPattern = /\b(?:floor|level|roof|basement|raft|slab)\b/i;
   const normalizeAssetCode = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const assetCodeAliases = new Map([
+    ['b015877', 'plot16-b01'],
+    ['b015878', 'plot16-b02'],
     ['b025877', 'plot16-b01'],
     ['b025878', 'plot16-b02'],
   ]);
