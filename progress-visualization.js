@@ -80,7 +80,6 @@ export async function mountProgressVisualization(root) {
     { key: '2F', label: '2F' },
     { key: '1F', label: '1F' },
     { key: 'GF', label: 'GF' },
-    { key: 'B1', label: 'B1' },
     { key: 'RAFT', label: 'Raft' },
   ];
   const plot14CastingStages = [
