@@ -124,6 +124,10 @@ export async function mountProgressVisualization(root) {
   };
   const floorActivityPattern = /\b(?:floor|level|roof|basement|raft|slab)\b/i;
   const normalizeAssetCode = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const assetCodeAliases = new Map([
+    ['b015877', 'plot16-b01'],
+    ['b015878', 'plot16-b02'],
+  ]);
   const normalizePlot14BuildingF = (data) => {
     const plot = data.plot14;
     const c03 = plot?.units?.find((unit) => unit.id === 'plot14-c03');
@@ -278,9 +282,13 @@ export async function mountProgressVisualization(root) {
         ...(source.plot14?.units || []).map((unit) => ({ unit, group: 'PLOT14' })),
         ...(source.plot16?.units || []).map((unit) => ({ unit, group: 'PLOT16' })),
       ];
+      const aliasedUnitId = assetCodeAliases.get(code);
       const matchingUnit = units.find(({ unit }) => {
         const unitCode = normalizeAssetCode(unit.id).replace(/^plot(?:14|16)/, '');
-        return code === unitCode || code === `building${unitCode}` || code.endsWith(unitCode);
+        return unit.id === aliasedUnitId
+          || code === unitCode
+          || code === `building${unitCode}`
+          || code.endsWith(unitCode);
       });
       if (matchingUnit) {
         const { unit, group } = matchingUnit;
