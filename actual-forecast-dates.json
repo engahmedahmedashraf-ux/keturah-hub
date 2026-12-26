@@ -95,7 +95,7 @@
     "plot16-b01": [
       { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-03-05" },
       { "name": "Basement Slab", "stageKey": "B1", "actualFinish": "2026-07-02" },
-      { "name": "Ground Floor Slab (Main)", "stageKey": "GF", "actualFinish": "2026-11-26" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-11-26" },
       { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2026-12-31" },
       { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-01-10" },
       { "name": "Third Floor Slab", "stageKey": "3F", "actualFinish": "2027-01-20" },
