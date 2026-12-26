@@ -63,12 +63,14 @@ export async function mountProgressVisualization(root) {
   const assetDialogLabel = assetDialog?.querySelector('[data-progress-asset-label]');
   const assetDialogRows = assetDialog?.querySelector('[data-progress-asset-rows]');
   const dateFormatter = new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
+    day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC',
   });
   const formatDate = (value) => {
     if (!value) return '—';
     const date = new Date(`${value}T00:00:00Z`);
-    return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
+    if (Number.isNaN(date.getTime())) return '—';
+    const parts = Object.fromEntries(dateFormatter.formatToParts(date).map(({ type, value: partValue }) => [type, partValue]));
+    return `${parts.day}-${parts.month}-${parts.year}`;
   };
   const actualFinish = (activity) => activity.actualFinish || '';
   const isUnmappedPlotAsset = (assetId) => assetId === 'plot-14'
