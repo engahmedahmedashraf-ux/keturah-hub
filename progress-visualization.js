@@ -354,7 +354,8 @@ export async function mountProgressVisualization(root) {
           const rows = suppliedMilestones.flatMap((milestone) => {
             const castingStage = stageByKey.get(milestone.stageKey);
             const baselineFinish = castingStage ? approvedFinishes[castingStage.key] || '' : '';
-            if (String(assetId).startsWith('plot16-') && (!baselineFinish || !milestone.actualFinish)) return [];
+            const isPlot16B1OrB2 = assetId === 'plot16-b01' || assetId === 'plot16-b02';
+            if (isPlot16B1OrB2 && (!baselineFinish || !milestone.actualFinish)) return [];
             const targetFinishDate = castingStage ? targetFinishes[castingStage.key] || '' : '';
             return [{
               name: milestone.name,
