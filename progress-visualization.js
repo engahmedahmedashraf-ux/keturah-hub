@@ -63,7 +63,7 @@ export async function mountProgressVisualization(root) {
   const assetDialogLabel = assetDialog?.querySelector('[data-progress-asset-label]');
   const assetDialogRows = assetDialog?.querySelector('[data-progress-asset-rows]');
   const dateFormatter = new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
   });
   const formatDate = (value) => {
     if (!value) return '—';
@@ -116,7 +116,7 @@ export async function mountProgressVisualization(root) {
   };
   const formatDelay = (activity, details, assetActivities) => {
     const days = delayInDays(activity, details, assetActivities);
-    if (days === null) return '—';
+    if (days === null) return '';
     if (days === 0) return 'On time';
     return `${Math.abs(days)} days ${days > 0 ? 'late' : 'early'}`;
   };
@@ -247,6 +247,21 @@ export async function mountProgressVisualization(root) {
       throw new Error('The target finish dates file contains no asset dates.');
     }
 
+    const actualForecastResponse = await fetch(new URL('./actual-forecast-dates.json', import.meta.url));
+    if (!actualForecastResponse.ok) {
+      throw new Error(`Actual / Forecast dates request failed (HTTP ${actualForecastResponse.status}).`);
+    }
+    let actualForecastData;
+    try {
+      actualForecastData = await actualForecastResponse.json();
+    } catch {
+      throw new Error('The Actual / Forecast dates file is not valid JSON.');
+    }
+    const actualForecastByAsset = actualForecastData?.milestonesByAsset;
+    if (!actualForecastByAsset || typeof actualForecastByAsset !== 'object') {
+      throw new Error('The Actual / Forecast dates file contains no asset dates.');
+    }
+
     const activities = source.activities;
     const byArea = new Map();
     const unplaced = [];
@@ -333,6 +348,24 @@ export async function mountProgressVisualization(root) {
       if (castingStages) {
         const approvedFinishes = baselineFinishesByAsset[assetId] || {};
         const targetFinishes = targetFinishesByAsset[assetId] || {};
+        const suppliedMilestones = actualForecastByAsset[assetId];
+        if (Array.isArray(suppliedMilestones)) {
+          const stageByKey = new Map(castingStages.map((stage) => [stage.key, stage]));
+          const rows = suppliedMilestones.map((milestone) => {
+            const castingStage = stageByKey.get(milestone.stageKey);
+            const baselineFinish = castingStage ? approvedFinishes[castingStage.key] || '' : '';
+            const targetFinishDate = castingStage ? targetFinishes[castingStage.key] || '' : '';
+            return {
+              name: milestone.name,
+              baselineFinish,
+              targetFinishDate,
+              actualFinish: milestone.actualFinish || '',
+              castingStage: castingStage?.key,
+              isCastingStage: Boolean(castingStage),
+            };
+          });
+          return { rows, activities: assetActivities };
+        }
         const rows = castingStages.map((castingStage) => {
           const baselineFinish = approvedFinishes[castingStage.key] || '';
           const targetFinishDate = targetFinishes[castingStage.key] || '';
@@ -370,13 +403,14 @@ export async function mountProgressVisualization(root) {
 
           const baseline = document.createElement('td');
           const baselineDate = targetFinish(activity, details, assetActivities);
-          baseline.textContent = formatDate(baselineDate);
+          baseline.textContent = baselineDate ? formatDate(baselineDate) : '';
 
           const target = document.createElement('td');
           target.textContent = activity.targetFinishDate ? formatDate(activity.targetFinishDate) : '';
 
           const actual = document.createElement('td');
-          actual.textContent = formatDate(actualFinish(activity));
+          const actualDate = actualFinish(activity);
+          actual.textContent = actualDate ? formatDate(actualDate) : '';
 
           const delay = document.createElement('td');
           const days = delayInDays(activity, details, assetActivities);

@@ -1,0 +1,147 @@
+{
+  "source": {
+    "title": "Actual / Forecast dates from user-provided milestone tracker images",
+    "scope": "Mansions 02–13 and Plot 16 buildings B1 and B2",
+    "note": "Dates are transcribed from the circled Actual / Forecast columns. Cells shown as dd/mm/yyyy in the images remain blank."
+  },
+  "milestonesByAsset": {
+    "mansion-02": [
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2025-09-16" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-04-16" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2026-05-24" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2026-07-01" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2026-07-15" },
+      { "name": "Slab on Grade / B. level", "actualFinish": "2026-12-30" },
+      { "name": "Block Works (FF & SF)", "actualFinish": "2026-12-23" }
+    ],
+    "mansion-03": [
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2025-10-07" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-08-22" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2026-10-12" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2026-11-23" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2026-12-08" },
+      { "name": "Slab on Grade / B. level", "actualFinish": "2026-12-30" }
+    ],
+    "mansion-04": [
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-07-17" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-11-30" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2026-12-25" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-01-19" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-01-29" }
+    ],
+    "mansion-05": [
+      { "name": "Dewatering", "actualFinish": null },
+      { "name": "Bulk Excavation", "actualFinish": "2026-05-15" },
+      { "name": "Sump pit Exc., R base, PCC & Block D.", "actualFinish": "2026-08-03" },
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-10-24" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-12-26" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-01-20" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-02-13" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-02-20" }
+    ],
+    "mansion-06": [
+      { "name": "Dewatering", "actualFinish": "2026-05-10" },
+      { "name": "Bulk Excavation", "actualFinish": "2026-06-25" },
+      { "name": "Sump pit Exc., R base, PCC & Block D.", "actualFinish": "2026-10-28" },
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-12-21" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2027-01-30" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-02-23" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-03-18" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-03-25" }
+    ],
+    "mansion-07": [
+      { "name": "Dewatering", "actualFinish": "2026-07-21" },
+      { "name": "Bulk Excavation", "actualFinish": "2026-07-31" },
+      { "name": "Sump pit Exc., R base, PCC & Block D.", "actualFinish": "2026-10-30" },
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-12-29" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2027-01-25" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-02-12" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-03-02" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-03-09" }
+    ],
+    "mansion-08": [
+      { "name": "Dewatering", "actualFinish": "2026-07-19" },
+      { "name": "Bulk Excavation", "actualFinish": "2026-07-29" },
+      { "name": "Sump pit Exc., R base, PCC & Block D.", "actualFinish": "2026-10-13" },
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2027-01-18" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2027-02-14" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-03-04" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-03-22" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-03-28" }
+    ],
+    "mansion-09": [
+      { "name": "Dewatering", "actualFinish": "2026-07-03" },
+      { "name": "Bulk Excavation", "actualFinish": "2026-07-13" },
+      { "name": "Sump pit Exc., R base, PCC & Block D.", "actualFinish": "2026-09-15" },
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-12-07" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2027-01-03" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-01-21" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-02-08" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-02-15" }
+    ],
+    "mansion-10": [
+      { "name": "Dewatering", "actualFinish": "2026-05-02" },
+      { "name": "Bulk Excavation", "actualFinish": "2026-05-10" },
+      { "name": "Sump pit Exc., R base, PCC & Block D.", "actualFinish": "2026-08-03" },
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2027-01-03" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2027-01-31" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-02-18" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-03-08" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-03-14" }
+    ],
+    "mansion-11": [
+      { "name": "Dewatering", "actualFinish": null },
+      { "name": "Bulk Excavation", "actualFinish": null },
+      { "name": "Sump pit Exc., R base, PCC & Block D.", "actualFinish": "2026-07-11" },
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-09-23" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-12-30" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-01-22" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-02-14" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-02-20" }
+    ],
+    "mansion-12": [
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-05-10" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-10-29" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2026-12-12" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-01-08" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-01-15" }
+    ],
+    "mansion-13": [
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-03-18" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-12-27" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2027-01-19" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-02-11" },
+      { "name": "Roof Floor Slab", "stageKey": "RF", "actualFinish": "2027-02-18" }
+    ],
+    "plot16-b01": [
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-03-05" },
+      { "name": "Basement one Slab / Part 3", "stageKey": "B1", "actualFinish": "2026-07-02" },
+      { "name": "Ground Floor Slab – Part 1 (Main)", "stageKey": "GF", "actualFinish": "2026-11-26" },
+      { "name": "Ground Floor Slab – Part 2", "actualFinish": null },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2026-12-31" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2027-01-10" },
+      { "name": "Third Floor Slab", "stageKey": "3F", "actualFinish": "2027-01-20" },
+      { "name": "Fourth Floor Slab", "stageKey": "4F", "actualFinish": "2027-01-30" },
+      { "name": "Fifth Floor Slab", "stageKey": "5F", "actualFinish": "2027-02-09" },
+      { "name": "Sixth Floor Slab", "stageKey": "6F", "actualFinish": "2027-02-19" },
+      { "name": "Seventh Floor Slab", "stageKey": "7F", "actualFinish": "2027-03-01" },
+      { "name": "Roof Floor Slab", "stageKey": "ROOF", "actualFinish": "2027-03-11" },
+      { "name": "Top Roof Floor Slab", "stageKey": "TRF", "actualFinish": "2027-03-17" }
+    ],
+    "plot16-b02": [
+      { "name": "Raft", "stageKey": "RAFT", "actualFinish": "2026-01-25" },
+      { "name": "Basement one Slab / Part 1", "actualFinish": "2026-05-16" },
+      { "name": "Basement one Slab / Part 2", "stageKey": "B1", "actualFinish": "2026-06-17" },
+      { "name": "Ground Floor Slab", "stageKey": "GF", "actualFinish": "2026-09-29" },
+      { "name": "First Floor Slab", "stageKey": "1F", "actualFinish": "2026-11-17" },
+      { "name": "Second Floor Slab", "stageKey": "2F", "actualFinish": "2026-12-11" },
+      { "name": "Third Floor Slab", "stageKey": "3F", "actualFinish": "2026-12-28" },
+      { "name": "Fourth Floor Slab", "stageKey": "4F", "actualFinish": "2027-01-07" },
+      { "name": "Fifth Floor Slab", "stageKey": "5F", "actualFinish": "2027-01-17" },
+      { "name": "Sixth Floor Slab", "stageKey": "6F", "actualFinish": "2027-01-27" },
+      { "name": "Seventh Floor Slab", "stageKey": "7F", "actualFinish": "2027-02-06" },
+      { "name": "Roof Floor Slab", "stageKey": "ROOF", "actualFinish": "2027-02-15" },
+      { "name": "Top Roof Floor Slab", "stageKey": "TRF", "actualFinish": "2027-02-21" }
+    ]
+  }
+}
