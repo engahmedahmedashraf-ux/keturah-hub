@@ -105,20 +105,20 @@ export async function mountProgressVisualization(root) {
   const targetFinish = (activity) => activity.isCastingStage
     ? activity.baselineFinish || ''
     : activity.lateFinish || activity.baselineFinish || '';
-  const delayInDays = (activity, details, assetActivities) => {
-    const target = targetFinish(activity, details, assetActivities);
+  const delayInDays = (activity) => {
+    const target = activity.targetFinishDate || '';
     const actual = actualFinish(activity);
     if (!target || !actual) return null;
     const targetTime = Date.parse(`${target}T00:00:00Z`);
     const actualTime = Date.parse(`${actual}T00:00:00Z`);
     if (!Number.isFinite(targetTime) || !Number.isFinite(actualTime)) return null;
-    return Math.round((actualTime - targetTime) / 86400000);
+    return Math.round((targetTime - actualTime) / 86400000);
   };
-  const formatDelay = (activity, details, assetActivities) => {
-    const days = delayInDays(activity, details, assetActivities);
+  const formatDelay = (activity) => {
+    const days = delayInDays(activity);
     if (days === null) return '';
     if (days === 0) return 'On time';
-    return `${Math.abs(days)} days ${days > 0 ? 'late' : 'early'}`;
+    return `${Math.abs(days)} days ${days > 0 ? 'early' : 'late'}`;
   };
   const floorActivityPattern = /\b(?:floor|level|roof|basement|raft|slab)\b/i;
   const normalizeAssetCode = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -415,9 +415,9 @@ export async function mountProgressVisualization(root) {
           actual.textContent = actualDate ? formatDate(actualDate) : '';
 
           const delay = document.createElement('td');
-          const days = delayInDays(activity, details, assetActivities);
-          delay.textContent = formatDelay(activity, details, assetActivities);
-          if (days !== null) delay.dataset.delay = days > 0 ? 'late' : days < 0 ? 'early' : 'on-time';
+          const days = delayInDays(activity);
+          delay.textContent = formatDelay(activity);
+          if (days !== null) delay.dataset.delay = days > 0 ? 'early' : days < 0 ? 'late' : 'on-time';
 
           row.append(milestone, baseline, target, actual, delay);
           fragment.append(row);
