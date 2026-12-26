@@ -668,6 +668,20 @@
     .progress-tour-actions { justify-content: flex-end; }
     .progress-tour-previous:disabled { opacity: .45; cursor: not-allowed; }
     .progress-tour-next { border-color: var(--ov3-gold); background: var(--ov3-gold); color: var(--ov3-ink); }
+    .progress-scope-dialog { box-sizing: border-box; width: min(430px,calc(100vw - 32px)); max-width: none; padding: 0; border: 1px solid rgba(243,242,234,.2); border-radius: 18px; background: var(--ov3-ink); color: var(--ov3-pearl); box-shadow: 0 24px 80px rgba(0,0,0,.45); }
+    .progress-scope-dialog::backdrop { background: rgba(5,12,19,.66); backdrop-filter: blur(3px); }
+    .progress-scope-dialog-inner { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+    .progress-scope-kicker { margin: 0; color: var(--ov3-gold); font: 700 10px var(--font-mono,monospace); letter-spacing: .1em; text-transform: uppercase; }
+    .progress-scope-dialog h3 { margin: 0; color: var(--ov3-pearl); font: 650 21px/1.25 var(--font-sans,Arial,sans-serif); text-wrap: balance; }
+    .progress-scope-copy { margin: 0 0 4px; color: rgba(243,242,234,.72); font-size: 13px; line-height: 1.5; }
+    .progress-scope-options { display: grid; gap: 10px; }
+    .progress-scope-choice { display: flex; flex-direction: column; gap: 5px; width: 100%; min-height: 68px; padding: 13px 14px; border: 1px solid rgba(243,242,234,.16); border-radius: 12px; background: rgba(243,242,234,.05); color: var(--ov3-pearl); text-align: left; cursor: pointer; transition: background .18s,border-color .18s; }
+    .progress-scope-choice:hover { border-color: var(--ov3-gold); background: rgba(225,189,118,.1); }
+    .progress-scope-choice:focus-visible,.progress-scope-close:focus-visible { outline: 2px solid var(--ov3-gold); outline-offset: 3px; }
+    .progress-scope-choice strong { font: 650 14px/1.3 var(--font-sans,Arial,sans-serif); }
+    .progress-scope-choice span { color: rgba(243,242,234,.68); font-size: 12px; line-height: 1.45; }
+    .progress-scope-actions { display: flex; justify-content: flex-end; padding-top: 2px; }
+    .progress-scope-close { min-height: 36px; padding: 0 12px; border: 1px solid rgba(243,242,234,.16); border-radius: 9px; background: rgba(243,242,234,.06); color: var(--ov3-pearl); font: 600 12px var(--font-sans,Arial,sans-serif); cursor: pointer; }
     .progress-asset-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; align-items: stretch; }
     .progress-asset-layout.has-asset { grid-template-columns: minmax(0,.9fr) minmax(0,1fr); }
     .progress-asset-dialog { position: relative; inset: auto; box-sizing: border-box; width: 100%; height: clamp(560px,68vh,700px); margin: 0; padding: 0; overflow: hidden; border: 1px solid rgba(243,242,234,.2); border-radius: 18px; background: rgba(9,24,33,.98); color: var(--ov3-pearl); box-shadow: 0 24px 80px rgba(0,0,0,.32); animation: progress-asset-panel-in .2s ease-out both; }
@@ -4272,12 +4286,30 @@
                 </div>
               </dialog>
 
+              <dialog class="progress-scope-dialog" data-progress-scope-dialog aria-labelledby="progressScopeTitle" aria-describedby="progressScopeDescription">
+                <div class="progress-scope-dialog-inner">
+                  <p class="progress-scope-kicker">Selected asset · <span data-progress-scope-asset></span></p>
+                  <h3 id="progressScopeTitle">What do you want to follow?</h3>
+                  <p class="progress-scope-copy" id="progressScopeDescription">Choose a work package to view its schedule and progress.</p>
+                  <div class="progress-scope-options" role="group" aria-label="Work package">
+                    <button type="button" class="progress-scope-choice" data-progress-scope-choice="concrete">
+                      <strong>Concrete Works</strong>
+                      <span>Raft, slabs, and concrete structure milestones</span>
+                    </button>
+                    <button type="button" class="progress-scope-choice" data-progress-scope-choice="block">
+                      <strong>Block Works</strong>
+                      <span>Blockwork and masonry schedule entries</span>
+                    </button>
+                  </div>
+                  <div class="progress-scope-actions"><button type="button" class="progress-scope-close" data-progress-scope-close>Cancel</button></div>
+                </div>
+              </dialog>
               <div class="progress-asset-layout" data-progress-asset-layout>
                 <dialog class="progress-asset-dialog" data-progress-asset-dialog aria-labelledby="progressAssetTitle">
                   <div class="progress-asset-dialog-inner">
                     <header class="progress-asset-dialog-head">
                       <div>
-                        <p class="progress-asset-dialog-kicker">Selected asset · <span data-progress-asset-label></span></p>
+                        <p class="progress-asset-dialog-kicker">Selected asset · <span data-progress-asset-label></span> · <span data-progress-asset-scope></span></p>
                         <h3 id="progressAssetTitle" data-progress-asset-title></h3>
                       </div>
                       <button type="button" class="progress-asset-dialog-close" data-progress-asset-close aria-label="Close asset details">Close</button>
@@ -4303,7 +4335,7 @@
                 </dialog>
                 <section class="ov3" data-progress-overview aria-label="Interactive three-dimensional site overview">
                   <div class="ov3-stage" data-progress-stage aria-label="Rotatable 3D resort model">
-                    <p class="ov3-hint">Drag to rotate, use + / − to zoom, or select a green asset label to inspect its schedule.</p>
+                    <p class="ov3-hint">Drag to rotate, use + / − to zoom, or select a green asset label to choose a work scope.</p>
                     <div class="ov3-ctl" role="toolbar" aria-label="3D model controls">
                       <button type="button" data-z="home" title="Reset camera to the full site">Reset view</button>
                       <button type="button" data-z="labels" aria-pressed="true" title="Show or hide plot labels">Labels on</button>
@@ -4332,7 +4364,7 @@
           }
         }, 12000);
 
-        const moduleUrl = new URL('./progress-visualization.js?v=20261225-target-finish-dates', document.baseURI);
+        const moduleUrl = new URL('./progress-visualization.js?v=20261226-work-scope-picker', document.baseURI);
         import(moduleUrl.href)
           .then(({ mountProgressVisualization }) => {
             window.clearTimeout(moduleLoadTimeout);

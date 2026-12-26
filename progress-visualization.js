@@ -61,7 +61,11 @@ export async function mountProgressVisualization(root) {
   const assetDialog = visualization.querySelector('[data-progress-asset-dialog]');
   const assetDialogTitle = assetDialog?.querySelector('[data-progress-asset-title]');
   const assetDialogLabel = assetDialog?.querySelector('[data-progress-asset-label]');
+  const assetDialogScope = assetDialog?.querySelector('[data-progress-asset-scope]');
+  const assetDialogNote = assetDialog?.querySelector('.progress-asset-schedule-note');
   const assetDialogRows = assetDialog?.querySelector('[data-progress-asset-rows]');
+  const workScopeDialog = visualization.querySelector('[data-progress-scope-dialog]');
+  const workScopeAsset = workScopeDialog?.querySelector('[data-progress-scope-asset]');
   const dateFormatter = new Intl.DateTimeFormat('en-GB', {
     day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC',
   });
@@ -277,11 +281,13 @@ export async function mountProgressVisualization(root) {
       byArea.get(area).push(activity);
     });
 
-    let viewer = null;
-    let modelAreas = Array.from(byArea.keys());
-    let selectedArea = 'all';
-    let activeFilter = 'all';
-    const allRows = activities;
+  let viewer = null;
+  let modelAreas = Array.from(byArea.keys());
+  let selectedArea = 'all';
+  let activeFilter = 'all';
+  let pendingAssetSelection = null;
+  const allRows = activities;
+
     const asOfValue = () => dateInput?.value || new Date().toISOString().slice(0, 10);
     const selectedRows = () => {
       if (selectedArea === 'all') return allRows;
@@ -339,6 +345,10 @@ export async function mountProgressVisualization(root) {
       return { title: assetLabel || area, label: area || '', meta };
     }
 
+    const isBlockWorkActivity = (activity) => /\bblock[\s-]*works?\b|\bmasonry\b/i.test(
+      `${activity?.name || ''} ${activity?.description || ''}`,
+    );
+
     function assetScheduleRows(details) {
       const meta = details.meta;
       const assetId = meta?.id;
@@ -388,15 +398,25 @@ export async function mountProgressVisualization(root) {
       return { rows: [...overallFinish, ...milestones], activities: assetActivities };
     }
 
-    function renderAssetDetails(assetLabel, fallbackArea) {
+    function renderAssetDetails(assetLabel, fallbackArea, workScope = 'concrete') {
       if (!assetDialog || !assetDialogTitle) return;
       const details = assetDetailsFor(assetLabel, fallbackArea);
+      const schedule = assetScheduleRows(details);
+      const scheduledBlockRows = schedule.rows.filter(isBlockWorkActivity);
+      const rows = workScope === 'block'
+        ? (scheduledBlockRows.length ? scheduledBlockRows : schedule.activities.filter(isBlockWorkActivity))
+        : schedule.rows.filter((activity) => !isBlockWorkActivity(activity));
       assetDialogTitle.textContent = details.title;
       if (assetDialogLabel) assetDialogLabel.textContent = details.label;
+      if (assetDialogScope) assetDialogScope.textContent = workScope === 'block' ? 'Block Works' : 'Concrete Works';
+      if (assetDialogNote) {
+        assetDialogNote.textContent = workScope === 'block'
+          ? 'Showing the available block-work schedule entries for this asset.'
+          : 'Baseline finish dates are sourced from Approved Baseline.';
+      }
 
       if (assetDialogRows) {
         const fragment = document.createDocumentFragment();
-        const { rows, activities: assetActivities } = assetScheduleRows(details);
         rows.forEach((activity) => {
           const row = document.createElement('tr');
           if (activity.isOverall) row.classList.add('is-summary');
@@ -406,7 +426,7 @@ export async function mountProgressVisualization(root) {
           milestone.textContent = activity.name || 'Scheduled activity';
 
           const baseline = document.createElement('td');
-          const baselineDate = targetFinish(activity, details, assetActivities);
+          const baselineDate = targetFinish(activity, details, schedule.activities);
           baseline.textContent = baselineDate ? formatDate(baselineDate) : '';
 
           const target = document.createElement('td');
@@ -429,7 +449,9 @@ export async function mountProgressVisualization(root) {
           const row = document.createElement('tr');
           const message = document.createElement('td');
           message.colSpan = 5;
-          message.textContent = 'No baseline or target finish dates are available for this asset.';
+          message.textContent = workScope === 'block'
+            ? `No block-work schedule entries are available for ${details.title}.`
+            : 'No baseline or target finish dates are available for this asset.';
           row.append(message);
           fragment.append(row);
         }
@@ -438,6 +460,17 @@ export async function mountProgressVisualization(root) {
 
       assetLayout?.classList.add('has-asset');
       if (!assetDialog.open) assetDialog.show();
+      assetDialog.querySelector('[data-progress-asset-close]')?.focus({ preventScroll: true });
+    }
+
+    function requestAssetWorkScope(assetLabel, fallbackArea) {
+      if (!workScopeDialog) {
+        renderAssetDetails(assetLabel, fallbackArea, 'concrete');
+        return;
+      }
+      pendingAssetSelection = { assetLabel, fallbackArea };
+      if (workScopeAsset) workScopeAsset.textContent = assetDetailsFor(assetLabel, fallbackArea).title;
+      if (!workScopeDialog.open) workScopeDialog.showModal();
     }
 
     function updateDistribution(metrics) {
@@ -560,24 +593,35 @@ export async function mountProgressVisualization(root) {
     updateSummary();
     renderFilters();
     renderAreaButtons();
+    assetDialog?.addEventListener('close', () => assetLayout?.classList.remove('has-asset'));
+    assetDialog?.querySelector('[data-progress-asset-close]')?.addEventListener('click', () => assetDialog.close());
+    workScopeDialog?.querySelector('[data-progress-scope-close]')?.addEventListener('click', () => workScopeDialog.close());
+    workScopeDialog?.addEventListener('close', () => { pendingAssetSelection = null; });
+    workScopeDialog?.addEventListener('click', (event) => {
+      const choice = event.target?.closest?.('[data-progress-scope-choice]');
+      const workScope = choice?.dataset.progressScopeChoice;
+      if (!choice || !['concrete', 'block'].includes(workScope) || !pendingAssetSelection) return;
+      const selection = pendingAssetSelection;
+      pendingAssetSelection = null;
+      workScopeDialog.close();
+      renderAssetDetails(selection.assetLabel, selection.fallbackArea, workScope);
+    });
+    stage.addEventListener('click', (event) => {
+      const label = event.target?.closest?.('.ov3-l[data-area]');
+      if (!label) return;
+      const accessibleName = label.getAttribute('aria-label') || label.title || label.textContent.trim();
+      const assetLabel = accessibleName.split(':', 1)[0].trim();
+      requestAssetWorkScope(assetLabel, label.dataset.area || '');
+    });
     if (status) status.textContent = 'Preparing the 3D site view…';
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     viewer = window.KTR3D.init(stage, {
       reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       pick: (area) => {
-        renderAssetDetails(area, area);
+        requestAssetWorkScope(area, area);
       },
       aria: (area, metrics, label) => `${label || area} (${area}): ${formatNumber(metrics.t)} scheduled activities, ${formatNumber(metrics.ur)} in the baseline window, ${formatNumber(metrics.od)} with 60 days or less float, ${formatNumber(metrics.hr)} with 30 days or less float`,
-    });
-    assetDialog?.addEventListener('close', () => assetLayout?.classList.remove('has-asset'));
-    assetDialog?.querySelector('[data-progress-asset-close]')?.addEventListener('click', () => assetDialog.close());
-    stage.addEventListener('click', (event) => {
-      const label = event.target?.closest?.('.ov3-l[data-area]');
-      if (!label) return;
-      const accessibleName = label.getAttribute('aria-label') || label.title || label.textContent.trim();
-      const assetLabel = accessibleName.split(':', 1)[0].trim();
-      renderAssetDetails(assetLabel, label.dataset.area || '');
     });
 
     const viewerAreas = Object.keys(viewer?.areas || {});
