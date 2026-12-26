@@ -171,7 +171,15 @@
     }
 
     .nav-list { display: flex; flex-direction: column; gap: 4px; }
-    #sidebarNav .nav-btn[hidden] { display: none; }
+    #sidebarNav .nav-btn[hidden],
+    #progressSubnav[hidden] { display: none; }
+    .nav-sublist { display: flex; flex-direction: column; gap: 2px; margin: 0 0 2px 27px; padding: 3px 0 3px 10px; border-left: 1px solid var(--border-subtle); }
+    .nav-sub-btn { width: 100%; min-height: 36px; display: flex; align-items: center; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-align: left; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+    .nav-sub-btn::before { content: ""; width: 5px; height: 5px; margin-right: 9px; border-radius: 50%; background: var(--text-dim); }
+    .nav-sub-btn:hover { background: rgba(30, 41, 59, 0.55); color: var(--text-primary); }
+    .nav-sub-btn.active { background: var(--accent-sky-soft); border-color: var(--accent-sky-border); color: #e0f2fe; }
+    .nav-sub-btn.active::before { background: var(--accent-sky); }
+    .nav-sub-btn:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
 
     .nav-btn {
       width: 100%;
@@ -2274,7 +2282,7 @@
               </span>
             </button>
 
-            <button type="button" class="nav-btn" data-nav="progress">
+            <button type="button" class="nav-btn" data-nav="progress" aria-controls="progressSubnav" aria-expanded="false">
               <span class="nav-btn-left">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -2284,6 +2292,10 @@
                 <span>Site Progress</span>
               </span>
             </button>
+            <div class="nav-sublist" id="progressSubnav" role="group" aria-label="Site Progress sections" hidden>
+              <button type="button" class="nav-sub-btn" data-progress-subtab="guizhou">Guizhou</button>
+              <button type="button" class="nav-sub-btn" data-progress-subtab="cnqc">CNQC</button>
+            </div>
 
             <button type="button" class="nav-btn" data-nav="letters">
               <span class="nav-btn-left">
@@ -2665,6 +2677,7 @@
 
       const state = {
         activeView: 'baseline',
+        progressSubTab: null,
         portfolioSubTab: 'Summary',
         baselineSubTab: 'Summary Program',
         resourceLoadingTab: 'cost',
@@ -2911,6 +2924,15 @@
         });
       });
 
+      document.querySelectorAll('#progressSubnav .nav-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeView = 'progress';
+          state.progressSubTab = btn.dataset.progressSubtab;
+          render();
+          setMobileMenu(false);
+        });
+      });
+
       function syncNavigationActive() {
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
           const navKey = btn.getAttribute('data-nav');
@@ -2929,6 +2951,18 @@
           } else if (!isActive && existingDot) {
             existingDot.remove();
           }
+        });
+
+        const progressOpen = state.activeView === 'progress';
+        const progressNavButton = document.querySelector('#sidebarNav [data-nav="progress"]');
+        const progressSubnav = document.getElementById('progressSubnav');
+        if (progressNavButton) progressNavButton.setAttribute('aria-expanded', String(progressOpen));
+        if (progressSubnav) progressSubnav.hidden = !progressOpen;
+        progressSubnav?.querySelectorAll('.nav-sub-btn').forEach((btn) => {
+          const isSelected = btn.dataset.progressSubtab === state.progressSubTab;
+          btn.classList.toggle('active', isSelected);
+          if (isSelected) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
         });
       }
 
