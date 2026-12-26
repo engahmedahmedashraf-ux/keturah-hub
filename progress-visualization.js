@@ -351,18 +351,19 @@ export async function mountProgressVisualization(root) {
         const suppliedMilestones = actualForecastByAsset[assetId];
         if (Array.isArray(suppliedMilestones)) {
           const stageByKey = new Map(castingStages.map((stage) => [stage.key, stage]));
-          const rows = suppliedMilestones.map((milestone) => {
+          const rows = suppliedMilestones.flatMap((milestone) => {
             const castingStage = stageByKey.get(milestone.stageKey);
             const baselineFinish = castingStage ? approvedFinishes[castingStage.key] || '' : '';
+            if (String(assetId).startsWith('plot16-') && (!baselineFinish || !milestone.actualFinish)) return [];
             const targetFinishDate = castingStage ? targetFinishes[castingStage.key] || '' : '';
-            return {
+            return [{
               name: milestone.name,
               baselineFinish,
               targetFinishDate,
               actualFinish: milestone.actualFinish || '',
               castingStage: castingStage?.key,
               isCastingStage: Boolean(castingStage),
-            };
+            }];
           });
           return { rows, activities: assetActivities };
         }
