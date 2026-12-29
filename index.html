@@ -2331,6 +2331,7 @@
               <button type="button" class="nav-sub-btn" data-baseline-subtab="Narrative Report For The Baseline">Narrative Report For The Baseline</button>
               <button type="button" class="nav-sub-btn" data-baseline-subtab="Resource Loading">Resource Loading</button>
               <button type="button" class="nav-sub-btn" data-baseline-subtab="Summary Program">Summary Program</button>
+              <button type="button" class="nav-sub-btn" data-baseline-subtab="Detailed Program">Detailed Program</button>
               <button type="button" class="nav-sub-btn" data-baseline-subtab="Critical Path &amp; Milestones">Critical Path &amp; Milestones</button>
               <button type="button" class="nav-sub-btn" data-baseline-subtab="Basis of Schedule &amp; Assumptions">Basis of Schedule &amp; Assumptions</button>
             </div>
@@ -2730,6 +2731,7 @@
         NARRATIVE_TAB_LABEL,
         'Resource Loading',
         'Summary Program',
+        'Detailed Program',
         'Critical Path & Milestones',
         'Basis of Schedule & Assumptions'
       ];
@@ -5912,6 +5914,10 @@
         return `<div id="summaryProgramRoot">${SUMMARY_PROGRAM_HTML}</div>`;
       }
 
+      function renderDetailedProgramSubTab() {
+        return '<div id="baselineDetailedProgramRoot" class="try-wbs-dashboard"></div>';
+      }
+
       function attachSummaryProgramListeners(panel) {
         const root = panel?.querySelector('#summaryProgramRoot');
         if (!root) return;
@@ -6240,6 +6246,7 @@ window.initMaterialTab = function() {
         if (sub === NARRATIVE_TAB_LABEL) return renderNarrativeReportSubTab();
         if (sub === 'Resource Loading') return renderResourceLoadingContainer();
         if (sub === 'Summary Program') return renderSummaryProgramSubTab();
+        if (sub === 'Detailed Program') return renderDetailedProgramSubTab();
         if (sub === 'Critical Path & Milestones') return renderCriticalPathSubTab();
         if (sub === 'Basis of Schedule & Assumptions') return renderBasisScheduleSubTab();
         return '';
@@ -6252,6 +6259,8 @@ window.initMaterialTab = function() {
           attachResourceLoadingListeners(panel);
         } else if (sub === 'Summary Program') {
           attachSummaryProgramListeners(panel);
+        } else if (sub === 'Detailed Program') {
+          window.initConstructionTab('baselineDetailedProgramRoot', { wbsExplorer: true });
         }
       }
 
