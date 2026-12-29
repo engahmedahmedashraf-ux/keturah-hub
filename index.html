@@ -172,8 +172,11 @@
 
     .nav-list { display: flex; flex-direction: column; gap: 4px; }
     #sidebarNav .nav-btn[hidden],
+    #baselineSubnav[hidden],
     #progressSubnav[hidden] { display: none; }
     .nav-sublist { display: flex; flex-direction: column; gap: 2px; margin: 0 0 2px 27px; padding: 3px 0 3px 10px; border-left: 1px solid var(--border-subtle); }
+    .nav-expand-icon { width: 12px; height: 12px; flex: 0 0 auto; color: var(--text-dim); transition: transform 0.15s ease; }
+    .nav-btn[aria-expanded="true"] .nav-expand-icon { transform: rotate(180deg); }
     .nav-sub-btn { width: 100%; min-height: 36px; display: flex; align-items: center; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-align: left; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
     .nav-sub-btn::before { content: ""; width: 5px; height: 5px; margin-right: 9px; border-radius: 50%; background: var(--text-dim); }
     .nav-sub-btn:hover { background: rgba(30, 41, 59, 0.55); color: var(--text-primary); }
@@ -2077,8 +2080,6 @@
     }
     .hierarchy-disclosure[open] > summary::before { content: "−"; }
     .hierarchy-disclosure > summary:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
-    .baseline-section-hierarchy { margin-top: 20px; padding: 0 12px 12px; }
-    .baseline-section-hierarchy > .subtabs-bar { margin-top: 0; padding-top: 10px; border-bottom: 0; }
     .phase-hierarchy { padding-bottom: 12px; }
     .phase-filter-pills { justify-content: flex-start; margin: 10px 12px 0; }
     .engineering-hierarchy { margin: 12px 12px 0; padding-bottom: 10px; }
@@ -2315,7 +2316,7 @@
         <nav class="nav-section" aria-label="Controls Workspace">
           <div class="nav-label">CONTROLS WORKSPACE</div>
           <div class="nav-list" id="sidebarNav">
-            <button type="button" class="nav-btn" data-nav="baseline">
+            <button type="button" class="nav-btn" data-nav="baseline" aria-controls="baselineSubnav" aria-expanded="false">
               <span class="nav-btn-left">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -2324,7 +2325,15 @@
                 </svg>
                 <span>Approved Baseline (PROJECTION)</span>
               </span>
+              <svg class="nav-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
+            <div class="nav-sublist" id="baselineSubnav" role="group" aria-label="Approved Baseline sections" hidden>
+              <button type="button" class="nav-sub-btn" data-baseline-subtab="Narrative Report For The Baseline">Narrative Report For The Baseline</button>
+              <button type="button" class="nav-sub-btn" data-baseline-subtab="Resource Loading">Resource Loading</button>
+              <button type="button" class="nav-sub-btn" data-baseline-subtab="Summary Program">Summary Program</button>
+              <button type="button" class="nav-sub-btn" data-baseline-subtab="Critical Path &amp; Milestones">Critical Path &amp; Milestones</button>
+              <button type="button" class="nav-sub-btn" data-baseline-subtab="Basis of Schedule &amp; Assumptions">Basis of Schedule &amp; Assumptions</button>
+            </div>
 
             <button type="button" class="nav-btn" data-nav="updates">
               <span class="nav-btn-left">
@@ -2732,6 +2741,7 @@
 
       const state = {
         activeView: 'baseline',
+        baselineNavExpanded: true,
         progressSubTab: null,
         portfolioSubTab: 'Summary',
         baselineSubTab: 'Summary Program',
@@ -2971,11 +2981,33 @@
         btn.addEventListener('click', () => {
           const navKey = btn.getAttribute('data-nav');
           if (!isAllowedView(navKey)) return;
+          if (navKey === 'baseline') {
+            if (state.activeView === navKey) {
+              state.baselineNavExpanded = !state.baselineNavExpanded;
+              syncNavigationActive();
+              return;
+            }
+            state.activeView = navKey;
+            state.baselineNavExpanded = true;
+            render();
+            setMobileMenu(false);
+            return;
+          }
           if (state.activeView !== navKey) {
             state.activeView = navKey;
             render();
             setMobileMenu(false);
           }
+        });
+      });
+
+      document.querySelectorAll('#baselineSubnav .nav-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeView = 'baseline';
+          state.baselineSubTab = btn.dataset.baselineSubtab;
+          state.baselineNavExpanded = true;
+          render();
+          setMobileMenu(false);
         });
       });
 
@@ -3006,6 +3038,18 @@
           } else if (!isActive && existingDot) {
             existingDot.remove();
           }
+        });
+
+        const baselineOpen = state.activeView === 'baseline' && state.baselineNavExpanded;
+        const baselineNavButton = document.querySelector('#sidebarNav [data-nav="baseline"]');
+        const baselineSubnav = document.getElementById('baselineSubnav');
+        if (baselineNavButton) baselineNavButton.setAttribute('aria-expanded', String(baselineOpen));
+        if (baselineSubnav) baselineSubnav.hidden = !baselineOpen;
+        baselineSubnav?.querySelectorAll('.nav-sub-btn').forEach((btn) => {
+          const isSelected = btn.dataset.baselineSubtab === state.baselineSubTab;
+          btn.classList.toggle('active', isSelected);
+          if (isSelected) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
         });
 
         const progressOpen = state.activeView === 'progress';
@@ -6218,11 +6262,6 @@ window.initMaterialTab = function() {
         if (!root || !body) return;
 
         state.baselineSubTab = sub;
-        root.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
-          const isActive = btn.getAttribute('data-baseline-subtab') === sub;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-selected', String(isActive));
-        });
 
         let panel = baselineSubtabPanels.get(sub);
         const shouldInitialize = !panel;
@@ -6258,23 +6297,10 @@ window.initMaterialTab = function() {
                 <span class="status-chip">Baseline Rev-09</span>
               </div>
 
-              <details class="baseline-section-hierarchy hierarchy-disclosure" open>
-                <summary>Approved Baseline sections</summary>
-                <div class="subtabs-bar" role="tablist" aria-label="Approved Baseline Sub-Tabs">
-                  ${BASELINE_SUBTABS.map((sub) => `<button type="button" role="tab" aria-selected="false" class="subtab-btn" data-baseline-subtab="${sub}">${sub}</button>`).join('')}
-                </div>
-              </details>
-
               <div id="baselineSubtabBody"></div>
             </section>
           `;
 
-          activeViewHost.querySelectorAll('[data-baseline-subtab]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const sub = btn.getAttribute('data-baseline-subtab');
-              if (sub) activateBaselineSubtab(sub);
-            });
-          });
         }
 
         activateBaselineSubtab(state.baselineSubTab, hasShell);
